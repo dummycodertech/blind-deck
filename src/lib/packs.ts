@@ -1,3 +1,4 @@
+import { PACK_MANIFESTS } from "../data/packs/registry.ts";
 import {
   EntityPoolPackSchema,
   IdentifierSchema,
@@ -9,6 +10,25 @@ import {
   type PackIndex,
   type SlotBlueprintPack,
 } from "../schemas/pack.ts";
+
+// >>> BUILT-IN CARD IMAGE HELPER
+const BUILT_IN_ENTITY_SLUGS = new Set(
+  PACK_MANIFESTS.filter((m) => m.modeType === "entity_pool").map((m) => m.id),
+);
+
+function attachBuiltInCardImages(pack: EntityPoolPack): EntityPoolPack {
+  if (pack.source !== "curated" || !BUILT_IN_ENTITY_SLUGS.has(pack.slug)) {
+    return pack;
+  }
+  return {
+    ...pack,
+    items: pack.items.map((item) =>
+      item.image !== undefined
+        ? item
+        : { ...item, image: `/cards/${pack.slug}/${item.id}.webp` },
+    ),
+  };
+}
 
 // >>> IN-MEMORY CACHE
 let cachedIndex: PackIndex | null = null;
@@ -76,8 +96,9 @@ export async function loadEntityPack(slug: string): Promise<EntityPoolPack> {
     );
   }
 
-  cachedEntityPacks.set(slugResult.data, parsed.data);
-  return parsed.data;
+  const enriched = attachBuiltInCardImages(parsed.data);
+  cachedEntityPacks.set(slugResult.data, enriched);
+  return enriched;
 }
 
 export async function loadBlueprintPack(slug: string): Promise<SlotBlueprintPack> {
@@ -137,7 +158,9 @@ export async function loadAnyPack(slug: string): Promise<Pack> {
   }
 
   if (parsed.data.modeType === "entity_pool") {
-    cachedEntityPacks.set(slugResult.data, parsed.data);
+    const enriched = attachBuiltInCardImages(parsed.data);
+    cachedEntityPacks.set(slugResult.data, enriched);
+    return enriched;
   } else {
     cachedBlueprintPacks.set(slugResult.data, parsed.data);
   }

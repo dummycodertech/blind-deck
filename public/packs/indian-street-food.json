@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "indian-street-food",
+  "slug": "indian-street-food",
+  "version": 1,
+  "title": "Indian Street Food",
+  "description": "Keep five desi street-food legends blind—ban the rest forever.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "pani-puri",
+      "name": "Pani Puri (Golgappa)",
+      "subtitle": "Crisp hollow puri bursting with icy tangy mint water",
+      "tier": 5,
+      "tags": [
+        "chaat",
+        "spicy"
+      ]
+    },
+    {
+      "id": "chole-bhature",
+      "name": "Chole Bhature",
+      "subtitle": "Puffy fried bhatura paired beside rich spiced chickpea curry",
+      "tier": 5,
+      "tags": [
+        "delhi",
+        "spicy"
+      ]
+    },
+    {
+      "id": "vada-pav",
+      "name": "Vada Pav",
+      "subtitle": "Mumbai's fiery garlic-chutney potato slider fueling city commutes",
+      "tier": 5,
+      "tags": [
+        "mumbai",
+        "spicy"
+      ]
+    },
+    {
+      "id": "pav-bhaji",
+      "name": "Pav Bhaji",
+      "subtitle": "Butter-drenched toasted buns scooped into smoky mashed vegetable gravy",
+      "tier": 5,
+      "tags": [
+        "mumbai",
+        "butter"
+      ]
+    },
+    {
+      "id": "samosa-chaat",
+      "name": "Samosa Chaat",
+      "subtitle": "Crushed crispy samosa drowned in yogurt, chutney, and sev",
+      "tier": 5,
+      "tags": [
+        "chaat",
+        "crispy"
+      ]
+    },
+    {
+      "id": "momos-red-chutney",
+      "name": "Momos with Red Chutney",
+      "subtitle": "Steaming street dumplings elevated by fiery chili-garlic dip",
+      "tier": 5,
+      "tags": [
+        "delhi",
+        "spicy"
+      ]
+    },
+    {
+      "id": "masala-dosa",
+      "name": "Masala Dosa",
+      "subtitle": "Golden crunchy crepe folded around comforting spiced potato masala",
+      "tier": 5,
+      "tags": [
+        "south-indian",
+        "crispy"
+      ]
+    },
+    {
+      "id": "kathi-roll",
+      "name": "Kathi Roll",
+      "subtitle": "Flaky paratha wrapping smoky tikka, onions, and lime juice",
+      "tier": 5,
+      "tags": [
+        "kolkata",
+        "wrap"
+      ]
+    },
+    {
+      "id": "aloo-tikki-chaat",
+      "name": "Aloo Tikki Chaat",
+      "subtitle": "Sizzling golden potato patties topped with tangy tamarind yogurt",
+      "tier": 5,
+      "tags": [
+        "chaat",
+        "delhi"
+      ]
+    },
+    {
+      "id": "bun-maska-cutting-chai",
+      "name": "Bun Maska & Cutting Chai",
+      "subtitle": "Pillowy sweet buttered bun dipped straight into Irani tea",
+      "tier": 5,
+      "tags": [
+        "mumbai",
+        "chai"
+      ]
+    },
+    {
+      "id": "dahi-bhalla",
+      "name": "Dahi Bhalla",
+      "subtitle": "Cloud-soft lentil dumplings swimming inside chilled spiced curd",
+      "tier": 4,
+      "tags": [
+        "chaat",
+        "cool"
+      ]
+    },
+    {
+      "id": "papdi-chaat",
+      "name": "Papdi Chaat",
+      "subtitle": "Crunchy flour crisps loaded with cool dahi and chutneys",
+      "tier": 4,
+      "tags": [
+        "chaat",
+        "crispy"
+      ]
+    },
+    {
+      "id": "raj-kachori",
+      "name": "Raj Kachori",
+      "subtitle": "Giant royal crisp shell stuffed overflowing with chaat magic",
+      "tier": 4,
+      "tags": [
+        "chaat",
+        "crispy"
+      ]
+    },
+    {
+      "id": "tandoori-momos",
+      "name": "Tandoori Momos",
+      "subtitle": "Char-grilled smoky dumplings coated inside creamy spicy marinade",
+      "tier": 4,
+      "tags": [
+        "delhi",
+        "spicy"
+      ]
+    },
+    {
+      "id": "mysore-masala-dosa",
+      "name": "Mysore Masala Dosa",
+      "subtitle": "Fiery red-garlic chutney spread inside buttery crisp dosa",
+      "tier": 4,
+      "tags": [
+        "south-indian",
+        "spicy"
+      ]
+    },
+    {
+      "id": "egg-roll",
+      "name": "Egg Roll",
+      "subtitle": "Egg-coated crispy paratha stuffed with zesty sliced onions",
+      "tier": 4,
+      "tags": [
+        "kolkata",
+        "wrap"
+      ]
+    },
+    {
+      "id": "amritsari-kulcha",
+      "name": "Amritsari Kulcha",
+      "subtitle": "Flaky tandoor stuffed bread dripping with generous desi ghee",
+      "tier": 4,
+      "tags": [
+        "punjabi",
+        "butter"
+      ]
+    },
+    {
+      "id": "poha-jalebi",
+      "name": "Poha Jalebi",
+      "subtitle": "Indore's unbeatable sweet-savory sunrise pairing topped with sev",
+      "tier": 4,
+      "tags": [
+        "breakfast",
+        "sweet"
+      ]
+    },
+    {
+      "id": "misal-pav",
+      "name": "Misal Pav",
+      "subtitle": "Fiery sprouted curry crowned with crunchy farsan beside pav",
+      "tier": 4,
+      "tags": [
+        "maharashtra",
+        "spicy"
+      ]
+    },
+    {
+      "id": "dabeli",
+      "name": "Dabeli",
+      "subtitle": "Kutchi sweet-spicy potato bun jeweled with peanuts and pomegranate",
+      "tier": 4,
+      "tags": [
+        "gujarat",
+        "sweet"
+      ]
+    },
+    {
+      "id": "hill-station-masala-maggi",
+      "name": "Hill-Station Masala Maggi",
+      "subtitle": "Steaming spicy mountain noodles hitting ten times better outdoors",
+      "tier": 4,
+      "tags": [
+        "noodles",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "kulhad-chai",
+      "name": "Kulhad Chai",
+      "subtitle": "Steaming cardamom ginger tea served inside earthy clay cups",
+      "tier": 4,
+      "tags": [
+        "chai",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "kurkure-momos",
+      "name": "Kurkure Momos",
+      "subtitle": "Cornflakes-crusted deep-fried dumplings crunching outrageously loud outside",
+      "tier": 3,
+      "tags": [
+        "delhi",
+        "crispy"
+      ]
+    },
+    {
+      "id": "idli-sambar",
+      "name": "Idli Sambar",
+      "subtitle": "Steamed fluffy rice cakes dipped inside comforting tangy lentil stew",
+      "tier": 3,
+      "tags": [
+        "south-indian",
+        "breakfast"
+      ]
+    },
+    {
+      "id": "medu-vada",
+      "name": "Medu Vada",
+      "subtitle": "Crisp savory lentil donut dunked inside creamy coconut chutney",
+      "tier": 3,
+      "tags": [
+        "south-indian",
+        "crispy"
+      ]
+    },
+    {
+      "id": "shawarma-roll",
+      "name": "Shawarma Roll",
+      "subtitle": "Juicy carved chicken wrapped tightly with creamy garlic sauce",
+      "tier": 3,
+      "tags": [
+        "wrap",
+        "late-night"
+      ]
+    },
+    {
+      "id": "chole-kulche",
+      "name": "Chole Kulche",
+      "subtitle": "Soft tangy boiled chickpeas paired beside warm buttery flatbread",
+      "tier": 3,
+      "tags": [
+        "delhi",
+        "tangy"
+      ]
+    },
+    {
+      "id": "bread-pakora",
+      "name": "Bread Pakora",
+      "subtitle": "Rainy-day golden battered bread sandwich stuffing spicy potato",
+      "tier": 3,
+      "tags": [
+        "monsoon",
+        "crispy"
+      ]
+    },
+    {
+      "id": "pyaaz-kachori",
+      "name": "Pyaaz Kachori",
+      "subtitle": "Jaipur's flaky fried pastry bursting with sweet-spicy caramelized onions",
+      "tier": 3,
+      "tags": [
+        "rajasthan",
+        "crispy"
+      ]
+    },
+    {
+      "id": "bhel-puri",
+      "name": "Bhel Puri",
+      "subtitle": "Breezy puffed-rice beach mix sparkling with lime and sev",
+      "tier": 3,
+      "tags": [
+        "mumbai",
+        "chaat"
+      ]
+    },
+    {
+      "id": "sev-puri",
+      "name": "Sev Puri",
+      "subtitle": "Crunchy flat crisps stacked high under mountain of sev",
+      "tier": 3,
+      "tags": [
+        "mumbai",
+        "chaat"
+      ]
+    },
+    {
+      "id": "litti-chokha",
+      "name": "Litti Chokha",
+      "subtitle": "Coal-roasted sattu balls drowned in ghee beside smoky baingan",
+      "tier": 3,
+      "tags": [
+        "bihar",
+        "smoky"
+      ]
+    },
+    {
+      "id": "honey-chilli-potato",
+      "name": "Honey Chilli Potato",
+      "subtitle": "Glossy sesame-tossed crisp potato fingers balancing sweet heat",
+      "tier": 3,
+      "tags": [
+        "indo-chinese",
+        "crispy"
+      ]
+    },
+    {
+      "id": "seekh-kebab",
+      "name": "Seekh Kebab",
+      "subtitle": "Charcoal-kissed spiced minced skewers served beside mint chutney",
+      "tier": 3,
+      "tags": [
+        "grilled",
+        "spicy"
+      ]
+    },
+    {
+      "id": "ram-ladoo",
+      "name": "Ram Ladoo",
+      "subtitle": "Fluffy moong-dal fritters buried beneath grated radish and chutney",
+      "tier": 2,
+      "tags": [
+        "delhi",
+        "winter"
+      ]
+    },
+    {
+      "id": "bedmi-poori-aloo",
+      "name": "Bedmi Poori Aloo",
+      "subtitle": "Crisp spiced lentil pooris dunked inside piping-hot morning aloo",
+      "tier": 2,
+      "tags": [
+        "breakfast",
+        "delhi"
+      ]
+    },
+    {
+      "id": "matar-kulcha",
+      "name": "Matar Kulcha",
+      "subtitle": "Tangy lemon-chili white-pea salad scooped with soft griddle kulchas",
+      "tier": 2,
+      "tags": [
+        "delhi",
+        "tangy"
+      ]
+    },
+    {
+      "id": "paneer-pakora",
+      "name": "Paneer Pakora",
+      "subtitle": "Plump cottage-cheese blocks hiding inside crisp gram-flour coats",
+      "tier": 2,
+      "tags": [
+        "monsoon",
+        "crispy"
+      ]
+    },
+    {
+      "id": "mirchi-vada",
+      "name": "Mirchi Vada",
+      "subtitle": "Jodhpur's giant stuffed green chili fried golden and fiery",
+      "tier": 2,
+      "tags": [
+        "rajasthan",
+        "spicy"
+      ]
+    },
+    {
+      "id": "kachori-sabzi",
+      "name": "Kachori Sabzi",
+      "subtitle": "Bubbling breakfast kachori cracked open under spiced potato curry",
+      "tier": 2,
+      "tags": [
+        "breakfast",
+        "crispy"
+      ]
+    },
+    {
+      "id": "ragda-pattice",
+      "name": "Ragda Pattice",
+      "subtitle": "Soft potato tikkis smothered inside comforting spiced pea stew",
+      "tier": 2,
+      "tags": [
+        "mumbai",
+        "chaat"
+      ]
+    },
+    {
+      "id": "jhalmuri",
+      "name": "Jhalmuri",
+      "subtitle": "Zesty mustard-oil puffed rice served inside folded newspaper cones",
+      "tier": 2,
+      "tags": [
+        "kolkata",
+        "tangy"
+      ]
+    },
+    {
+      "id": "thela-veg-chowmein",
+      "name": "Thela Veg Chowmein",
+      "subtitle": "High-flame cart noodles bursting with cabbage, vinegar, soy smoke",
+      "tier": 2,
+      "tags": [
+        "indo-chinese",
+        "noodles"
+      ]
+    },
+    {
+      "id": "malai-soya-chaap",
+      "name": "Malai Soya Chaap",
+      "subtitle": "Creamy cashew-marinated skewers sizzling straight off Delhi grills",
+      "tier": 2,
+      "tags": [
+        "delhi",
+        "grilled"
+      ]
+    },
+    {
+      "id": "chilli-potato",
+      "name": "Chilli Potato",
+      "subtitle": "Saucy cart-side staple swinging wildly between crisp and soggy",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "indo-chinese",
+        "spicy"
+      ]
+    },
+    {
+      "id": "tandoori-chai",
+      "name": "Tandoori Chai",
+      "subtitle": "Theatrical overflowing smoky clay-pot tea trending across reels",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "chai",
+        "trend"
+      ]
+    },
+    {
+      "id": "roasted-bhutta",
+      "name": "Roasted Bhutta",
+      "subtitle": "Charred street corn rubbed briskly with lime and chili salt",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "monsoon",
+        "classic"
+      ]
+    },
+    {
+      "id": "masala-shikanji",
+      "name": "Masala Shikanji",
+      "subtitle": "Ice-cold black-salt lemonade rescuing blazing summer street walks",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "drink",
+        "summer"
+      ]
+    },
+    {
+      "id": "chocolate-cheese-maggi",
+      "name": "Chocolate Cheese Maggi",
+      "subtitle": "Viral reel abomination mixing cocoa syrup straight into noodles",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "oreo-pakora",
+      "name": "Oreo Pakora",
+      "subtitle": "Deep-fried gram-flour cookies guaranteeing instant culinary jail time",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

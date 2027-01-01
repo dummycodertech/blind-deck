@@ -71,7 +71,7 @@ const packBaseShape = {
 export const EntityItemSchema = z.object({
   id: IdentifierSchema,
   name: z.string().min(1).max(40),
-  subtitle: z.string().min(1).max(60).optional(),
+  subtitle: z.string().min(1).max(96).optional(),
   image: WikimediaImageUrlSchema.optional(),
   wikiTitle: z.string().min(1).max(120).optional(),
   tier: LevelSchema,
@@ -116,7 +116,7 @@ export const EntityPoolPackSchema = z
 export const SlotOptionSchema = z.object({
   id: IdentifierSchema,
   name: z.string().min(1).max(40),
-  subtitle: z.string().min(1).max(60).optional(),
+  subtitle: z.string().min(1).max(96).optional(),
   image: WikimediaImageUrlSchema.optional(),
   wikiTitle: z.string().min(1).max(120).optional(),
   cost: LevelSchema,

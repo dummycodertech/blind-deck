@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "mythology-legends",
+  "slug": "mythology-legends",
+  "version": 1,
+  "title": "Mythology & Legends",
+  "description": "Summon five mythical beings blind to battle across ancient realms.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "zeus",
+      "name": "Zeus",
+      "subtitle": "Thunderbolt-hurling sovereign ruling high above Mount Olympus skies",
+      "tier": 5,
+      "tags": [
+        "greek",
+        "legend"
+      ]
+    },
+    {
+      "id": "poseidon",
+      "name": "Poseidon",
+      "subtitle": "Tempestuous earth-shaker steering crashing seas with his trident",
+      "tier": 5,
+      "tags": [
+        "greek",
+        "ocean"
+      ]
+    },
+    {
+      "id": "hades",
+      "name": "Hades",
+      "subtitle": "Stern underworld monarch calmly ruling shadows beside three-headed Cerberus",
+      "tier": 5,
+      "tags": [
+        "greek",
+        "underworld"
+      ]
+    },
+    {
+      "id": "odin",
+      "name": "Odin",
+      "subtitle": "Allfather trading one eye for ancient runes and wisdom",
+      "tier": 5,
+      "tags": [
+        "norse",
+        "legend"
+      ]
+    },
+    {
+      "id": "thor",
+      "name": "Thor",
+      "subtitle": "Hammer-throwing storm protector guarding Midgard against frost giants",
+      "tier": 5,
+      "tags": [
+        "norse",
+        "warrior"
+      ]
+    },
+    {
+      "id": "ra",
+      "name": "Ra",
+      "subtitle": "Falcon-headed sun king sailing daily across Egypt's eternal sky",
+      "tier": 5,
+      "tags": [
+        "egyptian",
+        "sun"
+      ]
+    },
+    {
+      "id": "anubis",
+      "name": "Anubis",
+      "subtitle": "Jackal-headed afterlife guardian weighing every soul against feathers",
+      "tier": 5,
+      "tags": [
+        "egyptian",
+        "underworld"
+      ]
+    },
+    {
+      "id": "sun-wukong",
+      "name": "Sun Wukong",
+      "subtitle": "Immortal Monkey King battling heaven's armies with staff tricks",
+      "tier": 5,
+      "tags": [
+        "folklore",
+        "warrior"
+      ]
+    },
+    {
+      "id": "kronos",
+      "name": "Kronos",
+      "subtitle": "Scythe-bearing Titan ruler overthrown during the ancient Olympian war",
+      "tier": 5,
+      "tags": [
+        "greek",
+        "titan"
+      ]
+    },
+    {
+      "id": "athena",
+      "name": "Athena",
+      "subtitle": "Armored wisdom strategist outsmarting brute giants on every battlefield",
+      "tier": 5,
+      "tags": [
+        "greek",
+        "wisdom"
+      ]
+    },
+    {
+      "id": "ares",
+      "name": "Ares",
+      "subtitle": "Relentless war spirit charging blindly into chaotic frontline brawls",
+      "tier": 4,
+      "tags": [
+        "greek",
+        "warrior"
+      ]
+    },
+    {
+      "id": "apollo",
+      "name": "Apollo",
+      "subtitle": "Golden sun archer blessing prophecy, music, and sunlit healing",
+      "tier": 4,
+      "tags": [
+        "greek",
+        "sun"
+      ]
+    },
+    {
+      "id": "artemis",
+      "name": "Artemis",
+      "subtitle": "Moonlit wilderness huntress loosing unerring silver arrows nightly",
+      "tier": 4,
+      "tags": [
+        "greek",
+        "huntress"
+      ]
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "subtitle": "Winged-sandal trickster racing messages and souls between cosmic realms",
+      "tier": 4,
+      "tags": [
+        "greek",
+        "speed"
+      ]
+    },
+    {
+      "id": "hercules",
+      "name": "Hercules (Heracles)",
+      "subtitle": "Demigod titan completing twelve impossible labors with raw brawn",
+      "tier": 4,
+      "tags": [
+        "greek",
+        "hero"
+      ]
+    },
+    {
+      "id": "achilles",
+      "name": "Achilles",
+      "subtitle": "Near-invincible Trojan champion undone only by one exposed heel",
+      "tier": 4,
+      "tags": [
+        "greek",
+        "warrior"
+      ]
+    },
+    {
+      "id": "loki",
+      "name": "Loki",
+      "subtitle": "Shapeshifting Norse mischief maker sparking pranks and cosmic doom",
+      "tier": 4,
+      "tags": [
+        "norse",
+        "trickster"
+      ]
+    },
+    {
+      "id": "fenrir",
+      "name": "Fenrir",
+      "subtitle": "Monstrous chained wolf destined to break loose during Ragnarok",
+      "tier": 4,
+      "tags": [
+        "norse",
+        "monster"
+      ]
+    },
+    {
+      "id": "jormungandr",
+      "name": "Jormungandr (World Serpent)",
+      "subtitle": "Oceans-spanning serpent biting its own tail encircling entire Earth",
+      "tier": 4,
+      "tags": [
+        "norse",
+        "monster"
+      ]
+    },
+    {
+      "id": "osiris",
+      "name": "Osiris",
+      "subtitle": "Green-skinned underworld ruler reborn eternally through faithful devotion",
+      "tier": 4,
+      "tags": [
+        "egyptian",
+        "underworld"
+      ]
+    },
+    {
+      "id": "horus",
+      "name": "Horus",
+      "subtitle": "Sky-ruling falcon avenger reclaiming Egypt's golden throne boldly",
+      "tier": 4,
+      "tags": [
+        "egyptian",
+        "sky"
+      ]
+    },
+    {
+      "id": "amaterasu",
+      "name": "Amaterasu",
+      "subtitle": "Radiant Japanese sun figure illuminating heavens after cave exile",
+      "tier": 4,
+      "tags": [
+        "japanese",
+        "sun"
+      ]
+    },
+    {
+      "id": "prometheus",
+      "name": "Prometheus",
+      "subtitle": "Defiant Titan stealing Olympic fire so humanity could rise",
+      "tier": 3,
+      "tags": [
+        "greek",
+        "titan"
+      ]
+    },
+    {
+      "id": "odysseus",
+      "name": "Odysseus",
+      "subtitle": "Cunning Trojan Horse strategist outwitting sirens, cyclops, and storms",
+      "tier": 3,
+      "tags": [
+        "greek",
+        "hero"
+      ]
+    },
+    {
+      "id": "medusa",
+      "name": "Medusa",
+      "subtitle": "Snake-haired gorgon turning careless stare-downs instantly into solid stone",
+      "tier": 3,
+      "tags": [
+        "greek",
+        "monster"
+      ]
+    },
+    {
+      "id": "cerberus",
+      "name": "Cerberus",
+      "subtitle": "Three-headed underworld watchdog guarding gates of eternal shadows faithfully",
+      "tier": 3,
+      "tags": [
+        "greek",
+        "monster"
+      ]
+    },
+    {
+      "id": "lernaean-hydra",
+      "name": "Lernaean Hydra",
+      "subtitle": "Swamp serpent growing two venomous heads for every cut",
+      "tier": 3,
+      "tags": [
+        "greek",
+        "monster"
+      ]
+    },
+    {
+      "id": "kraken",
+      "name": "Kraken",
+      "subtitle": "Colossal tentacled sea horror dragging wooden galleons beneath waves",
+      "tier": 3,
+      "tags": [
+        "norse",
+        "monster"
+      ]
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "subtitle": "Radiant immortal firebird rising anew from glowing ashes eternally",
+      "tier": 3,
+      "tags": [
+        "folklore",
+        "beast"
+      ]
+    },
+    {
+      "id": "freya",
+      "name": "Freya",
+      "subtitle": "Chariot-riding Norse icon commanding love, gold, magic, and Valkyries",
+      "tier": 3,
+      "tags": [
+        "norse",
+        "magic"
+      ]
+    },
+    {
+      "id": "valkyrie",
+      "name": "Valkyrie",
+      "subtitle": "Winged battlefield choosers guiding fallen warriors toward golden Valhalla",
+      "tier": 3,
+      "tags": [
+        "norse",
+        "warrior"
+      ]
+    },
+    {
+      "id": "isis",
+      "name": "Isis",
+      "subtitle": "Supreme Egyptian spellcaster weaving life back across broken kingdoms",
+      "tier": 3,
+      "tags": [
+        "egyptian",
+        "magic"
+      ]
+    },
+    {
+      "id": "susanoo",
+      "name": "Susanoo",
+      "subtitle": "Tempestuous storm warrior slaying eight-headed serpent Yamata no Orochi",
+      "tier": 3,
+      "tags": [
+        "japanese",
+        "storm"
+      ]
+    },
+    {
+      "id": "gilgamesh",
+      "name": "Gilgamesh",
+      "subtitle": "Ancient Mesopotamian king searching the ends of Earth for immortality",
+      "tier": 3,
+      "tags": [
+        "epic",
+        "hero"
+      ]
+    },
+    {
+      "id": "pegasus",
+      "name": "Pegasus",
+      "subtitle": "Pure-white winged stallion soaring effortlessly straight above storm clouds",
+      "tier": 2,
+      "tags": [
+        "greek",
+        "beast"
+      ]
+    },
+    {
+      "id": "minotaur",
+      "name": "Minotaur",
+      "subtitle": "Bull-headed brute endlessly prowling Crete's dark stone maze",
+      "tier": 2,
+      "tags": [
+        "greek",
+        "monster"
+      ]
+    },
+    {
+      "id": "tyr",
+      "name": "Tyr",
+      "subtitle": "One-handed honor guardian sacrificing limb to bind monstrous Fenrir",
+      "tier": 2,
+      "tags": [
+        "norse",
+        "warrior"
+      ]
+    },
+    {
+      "id": "heimdall",
+      "name": "Heimdall",
+      "subtitle": "All-seeing Bifrost watchman sounding Gjallarhorn when Ragnarok begins",
+      "tier": 2,
+      "tags": [
+        "norse",
+        "guardian"
+      ]
+    },
+    {
+      "id": "hel",
+      "name": "Hel",
+      "subtitle": "Half-living Norse ruler welcoming quiet souls inside icy shadows",
+      "tier": 2,
+      "tags": [
+        "norse",
+        "underworld"
+      ]
+    },
+    {
+      "id": "bastet",
+      "name": "Bastet",
+      "subtitle": "Graceful feline protector guarding Egyptian homes with fierce claws",
+      "tier": 2,
+      "tags": [
+        "egyptian",
+        "guardian"
+      ]
+    },
+    {
+      "id": "sphinx",
+      "name": "Sphinx",
+      "subtitle": "Winged lion guardian punishing travelers failing its impossible riddles",
+      "tier": 2,
+      "tags": [
+        "egyptian",
+        "monster"
+      ]
+    },
+    {
+      "id": "kitsune",
+      "name": "Kitsune (Nine-Tailed Fox)",
+      "subtitle": "Shapeshifting spirit fox mastering clever illusions across centuries",
+      "tier": 2,
+      "tags": [
+        "japanese",
+        "folklore"
+      ]
+    },
+    {
+      "id": "quetzalcoatl",
+      "name": "Quetzalcoatl",
+      "subtitle": "Feathered sky serpent gifting wind, learning, and dawn light",
+      "tier": 2,
+      "tags": [
+        "aztec",
+        "legend"
+      ]
+    },
+    {
+      "id": "beowulf",
+      "name": "Beowulf",
+      "subtitle": "Fearless Geatish hero ripping monstrous Grendel apart barehanded",
+      "tier": 2,
+      "tags": [
+        "folklore",
+        "hero"
+      ]
+    },
+    {
+      "id": "king-arthur",
+      "name": "King Arthur",
+      "subtitle": "Chivalrous Camelot monarch pulling enchanted Excalibur straight from stone",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "folklore",
+        "hero"
+      ]
+    },
+    {
+      "id": "merlin",
+      "name": "Merlin",
+      "subtitle": "Bearded wizard advisor guiding young kings through shadowed prophecies",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "folklore",
+        "magic"
+      ]
+    },
+    {
+      "id": "dracula",
+      "name": "Dracula",
+      "subtitle": "Transylvanian vampire count fearing sunlight, crosses, and garlic bread",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "folklore",
+        "dark"
+      ]
+    },
+    {
+      "id": "loch-ness-monster",
+      "name": "Loch Ness Monster",
+      "subtitle": "Shy Scottish lake cryptid turning fuzzy driftwood into headlines",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "cryptid"
+      ]
+    },
+    {
+      "id": "bigfoot",
+      "name": "Bigfoot",
+      "subtitle": "Blurry forest cryptid dodging HD cameras for seventy solid years",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "cryptid"
+      ]
+    },
+    {
+      "id": "garden-gnome",
+      "name": "Garden Gnome",
+      "subtitle": "Ceramic backyard statue offering zero magic except mild staring",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

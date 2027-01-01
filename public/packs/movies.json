@@ -4,51 +4,523 @@
   "slug": "movies",
   "version": 1,
   "title": "Movies",
-  "description": "Keep five rewatchable classics blind and cut the rest from your shelf.",
+  "description": "Keep five rewatchable classics blind and erase the rest.",
   "basis": "taste",
   "source": "curated",
   "modeType": "entity_pool",
-  "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
   "items": [
-    { "id": "the-godfather", "name": "The Godfather", "subtitle": "Crime drama, 1972", "tier": 5, "tags": ["crime", "classic"] },
-    { "id": "the-dark-knight", "name": "The Dark Knight", "subtitle": "Superhero crime thriller, 2008", "tier": 5, "tags": ["action", "thriller"] },
-    { "id": "shawshank-redemption", "name": "The Shawshank Redemption", "subtitle": "Prison drama, 1994", "tier": 5, "tags": ["drama", "classic"] },
-    { "id": "pulp-fiction", "name": "Pulp Fiction", "subtitle": "Crime anthology, 1994", "tier": 5, "tags": ["crime", "indie"] },
-    { "id": "spirited-away", "name": "Spirited Away", "subtitle": "Animated fantasy, 2001", "tier": 5, "tags": ["animation", "fantasy"] },
-    { "id": "parasite", "name": "Parasite", "subtitle": "Thriller satire, 2019", "tier": 5, "tags": ["thriller", "drama"] },
-    { "id": "empire-strikes-back", "name": "The Empire Strikes Back", "subtitle": "Space opera, 1980", "tier": 5, "tags": ["scifi", "classic"] },
-
-    { "id": "interstellar", "name": "Interstellar", "subtitle": "Sci-fi drama, 2014", "tier": 4, "tags": ["scifi", "drama"] },
-    { "id": "inception", "name": "Inception", "subtitle": "Heist sci-fi thriller, 2010", "tier": 4, "tags": ["scifi", "thriller"] },
-    { "id": "fellowship-of-the-ring", "name": "Fellowship of the Ring", "subtitle": "Epic fantasy, 2001", "tier": 4, "tags": ["fantasy", "adventure"] },
-    { "id": "the-matrix", "name": "The Matrix", "subtitle": "Cyberpunk action, 1999", "tier": 4, "tags": ["scifi", "action"] },
-    { "id": "goodfellas", "name": "Goodfellas", "subtitle": "Crime drama, 1990", "tier": 4, "tags": ["crime", "drama"] },
-    { "id": "spider-verse", "name": "Into the Spider-Verse", "subtitle": "Animated superhero film, 2018", "tier": 4, "tags": ["animation", "action"] },
-    { "id": "jurassic-park", "name": "Jurassic Park", "subtitle": "Sci-fi adventure, 1993", "tier": 4, "tags": ["adventure", "classic"] },
-    { "id": "whiplash", "name": "Whiplash", "subtitle": "Music drama, 2014", "tier": 4, "tags": ["drama", "music"] },
-    { "id": "3-idiots", "name": "3 Idiots", "subtitle": "Comedy drama, 2009", "tier": 4, "tags": ["comedy", "drama"] },
-
-    { "id": "mad-max-fury-road", "name": "Mad Max: Fury Road", "subtitle": "Action chase film, 2015", "tier": 3, "tags": ["action", "scifi"] },
-    { "id": "gladiator", "name": "Gladiator", "subtitle": "Historical action drama, 2000", "tier": 3, "tags": ["action", "drama"] },
-    { "id": "ratatouille", "name": "Ratatouille", "subtitle": "Animated comedy, 2007", "tier": 3, "tags": ["animation", "comedy"] },
-    { "id": "dune-part-two", "name": "Dune: Part Two", "subtitle": "Sci-fi epic, 2024", "tier": 3, "tags": ["scifi", "epic"] },
-    { "id": "the-social-network", "name": "The Social Network", "subtitle": "Biographical drama, 2010", "tier": 3, "tags": ["drama", "dialogue"] },
-    { "id": "back-to-the-future", "name": "Back to the Future", "subtitle": "Time-travel comedy, 1985", "tier": 3, "tags": ["scifi", "comedy"] },
-    { "id": "toy-story", "name": "Toy Story", "subtitle": "Animated family film, 1995", "tier": 3, "tags": ["animation", "family"] },
-    { "id": "get-out", "name": "Get Out", "subtitle": "Horror thriller, 2017", "tier": 3, "tags": ["horror", "thriller"] },
-    { "id": "top-gun-maverick", "name": "Top Gun: Maverick", "subtitle": "Aviation action film, 2022", "tier": 3, "tags": ["action"] },
-    { "id": "the-prestige", "name": "The Prestige", "subtitle": "Mystery thriller, 2006", "tier": 3, "tags": ["mystery", "thriller"] },
-
-    { "id": "cars-2", "name": "Cars 2", "subtitle": "Spy-comedy animation, 2011", "tier": 2, "tags": ["animation", "comedy"] },
-    { "id": "national-treasure", "name": "National Treasure", "subtitle": "Adventure heist, 2004", "tier": 2, "tags": ["adventure", "fun"] },
-    { "id": "fast-and-furious-tokyo", "name": "Tokyo Drift", "subtitle": "Street racing action, 2006", "tier": 2, "tags": ["action", "cars"] },
-    { "id": "shrek-the-third", "name": "Shrek the Third", "subtitle": "Animated sequel, 2007", "tier": 2, "tags": ["animation", "comedy"] },
-    { "id": "pacific-rim", "name": "Pacific Rim", "subtitle": "Giant-robot action, 2013", "tier": 2, "tags": ["scifi", "action"] },
-
-    { "id": "buffering-dvd", "name": "Scratched Rental DVD", "subtitle": "Freezes permanently before the climax", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "ads-marathon", "name": "Three Hours of Trailers", "subtitle": "No actual feature film ever starts", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "boom-mic-horror", "name": "Boom Mic in Every Shot", "subtitle": "Low-budget remake filmed in a hallway", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "cam-rip-2009", "name": "Shaky Theater Cam Recording", "subtitle": "Silhouettes walk across the subtitles", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "spoiler-sequel", "name": "Post-Credits Teaser Only", "subtitle": "Ends on a cliffhanger with no Part 2", "tier": 1, "sabotage": true, "tags": ["trap"] }
+    {
+      "id": "the-godfather",
+      "name": "The Godfather",
+      "subtitle": "Operatic crime saga defining cinema family loyalty forever",
+      "tier": 5,
+      "tags": [
+        "crime",
+        "classic"
+      ]
+    },
+    {
+      "id": "the-dark-knight",
+      "name": "The Dark Knight",
+      "subtitle": "Taut Gotham thriller elevated by iconic Joker chaos",
+      "tier": 5,
+      "tags": [
+        "action",
+        "thriller"
+      ]
+    },
+    {
+      "id": "shawshank-redemption",
+      "name": "The Shawshank Redemption",
+      "subtitle": "Unbreakable prison friendship earning cinema's warmest payoff",
+      "tier": 5,
+      "tags": [
+        "drama",
+        "classic"
+      ]
+    },
+    {
+      "id": "pulp-fiction",
+      "name": "Pulp Fiction",
+      "subtitle": "Razor-sharp crime chapters bursting with quotable banter",
+      "tier": 5,
+      "tags": [
+        "crime",
+        "indie"
+      ]
+    },
+    {
+      "id": "spirited-away",
+      "name": "Spirited Away",
+      "subtitle": "Dreamlike spirit-bathhouse journey overflowing with pure wonder",
+      "tier": 5,
+      "tags": [
+        "animation",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "parasite",
+      "name": "Parasite",
+      "subtitle": "Biting dark thriller flipping class tension violently upside-down",
+      "tier": 5,
+      "tags": [
+        "thriller",
+        "drama"
+      ]
+    },
+    {
+      "id": "empire-strikes-back",
+      "name": "The Empire Strikes Back",
+      "subtitle": "Darker space opera delivering cinema's wildest plot twist",
+      "tier": 5,
+      "tags": [
+        "scifi",
+        "classic"
+      ]
+    },
+    {
+      "id": "fight-club",
+      "name": "Fight Club",
+      "subtitle": "Anarchic cult satire hiding an unforgettable identity twist",
+      "tier": 5,
+      "tags": [
+        "thriller",
+        "drama"
+      ]
+    },
+    {
+      "id": "forrest-gump",
+      "name": "Forrest Gump",
+      "subtitle": "Heartfelt decades-spanning fable bursting with timeless quotes",
+      "tier": 5,
+      "tags": [
+        "drama",
+        "classic"
+      ]
+    },
+    {
+      "id": "avengers-endgame",
+      "name": "Avengers: Endgame",
+      "subtitle": "Decade-long blockbuster finale erupting into pure theater hysteria",
+      "tier": 5,
+      "tags": [
+        "action",
+        "blockbuster"
+      ]
+    },
+    {
+      "id": "interstellar",
+      "name": "Interstellar",
+      "subtitle": "Soaring black-hole odyssey powered by thunderous Hans Zimmer",
+      "tier": 4,
+      "tags": [
+        "scifi",
+        "drama"
+      ]
+    },
+    {
+      "id": "inception",
+      "name": "Inception",
+      "subtitle": "Sleek dream-within-dream heist spinning endless fan debates",
+      "tier": 4,
+      "tags": [
+        "scifi",
+        "thriller"
+      ]
+    },
+    {
+      "id": "fellowship-of-the-ring",
+      "name": "Fellowship of the Ring",
+      "subtitle": "Lush sweeping fantasy kicking off an iconic trilogy",
+      "tier": 4,
+      "tags": [
+        "fantasy",
+        "adventure"
+      ]
+    },
+    {
+      "id": "the-matrix",
+      "name": "The Matrix",
+      "subtitle": "Bullet-time cyberpunk revolution redefining modern action choreography",
+      "tier": 4,
+      "tags": [
+        "scifi",
+        "action"
+      ]
+    },
+    {
+      "id": "goodfellas",
+      "name": "Goodfellas",
+      "subtitle": "Electric Scorsese mob rush fueled by needle-drop classics",
+      "tier": 4,
+      "tags": [
+        "crime",
+        "drama"
+      ]
+    },
+    {
+      "id": "spider-verse",
+      "name": "Into the Spider-Verse",
+      "subtitle": "Electric comic-panel animation revitalizing superhero filmmaking entirely",
+      "tier": 4,
+      "tags": [
+        "animation",
+        "action"
+      ]
+    },
+    {
+      "id": "jurassic-park",
+      "name": "Jurassic Park",
+      "subtitle": "Timeless dinosaur spectacle blending awe with pure terror",
+      "tier": 4,
+      "tags": [
+        "adventure",
+        "classic"
+      ]
+    },
+    {
+      "id": "whiplash",
+      "name": "Whiplash",
+      "subtitle": "Sweaty drumming duel building to a breathless finale",
+      "tier": 4,
+      "tags": [
+        "drama",
+        "music"
+      ]
+    },
+    {
+      "id": "3-idiots",
+      "name": "3 Idiots",
+      "subtitle": "Hilarious beloved campus classic hitting every emotional note",
+      "tier": 4,
+      "tags": [
+        "comedy",
+        "drama"
+      ]
+    },
+    {
+      "id": "return-of-the-king",
+      "name": "Return of the King",
+      "subtitle": "Eleven-Oscar fantasy crescendo uniting armies for humanity",
+      "tier": 4,
+      "tags": [
+        "fantasy",
+        "epic"
+      ]
+    },
+    {
+      "id": "oppenheimer",
+      "name": "Oppenheimer",
+      "subtitle": "Thundering IMAX portrait capturing genius and nuclear dread",
+      "tier": 4,
+      "tags": [
+        "drama",
+        "history"
+      ]
+    },
+    {
+      "id": "se7en",
+      "name": "Se7en",
+      "subtitle": "Rain-soaked detective nightmare sealing cinema's bleakest ending",
+      "tier": 4,
+      "tags": [
+        "crime",
+        "thriller"
+      ]
+    },
+    {
+      "id": "mad-max-fury-road",
+      "name": "Mad Max: Fury Road",
+      "subtitle": "Relentless two-hour desert chase exploding with practical stunts",
+      "tier": 3,
+      "tags": [
+        "action",
+        "scifi"
+      ]
+    },
+    {
+      "id": "gladiator",
+      "name": "Gladiator",
+      "subtitle": "Rousing Roman arena epic roaring with vengeance drama",
+      "tier": 3,
+      "tags": [
+        "action",
+        "drama"
+      ]
+    },
+    {
+      "id": "ratatouille",
+      "name": "Ratatouille",
+      "subtitle": "Cozy Paris kitchen fable celebrating culinary passion warmly",
+      "tier": 3,
+      "tags": [
+        "animation",
+        "comedy"
+      ]
+    },
+    {
+      "id": "dune-part-two",
+      "name": "Dune: Part Two",
+      "subtitle": "Towering desert sci-fi spectacle rattling every theater seat",
+      "tier": 3,
+      "tags": [
+        "scifi",
+        "epic"
+      ]
+    },
+    {
+      "id": "the-social-network",
+      "name": "The Social Network",
+      "subtitle": "Crackling tech-betrayal drama racing at blistering pace",
+      "tier": 3,
+      "tags": [
+        "drama",
+        "dialogue"
+      ]
+    },
+    {
+      "id": "back-to-the-future",
+      "name": "Back to the Future",
+      "subtitle": "Breezy DeLorean time-travel classic packed with pure charm",
+      "tier": 3,
+      "tags": [
+        "scifi",
+        "comedy"
+      ]
+    },
+    {
+      "id": "toy-story",
+      "name": "Toy Story",
+      "subtitle": "Pioneering buddy comedy sparking an entire animation era",
+      "tier": 3,
+      "tags": [
+        "animation",
+        "family"
+      ]
+    },
+    {
+      "id": "get-out",
+      "name": "Get Out",
+      "subtitle": "Razor-sharp social horror thrilling audiences from frame one",
+      "tier": 3,
+      "tags": [
+        "horror",
+        "thriller"
+      ]
+    },
+    {
+      "id": "top-gun-maverick",
+      "name": "Top Gun: Maverick",
+      "subtitle": "Thrilling real-cockpit jet action reviving pure popcorn spectacle",
+      "tier": 3,
+      "tags": [
+        "action",
+        "blockbuster"
+      ]
+    },
+    {
+      "id": "the-prestige",
+      "name": "The Prestige",
+      "subtitle": "Obsessive Victorian magician rivalry concealing brilliant sleight-of-hand",
+      "tier": 3,
+      "tags": [
+        "mystery",
+        "thriller"
+      ]
+    },
+    {
+      "id": "john-wick",
+      "name": "John Wick",
+      "subtitle": "Neon-lit gun-fu revenge ballet rebooting action cinema",
+      "tier": 3,
+      "tags": [
+        "action",
+        "thriller"
+      ]
+    },
+    {
+      "id": "wall-e",
+      "name": "WALL-E",
+      "subtitle": "Poetic silent robot romance overflowing with tender heart",
+      "tier": 3,
+      "tags": [
+        "animation",
+        "scifi"
+      ]
+    },
+    {
+      "id": "cars-2",
+      "name": "Cars 2",
+      "subtitle": "Bizarre Mater spy-thriller sequel dividing every Pixar kid",
+      "tier": 2,
+      "tags": [
+        "animation",
+        "comedy"
+      ]
+    },
+    {
+      "id": "national-treasure",
+      "name": "National Treasure",
+      "subtitle": "Goofy Nic Cage heist stealing America's favorite document",
+      "tier": 2,
+      "tags": [
+        "adventure",
+        "fun"
+      ]
+    },
+    {
+      "id": "fast-and-furious-tokyo",
+      "name": "Tokyo Drift",
+      "subtitle": "Neon mountain drift anthem powering late-night car playlists",
+      "tier": 2,
+      "tags": [
+        "action",
+        "cars"
+      ]
+    },
+    {
+      "id": "shrek-the-third",
+      "name": "Shrek the Third",
+      "subtitle": "Weaker swamp sequel riding nostalgia for past classics",
+      "tier": 2,
+      "tags": [
+        "animation",
+        "comedy"
+      ]
+    },
+    {
+      "id": "pacific-rim",
+      "name": "Pacific Rim",
+      "subtitle": "Gloriously loud giant-mech brawls punching ocean kaiju monsters",
+      "tier": 2,
+      "tags": [
+        "scifi",
+        "action"
+      ]
+    },
+    {
+      "id": "shutter-island",
+      "name": "Shutter Island",
+      "subtitle": "Moody asylum mystery leaving viewers questioning every clue",
+      "tier": 2,
+      "tags": [
+        "mystery",
+        "thriller"
+      ]
+    },
+    {
+      "id": "wolf-of-wall-street",
+      "name": "The Wolf of Wall Street",
+      "subtitle": "Wild three-hour excess comedy tearing through finance greed",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "crime"
+      ]
+    },
+    {
+      "id": "the-hangover",
+      "name": "The Hangover",
+      "subtitle": "Chaotic Vegas morning mystery packing unforgettable bachelor gags",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "party"
+      ]
+    },
+    {
+      "id": "superbad",
+      "name": "Superbad",
+      "subtitle": "Endlessly quotable teen night out starring immortal McLovin",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "classic"
+      ]
+    },
+    {
+      "id": "home-alone",
+      "name": "Home Alone",
+      "subtitle": "Cozy holiday slapstick turning burglars into cartoon targets",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "family"
+      ]
+    },
+    {
+      "id": "morbius",
+      "name": "Morbius",
+      "subtitle": "Infamous vampire flop fueling endless fake-catchphrase memes",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "buffering-dvd",
+      "name": "Scratched Rental DVD",
+      "subtitle": "Freezes permanently right before the big climax twist",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "ads-marathon",
+      "name": "Three Hours of Trailers",
+      "subtitle": "Popcorn disappears before any actual movie begins",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "boom-mic-horror",
+      "name": "Boom Mic in Every Shot",
+      "subtitle": "Zero-budget remake shot inside one fluorescent hallway",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "cam-rip-2009",
+      "name": "Shaky Theater Cam Recording",
+      "subtitle": "Random silhouettes stroll directly across important subtitles",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "spoiler-sequel",
+      "name": "Post-Credits Teaser Only",
+      "subtitle": "Ends on a giant cliffhanger canceling Part Two",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
   ]
 }

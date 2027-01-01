@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "wwe-superstars",
+  "slug": "wwe-superstars",
+  "version": 1,
+  "title": "WWE Superstars",
+  "description": "Book your blind WrestleMania card—zero rematches allowed.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "the-undertaker",
+      "name": "The Undertaker",
+      "subtitle": "Phenom whose undefeated WrestleMania Streak terrified three eras",
+      "tier": 5,
+      "tags": [
+        "legend",
+        "heavyweight"
+      ]
+    },
+    {
+      "id": "stone-cold-steve-austin",
+      "name": "Stone Cold Steve Austin",
+      "subtitle": "Glass-shattering rebel igniting WWE's wildest Attitude Era",
+      "tier": 5,
+      "tags": [
+        "attitude",
+        "brawler"
+      ]
+    },
+    {
+      "id": "the-rock",
+      "name": "The Rock",
+      "subtitle": "Most electrifying talker dropping iconic People's Elbows",
+      "tier": 5,
+      "tags": [
+        "attitude",
+        "icon"
+      ]
+    },
+    {
+      "id": "john-cena",
+      "name": "John Cena",
+      "subtitle": "Record-setting hustle champion defining an entire youth generation",
+      "tier": 5,
+      "tags": [
+        "icon",
+        "powerhouse"
+      ]
+    },
+    {
+      "id": "roman-reigns",
+      "name": "Roman Reigns",
+      "subtitle": "Tribal Chief ruling over a historic Bloodline reign",
+      "tier": 5,
+      "tags": [
+        "modern",
+        "champion"
+      ]
+    },
+    {
+      "id": "triple-h",
+      "name": "Triple H",
+      "subtitle": "Cerebral Assassin wielding sledgehammers and DX attitude",
+      "tier": 5,
+      "tags": [
+        "attitude",
+        "legend"
+      ]
+    },
+    {
+      "id": "shawn-michaels",
+      "name": "Shawn Michaels",
+      "subtitle": "Heartbreak Kid stealing every single WrestleMania classic",
+      "tier": 5,
+      "tags": [
+        "legend",
+        "highflyer"
+      ]
+    },
+    {
+      "id": "bret-hart",
+      "name": "Bret Hart",
+      "subtitle": "Best There Is technician locking crisp Sharpshooters nightly",
+      "tier": 5,
+      "tags": [
+        "legend",
+        "technical"
+      ]
+    },
+    {
+      "id": "hulk-hogan",
+      "name": "Hulk Hogan",
+      "subtitle": "Yellow-and-red pioneer pushing pro wrestling into mainstream",
+      "tier": 5,
+      "tags": [
+        "legend",
+        "icon"
+      ]
+    },
+    {
+      "id": "randy-orton",
+      "name": "Randy Orton",
+      "subtitle": "Apex Predator striking lethal RKOs straight outta nowhere",
+      "tier": 5,
+      "tags": [
+        "legend",
+        "rko"
+      ]
+    },
+    {
+      "id": "brock-lesnar",
+      "name": "Brock Lesnar",
+      "subtitle": "Suplex City freak athlete conquering UFC and WrestleMania",
+      "tier": 4,
+      "tags": [
+        "powerhouse",
+        "beast"
+      ]
+    },
+    {
+      "id": "rey-mysterio",
+      "name": "Rey Mysterio",
+      "subtitle": "Masked underdog icon delivering dazzling 619 upsets worldwide",
+      "tier": 4,
+      "tags": [
+        "highflyer",
+        "legend"
+      ]
+    },
+    {
+      "id": "edge",
+      "name": "Edge",
+      "subtitle": "Ultimate Opportunist launching Spear chaos off towering ladders",
+      "tier": 4,
+      "tags": [
+        "legend",
+        "opportunist"
+      ]
+    },
+    {
+      "id": "kurt-angle",
+      "name": "Kurt Angle",
+      "subtitle": "Olympic gold hero winning matches with broken necks",
+      "tier": 4,
+      "tags": [
+        "technical",
+        "legend"
+      ]
+    },
+    {
+      "id": "eddie-guerrero",
+      "name": "Eddie Guerrero",
+      "subtitle": "Beloved Latino Heat lying, cheating, stealing hearts forever",
+      "tier": 4,
+      "tags": [
+        "technical",
+        "legend"
+      ]
+    },
+    {
+      "id": "cm-punk",
+      "name": "CM Punk",
+      "subtitle": "Voice of the Voiceless shaking wrestling with pipebombs",
+      "tier": 4,
+      "tags": [
+        "technical",
+        "rebel"
+      ]
+    },
+    {
+      "id": "seth-rollins",
+      "name": "Seth Rollins",
+      "subtitle": "Visionary architect cashing in the Heist of the Century",
+      "tier": 4,
+      "tags": [
+        "modern",
+        "highflyer"
+      ]
+    },
+    {
+      "id": "cody-rhodes",
+      "name": "Cody Rhodes",
+      "subtitle": "American Nightmare finishing his emotional WrestleMania main story",
+      "tier": 4,
+      "tags": [
+        "modern",
+        "champion"
+      ]
+    },
+    {
+      "id": "batista",
+      "name": "Batista",
+      "subtitle": "Animal powerhouse shaking arenas before Hollywood stardom",
+      "tier": 4,
+      "tags": [
+        "powerhouse",
+        "evolution"
+      ]
+    },
+    {
+      "id": "jeff-hardy",
+      "name": "Jeff Hardy",
+      "subtitle": "Fearless Charismatic Enigma jumping straight off thirty-foot ladders",
+      "tier": 4,
+      "tags": [
+        "highflyer",
+        "attitude"
+      ]
+    },
+    {
+      "id": "chris-jericho",
+      "name": "Chris Jericho",
+      "subtitle": "Master of reinvention becoming the first Undisputed Champion",
+      "tier": 4,
+      "tags": [
+        "technical",
+        "legend"
+      ]
+    },
+    {
+      "id": "ric-flair",
+      "name": "Ric Flair",
+      "subtitle": "Sixteen-time Nature Boy strutting inside sparkling custom robes",
+      "tier": 4,
+      "tags": [
+        "legend",
+        "icon"
+      ]
+    },
+    {
+      "id": "randy-savage",
+      "name": "Randy Savage",
+      "subtitle": "Macho Man launching elbow drops from the sky",
+      "tier": 3,
+      "tags": [
+        "legend",
+        "highflyer"
+      ]
+    },
+    {
+      "id": "mick-foley",
+      "name": "Mick Foley",
+      "subtitle": "Hardcore legend surviving unforgettable Hell in a Cell drops",
+      "tier": 3,
+      "tags": [
+        "attitude",
+        "hardcore"
+      ]
+    },
+    {
+      "id": "kane",
+      "name": "Kane",
+      "subtitle": "Big Red Machine unleashing pyro and crushing chokeslams",
+      "tier": 3,
+      "tags": [
+        "attitude",
+        "monster"
+      ]
+    },
+    {
+      "id": "big-show",
+      "name": "Big Show",
+      "subtitle": "Seven-foot giant flipping alignments faster than television ads",
+      "tier": 3,
+      "tags": [
+        "powerhouse",
+        "monster"
+      ]
+    },
+    {
+      "id": "andre-the-giant",
+      "name": "Andre the Giant",
+      "subtitle": "Eighth Wonder immortalized by WrestleMania III spectacle forever",
+      "tier": 3,
+      "tags": [
+        "legend",
+        "monster"
+      ]
+    },
+    {
+      "id": "aj-styles",
+      "name": "AJ Styles",
+      "subtitle": "Phenomenal One delivering clinics across every global promotion",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "technical"
+      ]
+    },
+    {
+      "id": "daniel-bryan",
+      "name": "Daniel Bryan",
+      "subtitle": "Yes Movement underdog conquering WrestleMania XXX against odds",
+      "tier": 3,
+      "tags": [
+        "technical",
+        "underdog"
+      ]
+    },
+    {
+      "id": "drew-mcintyre",
+      "name": "Drew McIntyre",
+      "subtitle": "Scottish Warrior tearing down rings with Claymore kicks",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "powerhouse"
+      ]
+    },
+    {
+      "id": "gunther",
+      "name": "Gunther",
+      "subtitle": "Ring General crushing opponents with blistering chest chops",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "technical"
+      ]
+    },
+    {
+      "id": "rhea-ripley",
+      "name": "Rhea Ripley",
+      "subtitle": "Dominant Mami powering over WWE's modern main event",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "powerhouse"
+      ]
+    },
+    {
+      "id": "becky-lynch",
+      "name": "Becky Lynch",
+      "subtitle": "The Man leading women straight into WrestleMania main event",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "icon"
+      ]
+    },
+    {
+      "id": "charlotte-flair",
+      "name": "Charlotte Flair",
+      "subtitle": "Genetically superior Queen collecting fourteen championship reigns cleanly",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "champion"
+      ]
+    },
+    {
+      "id": "bianca-belair",
+      "name": "Bianca Belair",
+      "subtitle": "EST athletic marvel deadlifting rivals with braided whip",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "powerhouse"
+      ]
+    },
+    {
+      "id": "trish-stratus",
+      "name": "Trish Stratus",
+      "subtitle": "Trailblazing Hall of Famer defining golden women's wrestling",
+      "tier": 2,
+      "tags": [
+        "legend",
+        "attitude"
+      ]
+    },
+    {
+      "id": "lita",
+      "name": "Lita",
+      "subtitle": "Daredevil moonsault pioneer shredding alongside Team Xtreme",
+      "tier": 2,
+      "tags": [
+        "highflyer",
+        "attitude"
+      ]
+    },
+    {
+      "id": "chyna",
+      "name": "Chyna",
+      "subtitle": "Ninth Wonder breaking Intercontinental barriers with sheer strength",
+      "tier": 2,
+      "tags": [
+        "attitude",
+        "powerhouse"
+      ]
+    },
+    {
+      "id": "booker-t",
+      "name": "Booker T",
+      "subtitle": "Five-time champ spinning Spinaroonies to roaring crowds",
+      "tier": 2,
+      "tags": [
+        "legend",
+        "brawler"
+      ]
+    },
+    {
+      "id": "rob-van-dam",
+      "name": "Rob Van Dam",
+      "subtitle": "Whole F'n Show hitting Five-Star Frog Splashes smoothly",
+      "tier": 2,
+      "tags": [
+        "highflyer",
+        "hardcore"
+      ]
+    },
+    {
+      "id": "mark-henry",
+      "name": "Mark Henry",
+      "subtitle": "World's Strongest Man faking retirement inside salmon suit",
+      "tier": 2,
+      "tags": [
+        "powerhouse",
+        "monster"
+      ]
+    },
+    {
+      "id": "sheamus",
+      "name": "Sheamus",
+      "subtitle": "Celtic Warrior spamming blistering Brogue Kicks across eras",
+      "tier": 2,
+      "tags": [
+        "brawler",
+        "powerhouse"
+      ]
+    },
+    {
+      "id": "the-miz",
+      "name": "The Miz",
+      "subtitle": "Awesome loudmouth heel unexpectedly main-eventing WrestleMania",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "heel"
+      ]
+    },
+    {
+      "id": "kevin-owens",
+      "name": "Kevin Owens",
+      "subtitle": "Relentless prizefighter turning friends into betrayal highlights",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "brawler"
+      ]
+    },
+    {
+      "id": "sami-zayn",
+      "name": "Sami Zayn",
+      "subtitle": "Scrappy underdog winning hearts as Honorary Uce forever",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "modern",
+        "underdog"
+      ]
+    },
+    {
+      "id": "la-knight",
+      "name": "LA Knight",
+      "subtitle": "Crowd-popping megastar shouting YEAH across every arena",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "modern",
+        "talker"
+      ]
+    },
+    {
+      "id": "dominik-mysterio",
+      "name": "Dominik Mysterio",
+      "subtitle": "Nuclear-heat heel drowned out before speaking one word",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "modern",
+        "heel"
+      ]
+    },
+    {
+      "id": "r-truth",
+      "name": "R-Truth",
+      "subtitle": "Ageless comedy treasure confusing every rulebook delightfully",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "comedy",
+        "legend"
+      ]
+    },
+    {
+      "id": "santino-marella",
+      "name": "Santino Marella",
+      "subtitle": "Sock-puppet Cobra striker turning tension into pure comedy",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "gillberg",
+      "name": "Gillberg",
+      "subtitle": "Dollar-store Goldberg parody squashed inside eight seconds",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

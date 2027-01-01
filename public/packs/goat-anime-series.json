@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "goat-anime-series",
+  "slug": "goat-anime-series",
+  "version": 1,
+  "title": "GOAT Anime Series",
+  "description": "Rank peak anime shows blind before your favorites even drop.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "attack-on-titan",
+      "name": "Attack on Titan",
+      "subtitle": "Relentless walled-city war redefining modern anime plot twists",
+      "tier": 5,
+      "tags": [
+        "action",
+        "mystery"
+      ]
+    },
+    {
+      "id": "fmab",
+      "name": "Fullmetal Alchemist: Brotherhood",
+      "subtitle": "Tightly woven alchemy epic with zero wasted episodes",
+      "tier": 5,
+      "tags": [
+        "adventure",
+        "shonen"
+      ]
+    },
+    {
+      "id": "one-piece",
+      "name": "One Piece",
+      "subtitle": "Thousand-episode pirate treasure voyage overflowing with heart",
+      "tier": 5,
+      "tags": [
+        "adventure",
+        "shonen"
+      ]
+    },
+    {
+      "id": "naruto-shippuden",
+      "name": "Naruto Shippuden",
+      "subtitle": "Emotional ninja saga delivering unforgettable rivalries and scores",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "ninja"
+      ]
+    },
+    {
+      "id": "dragon-ball-z",
+      "name": "Dragon Ball Z",
+      "subtitle": "Super Saiyan staple launching anime globally for millions",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "classic"
+      ]
+    },
+    {
+      "id": "death-note",
+      "name": "Death Note",
+      "subtitle": "Razor-sharp notebook mind-game duel hooking first-time anime viewers",
+      "tier": 5,
+      "tags": [
+        "thriller",
+        "mystery"
+      ]
+    },
+    {
+      "id": "hunter-x-hunter",
+      "name": "Hunter x Hunter",
+      "subtitle": "Bright adventure hiding anime's darkest Chimera Ant tragedy",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "adventure"
+      ]
+    },
+    {
+      "id": "bleach",
+      "name": "Bleach",
+      "subtitle": "Stylish Soul Reaper swordplay bursting with iconic Bankai reveals",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "action"
+      ]
+    },
+    {
+      "id": "vinland-saga",
+      "name": "Vinland Saga",
+      "subtitle": "Brutal Viking revenge morphing into profound pacifist reflection",
+      "tier": 5,
+      "tags": [
+        "seinen",
+        "drama"
+      ]
+    },
+    {
+      "id": "frieren",
+      "name": "Frieren: Beyond Journey's End",
+      "subtitle": "Quiet elven epilogue gently unpacking grief, time, and memory",
+      "tier": 5,
+      "tags": [
+        "fantasy",
+        "drama"
+      ]
+    },
+    {
+      "id": "jujutsu-kaisen",
+      "name": "Jujutsu Kaisen",
+      "subtitle": "Kinetic curse-fighting showcase exploding with MAPPA sakuga animation",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "action"
+      ]
+    },
+    {
+      "id": "demon-slayer",
+      "name": "Demon Slayer",
+      "subtitle": "Dazzling blade effects elevating classic sibling vengeance drama",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "action"
+      ]
+    },
+    {
+      "id": "steins-gate",
+      "name": "Steins;Gate",
+      "subtitle": "Microwave time-loop thriller delivering one heartbreaking emotional payoff",
+      "tier": 4,
+      "tags": [
+        "scifi",
+        "thriller"
+      ]
+    },
+    {
+      "id": "code-geass",
+      "name": "Code Geass",
+      "subtitle": "Chess-master mecha rebellion sealing anime's greatest ending twist",
+      "tier": 4,
+      "tags": [
+        "mecha",
+        "thriller"
+      ]
+    },
+    {
+      "id": "cowboy-bebop",
+      "name": "Cowboy Bebop",
+      "subtitle": "Cool jazz-drenched bounty-hunter anthology aging like pure gold",
+      "tier": 4,
+      "tags": [
+        "classic",
+        "scifi"
+      ]
+    },
+    {
+      "id": "monster",
+      "name": "Monster",
+      "subtitle": "Slow-burn European psychological hunt starring unforgettable Johan Liebert",
+      "tier": 4,
+      "tags": [
+        "seinen",
+        "thriller"
+      ]
+    },
+    {
+      "id": "mob-psycho-100",
+      "name": "Mob Psycho 100",
+      "subtitle": "Wildly creative psychic action wrapped around wholesome growth",
+      "tier": 4,
+      "tags": [
+        "comedy",
+        "action"
+      ]
+    },
+    {
+      "id": "one-punch-man",
+      "name": "One Punch Man",
+      "subtitle": "Season-one animation titan spoofing overpowered shonen tropes cleanly",
+      "tier": 4,
+      "tags": [
+        "comedy",
+        "action"
+      ]
+    },
+    {
+      "id": "neon-genesis-evangelion",
+      "name": "Neon Genesis Evangelion",
+      "subtitle": "Philosophical mecha landmark traumatizing generations with psychological depth",
+      "tier": 4,
+      "tags": [
+        "mecha",
+        "classic"
+      ]
+    },
+    {
+      "id": "berserk-1997",
+      "name": "Berserk (1997)",
+      "subtitle": "Brutal dark-fantasy tragedy anchored by unforgettable Golden Age arc",
+      "tier": 4,
+      "tags": [
+        "seinen",
+        "classic"
+      ]
+    },
+    {
+      "id": "jojos-bizarre-adventure",
+      "name": "JoJo's Bizarre Adventure",
+      "subtitle": "Fabulous pose-striking bloodline epic overflowing with viral memes",
+      "tier": 4,
+      "tags": [
+        "action",
+        "shonen"
+      ]
+    },
+    {
+      "id": "haikyuu",
+      "name": "Haikyuu!!",
+      "subtitle": "Exhilarating volleyball underdog journey sparking real gym sign-ups",
+      "tier": 4,
+      "tags": [
+        "sports",
+        "shonen"
+      ]
+    },
+    {
+      "id": "chainsaw-man",
+      "name": "Chainsaw Man",
+      "subtitle": "Cinematic devil-hunting chaos balancing heartbreak with absurd comedy",
+      "tier": 3,
+      "tags": [
+        "action",
+        "modern"
+      ]
+    },
+    {
+      "id": "solo-leveling",
+      "name": "Solo Leveling",
+      "subtitle": "Addictive dungeon power-fantasy turning weakest hunter into monarch",
+      "tier": 3,
+      "tags": [
+        "action",
+        "modern"
+      ]
+    },
+    {
+      "id": "hajime-no-ippo",
+      "name": "Hajime no Ippo",
+      "subtitle": "Thundering boxing classic turning shy kids into warriors",
+      "tier": 3,
+      "tags": [
+        "sports",
+        "classic"
+      ]
+    },
+    {
+      "id": "gintama",
+      "name": "Gintama",
+      "subtitle": "Unhinged samurai parody shifting seamlessly into tearjerking arcs",
+      "tier": 3,
+      "tags": [
+        "comedy",
+        "action"
+      ]
+    },
+    {
+      "id": "my-hero-academia",
+      "name": "My Hero Academia",
+      "subtitle": "Upbeat superhero high-school drama peaking with All Might",
+      "tier": 3,
+      "tags": [
+        "shonen",
+        "hero"
+      ]
+    },
+    {
+      "id": "spy-x-family",
+      "name": "Spy x Family",
+      "subtitle": "Charming spy-assassin-telepath family hiding secrets over wholesome dinners",
+      "tier": 3,
+      "tags": [
+        "comedy",
+        "modern"
+      ]
+    },
+    {
+      "id": "violet-evergarden",
+      "name": "Violet Evergarden",
+      "subtitle": "Luminous visual masterpiece exploring love through ghostwritten letters",
+      "tier": 3,
+      "tags": [
+        "drama",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "your-lie-in-april",
+      "name": "Your Lie in April",
+      "subtitle": "Bittersweet piano-violin romance guaranteed to wreck viewers completely",
+      "tier": 3,
+      "tags": [
+        "drama",
+        "music"
+      ]
+    },
+    {
+      "id": "kaguya-sama",
+      "name": "Kaguya-sama: Love Is War",
+      "subtitle": "Death-Note-level romcom scheming over student council confessions",
+      "tier": 3,
+      "tags": [
+        "romance",
+        "comedy"
+      ]
+    },
+    {
+      "id": "dandadan",
+      "name": "Dandadan",
+      "subtitle": "Electric alien-and-ghost chaos bursting with wild teenage charm",
+      "tier": 3,
+      "tags": [
+        "action",
+        "modern"
+      ]
+    },
+    {
+      "id": "blue-lock",
+      "name": "Blue Lock",
+      "subtitle": "Ego-driven soccer survival battle chasing Japan's ultimate striker",
+      "tier": 3,
+      "tags": [
+        "sports",
+        "modern"
+      ]
+    },
+    {
+      "id": "samurai-champloo",
+      "name": "Samurai Champloo",
+      "subtitle": "Lo-fi hip-hop Edo road trip packed with sharp duels",
+      "tier": 3,
+      "tags": [
+        "classic",
+        "action"
+      ]
+    },
+    {
+      "id": "tokyo-ghoul",
+      "name": "Tokyo Ghoul",
+      "subtitle": "Iconic opening anthem carrying dark urban monster tragedy",
+      "tier": 2,
+      "tags": [
+        "horror",
+        "action"
+      ]
+    },
+    {
+      "id": "parasyte",
+      "name": "Parasyte: The Maxim",
+      "subtitle": "Alien-hand survival thriller posing sharp questions about humanity",
+      "tier": 2,
+      "tags": [
+        "horror",
+        "scifi"
+      ]
+    },
+    {
+      "id": "gurren-lagann",
+      "name": "Gurren Lagann",
+      "subtitle": "Over-the-top galaxy-tossing drills screaming pure human belief",
+      "tier": 2,
+      "tags": [
+        "mecha",
+        "classic"
+      ]
+    },
+    {
+      "id": "fate-zero",
+      "name": "Fate/Zero",
+      "subtitle": "Gorgous Ufotable battle royale pitting tragic historical legends",
+      "tier": 2,
+      "tags": [
+        "fantasy",
+        "action"
+      ]
+    },
+    {
+      "id": "psycho-pass",
+      "name": "Psycho-Pass",
+      "subtitle": "Cyberpunk crime-scanner dystopia probing free will under surveillance",
+      "tier": 2,
+      "tags": [
+        "scifi",
+        "thriller"
+      ]
+    },
+    {
+      "id": "classroom-of-the-elite",
+      "name": "Classroom of the Elite",
+      "subtitle": "Cold mastermind chess-games manipulating ruthless high school points",
+      "tier": 2,
+      "tags": [
+        "thriller",
+        "school"
+      ]
+    },
+    {
+      "id": "re-zero",
+      "name": "Re:Zero",
+      "subtitle": "Brutal respawn-loop isekai turning optimism into agonizing trauma",
+      "tier": 2,
+      "tags": [
+        "isekai",
+        "thriller"
+      ]
+    },
+    {
+      "id": "mushoku-tensei",
+      "name": "Mushoku Tensei",
+      "subtitle": "Lushly animated fantasy worldbuilding sparking nonstop online debates",
+      "tier": 2,
+      "tags": [
+        "isekai",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "dr-stone",
+      "name": "Dr. Stone",
+      "subtitle": "Science-nerd speedrun rebuilding civilization straight from raw rocks",
+      "tier": 2,
+      "tags": [
+        "scifi",
+        "shonen"
+      ]
+    },
+    {
+      "id": "black-clover",
+      "name": "Black Clover",
+      "subtitle": "Loud magic-less underdog shouting straight toward Wizard King",
+      "tier": 2,
+      "tags": [
+        "shonen",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "fairy-tail",
+      "name": "Fairy Tail",
+      "subtitle": "Friendship-powered guild chaos dividing fans with noisy fanservice",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "shonen",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "sword-art-online",
+      "name": "Sword Art Online",
+      "subtitle": "Trapped-in-VR phenomenon peaking brutally fast in episode fourteen",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "isekai",
+        "action"
+      ]
+    },
+    {
+      "id": "pokemon-indigo-league",
+      "name": "Pokemon (Indigo League)",
+      "subtitle": "Pure nostalgic Saturday mornings chasing gym badges on TV",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "nostalgia",
+        "classic"
+      ]
+    },
+    {
+      "id": "doraemon",
+      "name": "Doraemon",
+      "subtitle": "Gadget-pocket robot cat rescuing Nobita after every test",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "nostalgia",
+        "comedy"
+      ]
+    },
+    {
+      "id": "shin-chan",
+      "name": "Shin-chan",
+      "subtitle": "Mischievous five-year-old terrorizing parents with hilarious deadpan cheek",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "nostalgia",
+        "comedy"
+      ]
+    },
+    {
+      "id": "rent-a-girlfriend",
+      "name": "Rent-A-Girlfriend",
+      "subtitle": "Infuriating romcom stalling progress across three agonizing seasons",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

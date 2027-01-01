@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "zombie-apocalypse-kit",
+  "slug": "zombie-apocalypse-kit",
+  "version": 1,
+  "title": "Zombie Apocalypse Kit",
+  "description": "Grab five survival items blind before the horde breaches camp.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "katana",
+      "name": "Katana",
+      "subtitle": "Silent razor-sharp blade slicing cleanly without ever running dry",
+      "tier": 5,
+      "tags": [
+        "weapon",
+        "melee"
+      ]
+    },
+    {
+      "id": "tactical-crowbar",
+      "name": "Tactical Crowbar",
+      "subtitle": "Unbreakable steel tool breaching locked doors and undead skulls",
+      "tier": 5,
+      "tags": [
+        "weapon",
+        "tool"
+      ]
+    },
+    {
+      "id": "water-filter-lifestraw",
+      "name": "Portable Water Filter (LifeStraw)",
+      "subtitle": "Turns sketchy river puddles instantly safe without boiling fires",
+      "tier": 5,
+      "tags": [
+        "survival",
+        "water"
+      ]
+    },
+    {
+      "id": "heavy-duty-medkit",
+      "name": "Heavy-Duty Medkit & Antibiotics",
+      "subtitle": "Saves camp from deadly infections long after pharmacies empty",
+      "tier": 5,
+      "tags": [
+        "survival",
+        "medical"
+      ]
+    },
+    {
+      "id": "armored-4x4-truck",
+      "name": "Armored Off-Road 4x4 Truck",
+      "subtitle": "Mud-chewing steel fortress plowing effortlessly through highway wrecks",
+      "tier": 5,
+      "tags": [
+        "vehicle",
+        "defense"
+      ]
+    },
+    {
+      "id": "kevlar-bite-jacket",
+      "name": "Kevlar Bite-Proof Jacket",
+      "subtitle": "Turns panicked surprise hallway grabs into harmless harmless scuffs",
+      "tier": 5,
+      "tags": [
+        "armor",
+        "defense"
+      ]
+    },
+    {
+      "id": "compound-bow",
+      "name": "Compound Bow & Arrows",
+      "subtitle": "Whisper-quiet ranged sniper firing reusable carbon arrows cleanly",
+      "tier": 5,
+      "tags": [
+        "weapon",
+        "stealth"
+      ]
+    },
+    {
+      "id": "suppressed-rifle",
+      "name": "Suppressed Rifle",
+      "subtitle": "Hushed long-range precision thinning approaching hordes without ringing bells",
+      "tier": 5,
+      "tags": [
+        "weapon",
+        "ranged"
+      ]
+    },
+    {
+      "id": "german-shepherd",
+      "name": "Trained German Shepherd",
+      "subtitle": "Loyal early-warning scout spotting silent lurkers miles before camp",
+      "tier": 5,
+      "tags": [
+        "companion",
+        "scout"
+      ]
+    },
+    {
+      "id": "solar-power-bank",
+      "name": "Solar Power Bank & Crank Radio",
+      "subtitle": "Infinite sun-charged light, emergency broadcasts, and dead-zone maps",
+      "tier": 5,
+      "tags": [
+        "survival",
+        "power"
+      ]
+    },
+    {
+      "id": "fire-axe",
+      "name": "Fire Axe",
+      "subtitle": "Heavy red rescue splitter chopping barricades, firewood, and danger",
+      "tier": 4,
+      "tags": [
+        "weapon",
+        "tool"
+      ]
+    },
+    {
+      "id": "machete",
+      "name": "Machete",
+      "subtitle": "Rugged jungle bushwhacker clearing tangled trails and sudden threats",
+      "tier": 4,
+      "tags": [
+        "weapon",
+        "melee"
+      ]
+    },
+    {
+      "id": "night-vision-goggles",
+      "name": "Night Vision Goggles",
+      "subtitle": "Green phosphor clarity turning pitch-black raids completely unfair",
+      "tier": 4,
+      "tags": [
+        "gear",
+        "stealth"
+      ]
+    },
+    {
+      "id": "silent-mountain-bike",
+      "name": "Silent Mountain Bike",
+      "subtitle": "Zero-fuel getaway weaving smoothly around deadlocked abandoned highways",
+      "tier": 4,
+      "tags": [
+        "vehicle",
+        "stealth"
+      ]
+    },
+    {
+      "id": "escape-sailboat",
+      "name": "Escape Sailboat",
+      "subtitle": "Wind-powered floating refuge safely beyond non-swimming zombie hordes",
+      "tier": 4,
+      "tags": [
+        "vehicle",
+        "shelter"
+      ]
+    },
+    {
+      "id": "canned-beans-mres",
+      "name": "50-Pack Canned Beans & MREs",
+      "subtitle": "Unspoiled calorie stockpile saving months of risky grocery runs",
+      "tier": 4,
+      "tags": [
+        "food",
+        "survival"
+      ]
+    },
+    {
+      "id": "vegetable-seed-vault",
+      "name": "Vegetable Seed Vault",
+      "subtitle": "Long-term farm restart keeping rebuilt camps fed every season",
+      "tier": 4,
+      "tags": [
+        "food",
+        "survival"
+      ]
+    },
+    {
+      "id": "waterproof-matches",
+      "name": "Waterproof Matches & Ferro Rod",
+      "subtitle": "Guaranteed warmth, cooking flames, and boiling water during storms",
+      "tier": 4,
+      "tags": [
+        "survival",
+        "fire"
+      ]
+    },
+    {
+      "id": "swiss-army-multitool",
+      "name": "Swiss Army Multi-Tool",
+      "subtitle": "Pocket workshop packing pliers, blade, screwdriver, and can opener",
+      "tier": 4,
+      "tags": [
+        "tool",
+        "utility"
+      ]
+    },
+    {
+      "id": "heavy-duty-tent",
+      "name": "Heavy-Duty Tent & Sleeping Bag",
+      "subtitle": "Weatherproof mobile shelter protecting exhausted nights from freezing rain",
+      "tier": 4,
+      "tags": [
+        "shelter",
+        "survival"
+      ]
+    },
+    {
+      "id": "walkie-talkie-pair",
+      "name": "Walkie-Talkie Pair",
+      "subtitle": "Long-range two-way coordination when cell towers go completely silent",
+      "tier": 4,
+      "tags": [
+        "gear",
+        "comms"
+      ]
+    },
+    {
+      "id": "industrial-duct-tape",
+      "name": "Industrial Duct Tape",
+      "subtitle": "Patches boots, shelters, car hoses, and makeshift forearm armor",
+      "tier": 4,
+      "tags": [
+        "tool",
+        "utility"
+      ]
+    },
+    {
+      "id": "pump-action-shotgun",
+      "name": "Pump-Action Shotgun",
+      "subtitle": "Devastating close-quarters thunderclap attracting every zombie within miles",
+      "tier": 3,
+      "tags": [
+        "weapon",
+        "loud"
+      ]
+    },
+    {
+      "id": "barbed-baseball-bat",
+      "name": "Barbed-Wire Baseball Bat",
+      "subtitle": "Brutal Lucille-style wooden crusher requiring zero reloading ever",
+      "tier": 3,
+      "tags": [
+        "weapon",
+        "melee"
+      ]
+    },
+    {
+      "id": "led-headlamp",
+      "name": "High-Lumen LED Headlamp",
+      "subtitle": "Keeps both hands free while navigating pitch-dark basements cleanly",
+      "tier": 3,
+      "tags": [
+        "gear",
+        "light"
+      ]
+    },
+    {
+      "id": "rope-grappling-hook",
+      "name": "Rope & Grappling Hook",
+      "subtitle": "Fast vertical rooftop escapes leaving climbing hordes stranded below",
+      "tier": 3,
+      "tags": [
+        "gear",
+        "mobility"
+      ]
+    },
+    {
+      "id": "binoculars",
+      "name": "Binoculars",
+      "subtitle": "Scout risky towns from safe rooftops before stepping outside",
+      "tier": 3,
+      "tags": [
+        "gear",
+        "scout"
+      ]
+    },
+    {
+      "id": "gas-mask",
+      "name": "Gas Mask & Filters",
+      "subtitle": "Essential protection against toxic smoke, spores, and city dust",
+      "tier": 3,
+      "tags": [
+        "armor",
+        "survival"
+      ]
+    },
+    {
+      "id": "lockpicking-set",
+      "name": "Lockpicking Set",
+      "subtitle": "Silently open pharmacy vaults without smashing echoing glass doors",
+      "tier": 3,
+      "tags": [
+        "tool",
+        "stealth"
+      ]
+    },
+    {
+      "id": "riot-shield",
+      "name": "Riot Shield",
+      "subtitle": "Clear polycarbonate wall pushing narrow-hallway swarms safely backward",
+      "tier": 3,
+      "tags": [
+        "armor",
+        "defense"
+      ]
+    },
+    {
+      "id": "survival-encyclopedia",
+      "name": "Offline Survival Encyclopedia",
+      "subtitle": "Paper manual explaining water, knots, crops, and splints offline",
+      "tier": 3,
+      "tags": [
+        "survival",
+        "book"
+      ]
+    },
+    {
+      "id": "fishing-rod",
+      "name": "Fishing Rod & Tackle",
+      "subtitle": "Quiet dockside protein source far away from crowded cities",
+      "tier": 3,
+      "tags": [
+        "food",
+        "survival"
+      ]
+    },
+    {
+      "id": "bolt-cutters",
+      "name": "Bolt Cutters",
+      "subtitle": "Pop chain-link depot fences open silently in three seconds",
+      "tier": 3,
+      "tags": [
+        "tool",
+        "utility"
+      ]
+    },
+    {
+      "id": "tactical-boots",
+      "name": "Waterproof Tactical Boots",
+      "subtitle": "Protects ankles through glass, mud, sprints, and freezing rivers",
+      "tier": 3,
+      "tags": [
+        "armor",
+        "survival"
+      ]
+    },
+    {
+      "id": "chainsaw",
+      "name": "Chainsaw",
+      "subtitle": "Cinema legend that drinks gas fast and screams dinner bells",
+      "tier": 2,
+      "tags": [
+        "weapon",
+        "loud"
+      ]
+    },
+    {
+      "id": "molotov-cocktails",
+      "name": "Molotov Cocktails",
+      "subtitle": "Fiery crowd-clearer risking your own wooden hideout just easily",
+      "tier": 2,
+      "tags": [
+        "weapon",
+        "fire"
+      ]
+    },
+    {
+      "id": "flashbang-grenades",
+      "name": "Flashbang Grenades",
+      "subtitle": "Blinding distraction saving one brutal narrow escape when cornered",
+      "tier": 2,
+      "tags": [
+        "weapon",
+        "tactical"
+      ]
+    },
+    {
+      "id": "sledgehammer",
+      "name": "Sledgehammer",
+      "subtitle": "Tireless barricade breaker exhausting your stamina after four swings",
+      "tier": 2,
+      "tags": [
+        "weapon",
+        "heavy"
+      ]
+    },
+    {
+      "id": "cast-iron-skillet",
+      "name": "Cast Iron Skillet",
+      "subtitle": "Cooks camp dinners cleanly and bonks surprise kitchen intruders",
+      "tier": 2,
+      "tags": [
+        "tool",
+        "comedy"
+      ]
+    },
+    {
+      "id": "hazmat-suit",
+      "name": "Hazmat Suit",
+      "subtitle": "Sweaty yellow balloon shielding splashes while destroying sprinting speed",
+      "tier": 2,
+      "tags": [
+        "armor",
+        "slow"
+      ]
+    },
+    {
+      "id": "compass-paper-maps",
+      "name": "Compass & Paper Maps",
+      "subtitle": "Old-school navigation refusing to brick when GPS satellites die",
+      "tier": 2,
+      "tags": [
+        "gear",
+        "survival"
+      ]
+    },
+    {
+      "id": "flare-gun",
+      "name": "Flare Gun",
+      "subtitle": "High-risk rescue signal announcing your exact roof to everyone",
+      "tier": 2,
+      "tags": [
+        "gear",
+        "signal"
+      ]
+    },
+    {
+      "id": "decoy-alarm",
+      "name": "Noise-Maker Decoy Alarm",
+      "subtitle": "Wind-up distraction pulling dangerous swarms far away from doors",
+      "tier": 2,
+      "tags": [
+        "gear",
+        "stealth"
+      ]
+    },
+    {
+      "id": "portable-propane-stove",
+      "name": "Portable Propane Stove",
+      "subtitle": "Boils quick comforting meals until the final canister empties",
+      "tier": 2,
+      "tags": [
+        "food",
+        "gear"
+      ]
+    },
+    {
+      "id": "foam-pool-noodle",
+      "name": "Foam Pool Noodle",
+      "subtitle": "Zero damage sponge weapon turning survival into comedic tragedy",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "squeaky-clown-shoes",
+      "name": "Squeaky Clown Shoes",
+      "subtitle": "Announces every panicked tip-toe step straight to nearby hordes",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "dead-iphone-no-charger",
+      "name": "Dead iPhone (No Charger)",
+      "subtitle": "Expensive shiny glass mirror mocking your low-battery survival hopes",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "bag-of-glitter",
+      "name": "Bag of Glitter",
+      "subtitle": "Shiny apocalypse confetti clinging stubbornly until civilization actually ends",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "broken-umbrella",
+      "name": "Broken Umbrella",
+      "subtitle": "Inside-out twisted wire canopy leaking rain and zero defense",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "expired-protein-bar",
+      "name": "Expired Protein Bar",
+      "subtitle": "Rock-hard 2017 brick doubling poorly as emergency jawbreaker weapon",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "nba-legends",
+  "slug": "nba-legends",
+  "version": 1,
+  "title": "NBA Legends",
+  "description": "Draft a blind starting five of hardwood legends and modern MVPs.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "michael-jordan",
+      "name": "Michael Jordan",
+      "subtitle": "Six-for-six Finals perfection turning basketball completely global",
+      "tier": 5,
+      "tags": [
+        "guard",
+        "bulls"
+      ]
+    },
+    {
+      "id": "lebron-james",
+      "name": "LeBron James",
+      "subtitle": "All-time scoring king dominating four different championship teams",
+      "tier": 5,
+      "tags": [
+        "forward",
+        "lakers"
+      ]
+    },
+    {
+      "id": "kareem-abdul-jabbar",
+      "name": "Kareem Abdul-Jabbar",
+      "subtitle": "Unstoppable skyhook artist winning six regular-season MVPs",
+      "tier": 5,
+      "tags": [
+        "center",
+        "lakers"
+      ]
+    },
+    {
+      "id": "magic-johnson",
+      "name": "Magic Johnson",
+      "subtitle": "Showtime floor general revolutionizing fast-break passing forever",
+      "tier": 5,
+      "tags": [
+        "guard",
+        "lakers"
+      ]
+    },
+    {
+      "id": "larry-bird",
+      "name": "Larry Bird",
+      "subtitle": "Trash-talking Celtics icon winning three straight MVPs",
+      "tier": 5,
+      "tags": [
+        "forward",
+        "celtics"
+      ]
+    },
+    {
+      "id": "kobe-bryant",
+      "name": "Kobe Bryant",
+      "subtitle": "Black Mamba assassin crafting five iconic Lakers titles",
+      "tier": 5,
+      "tags": [
+        "guard",
+        "lakers"
+      ]
+    },
+    {
+      "id": "shaquille-oneal",
+      "name": "Shaquille O'Neal",
+      "subtitle": "Unstoppable rim-shattering titan dominating three-peat Finals",
+      "tier": 5,
+      "tags": [
+        "center",
+        "lakers"
+      ]
+    },
+    {
+      "id": "tim-duncan",
+      "name": "Tim Duncan",
+      "subtitle": "Quiet Big Fundamental banking five flawless Spurs rings",
+      "tier": 5,
+      "tags": [
+        "forward",
+        "spurs"
+      ]
+    },
+    {
+      "id": "stephen-curry",
+      "name": "Stephen Curry",
+      "subtitle": "Greatest shooter alive stretching defenses past half-court",
+      "tier": 5,
+      "tags": [
+        "guard",
+        "warriors"
+      ]
+    },
+    {
+      "id": "wilt-chamberlain",
+      "name": "Wilt Chamberlain",
+      "subtitle": "Hundred-point statistical giant breaking basketball's physical limits",
+      "tier": 5,
+      "tags": [
+        "center",
+        "classic"
+      ]
+    },
+    {
+      "id": "bill-russell",
+      "name": "Bill Russell",
+      "subtitle": "Eleven-ring defensive king owning every Celtics dynasty",
+      "tier": 4,
+      "tags": [
+        "center",
+        "celtics"
+      ]
+    },
+    {
+      "id": "kevin-durant",
+      "name": "Kevin Durant",
+      "subtitle": "Seven-foot effortless sniper scorching defenders from anywhere",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "scorer"
+      ]
+    },
+    {
+      "id": "hakeem-olajuwon",
+      "name": "Hakeem Olajuwon",
+      "subtitle": "Dream Shake footwork master sweeping back-to-back titles",
+      "tier": 4,
+      "tags": [
+        "center",
+        "rockets"
+      ]
+    },
+    {
+      "id": "oscar-robertson",
+      "name": "Oscar Robertson",
+      "subtitle": "Original triple-double machine averaging history all season",
+      "tier": 4,
+      "tags": [
+        "guard",
+        "classic"
+      ]
+    },
+    {
+      "id": "jerry-west",
+      "name": "Jerry West",
+      "subtitle": "The Logo himself dropping clutch jumpers under fire",
+      "tier": 4,
+      "tags": [
+        "guard",
+        "lakers"
+      ]
+    },
+    {
+      "id": "dirk-nowitzki",
+      "name": "Dirk Nowitzki",
+      "subtitle": "Unblockable one-legged fadeaway carrying Dallas past giants",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "mavericks"
+      ]
+    },
+    {
+      "id": "giannis-antetokounmpo",
+      "name": "Giannis Antetokounmpo",
+      "subtitle": "Two-way Greek Freak dropping fifty to clinch glory",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "bucks"
+      ]
+    },
+    {
+      "id": "nikola-jokic",
+      "name": "Nikola Jokic",
+      "subtitle": "Three-time MVP passing wizard orchestrating effortless Nuggets offense",
+      "tier": 4,
+      "tags": [
+        "center",
+        "nuggets"
+      ]
+    },
+    {
+      "id": "dwyane-wade",
+      "name": "Dwyane Wade",
+      "subtitle": "Electrifying Flash slashing straight through Heat championship runs",
+      "tier": 4,
+      "tags": [
+        "guard",
+        "heat"
+      ]
+    },
+    {
+      "id": "kevin-garnett",
+      "name": "Kevin Garnett",
+      "subtitle": "Fierce two-way anchor screaming Anything Is Possible",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "celtics"
+      ]
+    },
+    {
+      "id": "allen-iverson",
+      "name": "Allen Iverson",
+      "subtitle": "Six-foot cultural icon crossing over legends fearlessly",
+      "tier": 4,
+      "tags": [
+        "guard",
+        "sixers"
+      ]
+    },
+    {
+      "id": "kawhi-leonard",
+      "name": "Kawhi Leonard",
+      "subtitle": "Claw defender turning Raptors history on four bounces",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "defender"
+      ]
+    },
+    {
+      "id": "charles-barkley",
+      "name": "Charles Barkley",
+      "subtitle": "Undersized rebounding dynamo winning MVP with pure power",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "classic"
+      ]
+    },
+    {
+      "id": "karl-malone",
+      "name": "Karl Malone",
+      "subtitle": "Relentless Mailman scoring machine running iconic pick-and-rolls",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "jazz"
+      ]
+    },
+    {
+      "id": "john-stockton",
+      "name": "John Stockton",
+      "subtitle": "Unbreakable assist-and-steals leader owning Utah's floor forever",
+      "tier": 3,
+      "tags": [
+        "guard",
+        "jazz"
+      ]
+    },
+    {
+      "id": "julius-erving",
+      "name": "Julius Erving",
+      "subtitle": "Sky-walking Dr. J inventing above-the-rim basketball artistry",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "sixers"
+      ]
+    },
+    {
+      "id": "isiah-thomas",
+      "name": "Isiah Thomas",
+      "subtitle": "Fiery Bad Boys captain beating dynasties back-to-back",
+      "tier": 3,
+      "tags": [
+        "guard",
+        "pistons"
+      ]
+    },
+    {
+      "id": "scottie-pippen",
+      "name": "Scottie Pippen",
+      "subtitle": "Ultimate perimeter stopper anchoring six Bulls championships",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "bulls"
+      ]
+    },
+    {
+      "id": "moses-malone",
+      "name": "Moses Malone",
+      "subtitle": "Three-time MVP predicting Fo' Fo' Fo' playoff sweeps",
+      "tier": 3,
+      "tags": [
+        "center",
+        "sixers"
+      ]
+    },
+    {
+      "id": "david-robinson",
+      "name": "David Robinson",
+      "subtitle": "Athletic Admiral collecting scoring titles and dual rings",
+      "tier": 3,
+      "tags": [
+        "center",
+        "spurs"
+      ]
+    },
+    {
+      "id": "chris-paul",
+      "name": "Chris Paul",
+      "subtitle": "Point God maestro sharpening every franchise he touches",
+      "tier": 3,
+      "tags": [
+        "guard",
+        "playmaker"
+      ]
+    },
+    {
+      "id": "james-harden",
+      "name": "James Harden",
+      "subtitle": "Step-back scoring machine piling up historic thirty-point streaks",
+      "tier": 3,
+      "tags": [
+        "guard",
+        "rockets"
+      ]
+    },
+    {
+      "id": "russell-westbrook",
+      "name": "Russell Westbrook",
+      "subtitle": "Explosive triple-double hurricane attacking rims relentlessly nightly",
+      "tier": 3,
+      "tags": [
+        "guard",
+        "thunder"
+      ]
+    },
+    {
+      "id": "steve-nash",
+      "name": "Steve Nash",
+      "subtitle": "Two-time MVP conducting seven-seconds-or-less passing magic",
+      "tier": 3,
+      "tags": [
+        "guard",
+        "suns"
+      ]
+    },
+    {
+      "id": "jason-kidd",
+      "name": "Jason Kidd",
+      "subtitle": "No-look passing mastermind leading Nets to consecutive Finals",
+      "tier": 2,
+      "tags": [
+        "guard",
+        "playmaker"
+      ]
+    },
+    {
+      "id": "patrick-ewing",
+      "name": "Patrick Ewing",
+      "subtitle": "Relentless Knicks pillar battling giants every spring",
+      "tier": 2,
+      "tags": [
+        "center",
+        "knicks"
+      ]
+    },
+    {
+      "id": "reggie-miller",
+      "name": "Reggie Miller",
+      "subtitle": "Cold-blooded dagger shooter haunting Madison Square Garden",
+      "tier": 2,
+      "tags": [
+        "guard",
+        "shooter"
+      ]
+    },
+    {
+      "id": "ray-allen",
+      "name": "Ray Allen",
+      "subtitle": "Silk-smooth corner three saving Miami's championship dynasty",
+      "tier": 2,
+      "tags": [
+        "guard",
+        "shooter"
+      ]
+    },
+    {
+      "id": "tracy-mcgrady",
+      "name": "Tracy McGrady",
+      "subtitle": "Effortless scorer dropping thirteen points in thirty-three seconds",
+      "tier": 2,
+      "tags": [
+        "forward",
+        "scorer"
+      ]
+    },
+    {
+      "id": "vince-carter",
+      "name": "Vince Carter",
+      "subtitle": "Greatest dunk artist soaring straight over Olympic centers",
+      "tier": 2,
+      "tags": [
+        "forward",
+        "dunk"
+      ]
+    },
+    {
+      "id": "luka-doncic",
+      "name": "Luka Doncic",
+      "subtitle": "Crafty step-back prodigy carving playoff defenses effortlessly",
+      "tier": 2,
+      "tags": [
+        "guard",
+        "mavericks"
+      ]
+    },
+    {
+      "id": "shai-gilgeous-alexander",
+      "name": "Shai Gilgeous-Alexander",
+      "subtitle": "Smooth midrange surgeon elevating Oklahoma City back atop West",
+      "tier": 2,
+      "tags": [
+        "guard",
+        "thunder"
+      ]
+    },
+    {
+      "id": "jayson-tatum",
+      "name": "Jayson Tatum",
+      "subtitle": "Two-way Celtics star hoisting banner eighteen cleanly",
+      "tier": 2,
+      "tags": [
+        "forward",
+        "celtics"
+      ]
+    },
+    {
+      "id": "anthony-edwards",
+      "name": "Anthony Edwards",
+      "subtitle": "Electric dunking guard roaring through playoff spotlights fearlessly",
+      "tier": 2,
+      "tags": [
+        "guard",
+        "wolves"
+      ]
+    },
+    {
+      "id": "victor-wembanyama",
+      "name": "Victor Wembanyama",
+      "subtitle": "Seven-foot-four alien unicorn blocking shots from outer space",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "center",
+        "spurs"
+      ]
+    },
+    {
+      "id": "jalen-brunson",
+      "name": "Jalen Brunson",
+      "subtitle": "Fearless Knicks captain carving Garden crowds with footwork",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "guard",
+        "knicks"
+      ]
+    },
+    {
+      "id": "joel-embiid",
+      "name": "Joel Embiid",
+      "subtitle": "MVP scoring giant still chasing a healthy deep run",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "center",
+        "sixers"
+      ]
+    },
+    {
+      "id": "kyrie-irving",
+      "name": "Kyrie Irving",
+      "subtitle": "Unbelievable ball-handler hitting the 2016 Finals dagger",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "guard",
+        "handles"
+      ]
+    },
+    {
+      "id": "dennis-rodman",
+      "name": "Dennis Rodman",
+      "subtitle": "Colorful rebounding hurricane harassing giants into total exhaustion",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "forward",
+        "bulls"
+      ]
+    },
+    {
+      "id": "brian-scalabrine",
+      "name": "Brian Scalabrine",
+      "subtitle": "White Mamba cult legend immortalized by hilarious fan chants",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

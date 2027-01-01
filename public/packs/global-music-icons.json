@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "global-music-icons",
+  "slug": "global-music-icons",
+  "version": 1,
+  "title": "Global Music Icons",
+  "description": "Lock five artists blind for your lifetime playlist—mute the rest.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "michael-jackson",
+      "name": "Michael Jackson",
+      "subtitle": "King of Pop defining moonwalks, music videos, and Thriller",
+      "tier": 5,
+      "tags": [
+        "pop",
+        "legend"
+      ]
+    },
+    {
+      "id": "the-beatles",
+      "name": "The Beatles",
+      "subtitle": "Liverpool quartet rewriting modern songwriting rules forever",
+      "tier": 5,
+      "tags": [
+        "rock",
+        "legend"
+      ]
+    },
+    {
+      "id": "queen",
+      "name": "Queen",
+      "subtitle": "Freddie Mercury's stadium-shaking opera rock rocking every generation",
+      "tier": 5,
+      "tags": [
+        "rock",
+        "legend"
+      ]
+    },
+    {
+      "id": "eminem",
+      "name": "Eminem",
+      "subtitle": "Rap God spitting ferocious storytelling rhymes at lightning speed",
+      "tier": 5,
+      "tags": [
+        "hip-hop",
+        "rap"
+      ]
+    },
+    {
+      "id": "kendrick-lamar",
+      "name": "Kendrick Lamar",
+      "subtitle": "Pulitzer-winning storyteller crowning modern hip-hop's sharp lyrical peak",
+      "tier": 5,
+      "tags": [
+        "hip-hop",
+        "rap"
+      ]
+    },
+    {
+      "id": "the-weeknd",
+      "name": "The Weeknd",
+      "subtitle": "Synth-drenched nocturnal hitmaker ruling global streaming charts nightly",
+      "tier": 5,
+      "tags": [
+        "pop",
+        "rnb"
+      ]
+    },
+    {
+      "id": "arijit-singh",
+      "name": "Arijit Singh",
+      "subtitle": "Soulful heartbeat voice powering every modern Bollywood breakup playlist",
+      "tier": 5,
+      "tags": [
+        "bollywood",
+        "desi"
+      ]
+    },
+    {
+      "id": "ar-rahman",
+      "name": "A.R. Rahman",
+      "subtitle": "Oscar-winning Mozart of Madras transforming global film scoring",
+      "tier": 5,
+      "tags": [
+        "bollywood",
+        "composer"
+      ]
+    },
+    {
+      "id": "lata-mangeshkar",
+      "name": "Lata Mangeshkar",
+      "subtitle": "Nightingale of India voicing decades of eternal golden classics",
+      "tier": 5,
+      "tags": [
+        "bollywood",
+        "legend"
+      ]
+    },
+    {
+      "id": "taylor-swift",
+      "name": "Taylor Swift",
+      "subtitle": "Eras-stadium juggernaut turning diary storytelling into pop empires",
+      "tier": 5,
+      "tags": [
+        "pop",
+        "songwriter"
+      ]
+    },
+    {
+      "id": "elvis-presley",
+      "name": "Elvis Presley",
+      "subtitle": "King of Rock shaking hip-swinging fifties culture completely global",
+      "tier": 4,
+      "tags": [
+        "rock",
+        "legend"
+      ]
+    },
+    {
+      "id": "tupac-shakur",
+      "name": "Tupac Shakur",
+      "subtitle": "Poetic West Coast rebel echoing powerfully across hip-hop history",
+      "tier": 4,
+      "tags": [
+        "hip-hop",
+        "legend"
+      ]
+    },
+    {
+      "id": "notorious-big",
+      "name": "The Notorious B.I.G.",
+      "subtitle": "Silky Brooklyn storyteller floating effortlessly over classic boom-bap",
+      "tier": 4,
+      "tags": [
+        "hip-hop",
+        "legend"
+      ]
+    },
+    {
+      "id": "drake",
+      "name": "Drake",
+      "subtitle": "Chart-dominating melody machine soundtrack-ing late-night drives for years",
+      "tier": 4,
+      "tags": [
+        "hip-hop",
+        "pop"
+      ]
+    },
+    {
+      "id": "kanye-west",
+      "name": "Kanye West",
+      "subtitle": "Boundary-pushing production genius reshaping hip-hop soundscapes every decade",
+      "tier": 4,
+      "tags": [
+        "hip-hop",
+        "producer"
+      ]
+    },
+    {
+      "id": "linkin-park",
+      "name": "Linkin Park",
+      "subtitle": "Cathartic nu-metal anthems carrying an entire angst generation",
+      "tier": 4,
+      "tags": [
+        "rock",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "pink-floyd",
+      "name": "Pink Floyd",
+      "subtitle": "Hypnotic psychedelic concept albums towering over classic rock history",
+      "tier": 4,
+      "tags": [
+        "rock",
+        "classic"
+      ]
+    },
+    {
+      "id": "kishore-kumar",
+      "name": "Kishore Kumar",
+      "subtitle": "Boundless vocal legend blending joyous yodels with deep ache",
+      "tier": 4,
+      "tags": [
+        "bollywood",
+        "legend"
+      ]
+    },
+    {
+      "id": "shreya-ghoshal",
+      "name": "Shreya Ghoshal",
+      "subtitle": "Crystal-clear melody queen spanning Hindi, Tamil, Bengali perfection",
+      "tier": 4,
+      "tags": [
+        "bollywood",
+        "desi"
+      ]
+    },
+    {
+      "id": "kk",
+      "name": "KK",
+      "subtitle": "Beloved nostalgia voice gifting immortal hostel farewell anthems",
+      "tier": 4,
+      "tags": [
+        "bollywood",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "diljit-dosanjh",
+      "name": "Diljit Dosanjh",
+      "subtitle": "Coachella-rocking Punjabi superstar filling global stadiums effortlessly",
+      "tier": 4,
+      "tags": [
+        "punjabi",
+        "desi"
+      ]
+    },
+    {
+      "id": "daft-punk",
+      "name": "Daft Punk",
+      "subtitle": "Helmeted French robots pioneering modern electronic dance anthems",
+      "tier": 4,
+      "tags": [
+        "electronic",
+        "legend"
+      ]
+    },
+    {
+      "id": "bad-bunny",
+      "name": "Bad Bunny",
+      "subtitle": "Reggaeton superstar breaking global streaming crowns in Spanish",
+      "tier": 3,
+      "tags": [
+        "latin",
+        "pop"
+      ]
+    },
+    {
+      "id": "beyonce",
+      "name": "Beyonce",
+      "subtitle": "Perfectionist live-stage powerhouse owning record Grammy history",
+      "tier": 3,
+      "tags": [
+        "pop",
+        "rnb"
+      ]
+    },
+    {
+      "id": "rihanna",
+      "name": "Rihanna",
+      "subtitle": "Effortless hitmaker leaving fans begging for a new album",
+      "tier": 3,
+      "tags": [
+        "pop",
+        "rnb"
+      ]
+    },
+    {
+      "id": "bruno-mars",
+      "name": "Bruno Mars",
+      "subtitle": "Retro funk showman dropping pure zero-skip stadium bangers",
+      "tier": 3,
+      "tags": [
+        "pop",
+        "funk"
+      ]
+    },
+    {
+      "id": "coldplay",
+      "name": "Coldplay",
+      "subtitle": "Wristband-glowing arena band uniting crowds under euphoric choruses",
+      "tier": 3,
+      "tags": [
+        "rock",
+        "pop"
+      ]
+    },
+    {
+      "id": "nirvana",
+      "name": "Nirvana",
+      "subtitle": "Raw Seattle grunge trio defining nineties rebellious angst",
+      "tier": 3,
+      "tags": [
+        "rock",
+        "classic"
+      ]
+    },
+    {
+      "id": "metallica",
+      "name": "Metallica",
+      "subtitle": "Heavy-metal titan galloping thrash riffs through global arenas",
+      "tier": 3,
+      "tags": [
+        "metal",
+        "rock"
+      ]
+    },
+    {
+      "id": "sonu-nigam",
+      "name": "Sonu Nigam",
+      "subtitle": "Versatile maestro sliding effortlessly between classics and modern pop",
+      "tier": 3,
+      "tags": [
+        "bollywood",
+        "desi"
+      ]
+    },
+    {
+      "id": "atif-aslam",
+      "name": "Atif Aslam",
+      "subtitle": "Silky rock-ballad crooner powering 2000s road-trip heartbreak playlists",
+      "tier": 3,
+      "tags": [
+        "bollywood",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "sidhu-moose-wala",
+      "name": "Sidhu Moose Wala",
+      "subtitle": "Unforgettable Punjabi legend blending raw folk with booming hip-hop",
+      "tier": 3,
+      "tags": [
+        "punjabi",
+        "hip-hop"
+      ]
+    },
+    {
+      "id": "anirudh-ravichander",
+      "name": "Anirudh Ravichander",
+      "subtitle": "Mass-BGM hitmaker turning theater intros into pure earthquakes",
+      "tier": 3,
+      "tags": [
+        "composer",
+        "desi"
+      ]
+    },
+    {
+      "id": "bts",
+      "name": "BTS",
+      "subtitle": "Record-smashing K-pop septet energizing millions across every continent",
+      "tier": 3,
+      "tags": [
+        "kpop",
+        "pop"
+      ]
+    },
+    {
+      "id": "justin-bieber",
+      "name": "Justin Bieber",
+      "subtitle": "Teen viral sensation maturing into sleek global pop mainstay",
+      "tier": 2,
+      "tags": [
+        "pop",
+        "rnb"
+      ]
+    },
+    {
+      "id": "ariana-grande",
+      "name": "Ariana Grande",
+      "subtitle": "Four-octave vocal dynamo spinning breezy R&B-pop chart toppers",
+      "tier": 2,
+      "tags": [
+        "pop",
+        "rnb"
+      ]
+    },
+    {
+      "id": "billie-eilish",
+      "name": "Billie Eilish",
+      "subtitle": "Whisper-pop prodigy sweeping Oscars and Grammys before twenty-three",
+      "tier": 2,
+      "tags": [
+        "pop",
+        "alt"
+      ]
+    },
+    {
+      "id": "lady-gaga",
+      "name": "Lady Gaga",
+      "subtitle": "Chameleon pop visionary pairing avant-garde style with thunderous vocals",
+      "tier": 2,
+      "tags": [
+        "pop",
+        "icon"
+      ]
+    },
+    {
+      "id": "adele",
+      "name": "Adele",
+      "subtitle": "Powerhouse ballad queen shattering hearts with effortless soul",
+      "tier": 2,
+      "tags": [
+        "pop",
+        "soul"
+      ]
+    },
+    {
+      "id": "ed-sheeran",
+      "name": "Ed Sheeran",
+      "subtitle": "Loop-pedal troubadour packing stadiums armed solely with acoustic guitar",
+      "tier": 2,
+      "tags": [
+        "pop",
+        "acoustic"
+      ]
+    },
+    {
+      "id": "blackpink",
+      "name": "BLACKPINK",
+      "subtitle": "Sleek K-pop quartet headlining Coachella with explosive hooks",
+      "tier": 2,
+      "tags": [
+        "kpop",
+        "pop"
+      ]
+    },
+    {
+      "id": "travis-scott",
+      "name": "Travis Scott",
+      "subtitle": "Psychedelic trap architect turning arena floors into mosh earthquakes",
+      "tier": 2,
+      "tags": [
+        "hip-hop",
+        "trap"
+      ]
+    },
+    {
+      "id": "karan-aujla",
+      "name": "Karan Aujla",
+      "subtitle": "Geetan Di Machine dominating Punjabi playlists with slick pen",
+      "tier": 2,
+      "tags": [
+        "punjabi",
+        "desi"
+      ]
+    },
+    {
+      "id": "lana-del-rey",
+      "name": "Lana Del Rey",
+      "subtitle": "Dreampop melancholic poet soundtrack-ing cinematic summer sadness vibes",
+      "tier": 2,
+      "tags": [
+        "alt",
+        "pop"
+      ]
+    },
+    {
+      "id": "yo-yo-honey-singh",
+      "name": "Yo Yo Honey Singh",
+      "subtitle": "Nostalgic wedding-DJ king sparking endless 2010s schoolyard singalongs",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "punjabi",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "sza",
+      "name": "SZA",
+      "subtitle": "Velvet R&B storyteller ruling late-night relatable heartache anthems",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "rnb",
+        "pop"
+      ]
+    },
+    {
+      "id": "olivia-rodrigo",
+      "name": "Olivia Rodrigo",
+      "subtitle": "Pop-rock heartbreak dynamo channeling pure teen angst explosively",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "pop",
+        "rock"
+      ]
+    },
+    {
+      "id": "sabrina-carpenter",
+      "name": "Sabrina Carpenter",
+      "subtitle": "Cheeky espresso-pop hitmaker sweeping radio hooks effortlessly worldwide",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "pop",
+        "modern"
+      ]
+    },
+    {
+      "id": "post-malone",
+      "name": "Post Malone",
+      "subtitle": "Genre-hopping melodic hitmaker jumping smoothly from rap to country",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "pop",
+        "hip-hop"
+      ]
+    },
+    {
+      "id": "dhinchak-pooja",
+      "name": "Dhinchak Pooja",
+      "subtitle": "Auto-tuned cringe icon threatening every aux cord privilege immediately",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

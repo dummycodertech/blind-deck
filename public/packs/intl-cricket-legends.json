@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "intl-cricket-legends",
+  "slug": "intl-cricket-legends",
+  "version": 1,
+  "title": "Intl. Cricket Legends",
+  "description": "Build an all-time World XI blind across Test and ODI eras.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "sachin-tendulkar",
+      "name": "Sachin Tendulkar",
+      "subtitle": "Hundred-century batting icon carrying a cricket nation",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "don-bradman",
+      "name": "Don Bradman",
+      "subtitle": "Untouchable 99.94 Test average breaking every statistical curve",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "australia"
+      ]
+    },
+    {
+      "id": "viv-richards",
+      "name": "Viv Richards",
+      "subtitle": "Helmetless swaggering king intimidating express pace effortlessly",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "west-indies"
+      ]
+    },
+    {
+      "id": "brian-lara",
+      "name": "Brian Lara",
+      "subtitle": "Four-hundred-not-out artist carving towering Test masterpieces",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "west-indies"
+      ]
+    },
+    {
+      "id": "ricky-ponting",
+      "name": "Ricky Ponting",
+      "subtitle": "Three-time World Cup champ pulling fast bowlers ruthlessly",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "jacques-kallis",
+      "name": "Jacques Kallis",
+      "subtitle": "Complete all-rounder piling up runs and wickets equally",
+      "tier": 5,
+      "tags": [
+        "all-rounder",
+        "south-africa"
+      ]
+    },
+    {
+      "id": "virat-kohli",
+      "name": "Virat Kohli",
+      "subtitle": "Modern chase king dominating every format worldwide",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "ms-dhoni",
+      "name": "MS Dhoni",
+      "subtitle": "Only captain lifting all three ICC white-ball trophies",
+      "tier": 5,
+      "tags": [
+        "keeper",
+        "captain"
+      ]
+    },
+    {
+      "id": "shane-warne",
+      "name": "Shane Warne",
+      "subtitle": "Showman leg-spinner bowling the Ball of the Century",
+      "tier": 5,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "muttiah-muralitharan",
+      "name": "Muttiah Muralitharan",
+      "subtitle": "Eight-hundred Test wicket wizard mystifying every touring batter",
+      "tier": 5,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "wasim-akram",
+      "name": "Wasim Akram",
+      "subtitle": "Sultan of Swing bending old balls both ways",
+      "tier": 4,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "glenn-mcgrath",
+      "name": "Glenn McGrath",
+      "subtitle": "Relentless line-and-length metrenome dismantling Test batting orders",
+      "tier": 4,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "dale-steyn",
+      "name": "Dale Steyn",
+      "subtitle": "Ferocious outswing gun topping Test rankings for years",
+      "tier": 4,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "jasprit-bumrah",
+      "name": "Jasprit Bumrah",
+      "subtitle": "All-format cheat code delivering unplayable toe-crushing yorkers",
+      "tier": 4,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "rohit-sharma",
+      "name": "Rohit Sharma",
+      "subtitle": "Three ODI double-hundreds and effortless pull-shot mastery",
+      "tier": 4,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "kapil-dev",
+      "name": "Kapil Dev",
+      "subtitle": "Iconic 1983 World Cup skipper inspiring Indian cricket",
+      "tier": 4,
+      "tags": [
+        "all-rounder",
+        "captain"
+      ]
+    },
+    {
+      "id": "imran-khan",
+      "name": "Imran Khan",
+      "subtitle": "Charismatic fast-bowling skipper lifting the 1992 World Cup",
+      "tier": 4,
+      "tags": [
+        "all-rounder",
+        "captain"
+      ]
+    },
+    {
+      "id": "sunil-gavaskar",
+      "name": "Sunil Gavaskar",
+      "subtitle": "Fearless opener conquering peak West Indies pace bareheaded",
+      "tier": 4,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "rahul-dravid",
+      "name": "Rahul Dravid",
+      "subtitle": "Impenetrable Wall exhausting fast bowlers across five days",
+      "tier": 4,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "kumar-sangakkara",
+      "name": "Kumar Sangakkara",
+      "subtitle": "Silky left-hander shattering World Cup century streaks",
+      "tier": 4,
+      "tags": [
+        "keeper",
+        "batter"
+      ]
+    },
+    {
+      "id": "ab-de-villiers",
+      "name": "AB de Villiers",
+      "subtitle": "Fastest ODI hundred genius inventing wild new shots",
+      "tier": 4,
+      "tags": [
+        "batter",
+        "south-africa"
+      ]
+    },
+    {
+      "id": "adam-gilchrist",
+      "name": "Adam Gilchrist",
+      "subtitle": "Revolutionary wicketkeeper-opener flipping Test sessions before lunch",
+      "tier": 4,
+      "tags": [
+        "keeper",
+        "australia"
+      ]
+    },
+    {
+      "id": "steve-smith",
+      "name": "Steve Smith",
+      "subtitle": "Unorthodox Test run machine dominating tough away Ashes",
+      "tier": 3,
+      "tags": [
+        "batter",
+        "australia"
+      ]
+    },
+    {
+      "id": "joe-root",
+      "name": "Joe Root",
+      "subtitle": "Elegant English run-scorer sweeping spin to Test records",
+      "tier": 3,
+      "tags": [
+        "batter",
+        "england"
+      ]
+    },
+    {
+      "id": "kane-williamson",
+      "name": "Kane Williamson",
+      "subtitle": "Ice-calm Kiwi skipper lifting the World Test Championship",
+      "tier": 3,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "ben-stokes",
+      "name": "Ben Stokes",
+      "subtitle": "Headingley miracle-maker owning cricket's wildest final moments",
+      "tier": 3,
+      "tags": [
+        "all-rounder",
+        "captain"
+      ]
+    },
+    {
+      "id": "pat-cummins",
+      "name": "Pat Cummins",
+      "subtitle": "Relentless captain winning World Cups and Test mace",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "captain"
+      ]
+    },
+    {
+      "id": "mitchell-starc",
+      "name": "Mitchell Starc",
+      "subtitle": "Left-arm lightning bolt terrorizing World Cup knockout stages",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "brett-lee",
+      "name": "Brett Lee",
+      "subtitle": "Express 160 km/h charger lighting up stadiums worldwide",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "shoaib-akhtar",
+      "name": "Shoaib Akhtar",
+      "subtitle": "Fastest recorded bowler breaking the hundred-mile-per-hour barrier",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "waqar-younis",
+      "name": "Waqar Younis",
+      "subtitle": "Reverse-swing demon crushing stumps at blistering speed",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "anil-kumble",
+      "name": "Anil Kumble",
+      "subtitle": "Ten-wickets-in-an-innings competitor bowling with fierce bounce",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "ravichandran-ashwin",
+      "name": "Ravichandran Ashwin",
+      "subtitle": "Mastermind off-spinner dominating modern home Test fortresses",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "curtly-ambrose",
+      "name": "Curtly Ambrose",
+      "subtitle": "Towering Caribbean giant giving zero free boundary balls",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "malcolm-marshall",
+      "name": "Malcolm Marshall",
+      "subtitle": "Skid-fast Caribbean legend feared on every surface",
+      "tier": 2,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "allan-border",
+      "name": "Allan Border",
+      "subtitle": "Gritty captain who rebuilt Australian Test dominance",
+      "tier": 2,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "steve-waugh",
+      "name": "Steve Waugh",
+      "subtitle": "Ice-nerved finisher forging Australia's unstoppable golden era",
+      "tier": 2,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "sourav-ganguly",
+      "name": "Sourav Ganguly",
+      "subtitle": "Fearless Dada transforming Indian cricket's overseas attitude",
+      "tier": 2,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "yuvraj-singh",
+      "name": "Yuvraj Singh",
+      "subtitle": "2011 Player of the Tournament swinging fearless clean arcs",
+      "tier": 2,
+      "tags": [
+        "all-rounder",
+        "india"
+      ]
+    },
+    {
+      "id": "virender-sehwag",
+      "name": "Virender Sehwag",
+      "subtitle": "Triple-century opener treating Test bowling like gully cricket",
+      "tier": 2,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "chris-gayle",
+      "name": "Chris Gayle",
+      "subtitle": "Two-time Test triple-centurion and ultimate T20 power hitter",
+      "tier": 2,
+      "tags": [
+        "batter",
+        "west-indies"
+      ]
+    },
+    {
+      "id": "mahela-jayawardene",
+      "name": "Mahela Jayawardene",
+      "subtitle": "Silky wristy captain guiding World Cup final runs",
+      "tier": 2,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "sanath-jayasuriya",
+      "name": "Sanath Jayasuriya",
+      "subtitle": "Powerplay pioneer rewriting ODI opening aggression forever",
+      "tier": 2,
+      "tags": [
+        "all-rounder",
+        "sri-lanka"
+      ]
+    },
+    {
+      "id": "shakib-al-hasan",
+      "name": "Shakib Al Hasan",
+      "subtitle": "Decade-long top-ranked all-rounder carrying Bangladesh campaigns",
+      "tier": 2,
+      "tags": [
+        "all-rounder",
+        "bangladesh"
+      ]
+    },
+    {
+      "id": "rashid-khan",
+      "name": "Rashid Khan",
+      "subtitle": "Giant-killing leg-spinner powering Afghanistan's meteoric rise",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "babar-azam",
+      "name": "Babar Azam",
+      "subtitle": "Silky cover-drive stylist sparking fierce modern debates",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "batter",
+        "pakistan"
+      ]
+    },
+    {
+      "id": "shaun-pollock",
+      "name": "Shaun Pollock",
+      "subtitle": "Pinpoint South African seam legend with stingy economy",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "all-rounder",
+        "south-africa"
+      ]
+    },
+    {
+      "id": "brendon-mccullum",
+      "name": "Brendon McCullum",
+      "subtitle": "Fearless Kiwi skipper sparking the Bazball revolution",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "keeper",
+        "captain"
+      ]
+    },
+    {
+      "id": "chris-martin",
+      "name": "Chris Martin",
+      "subtitle": "Infamous number eleven batting meme with thirty-six ducks",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "stuart-binny",
+      "name": "Stuart Binny",
+      "subtitle": "Six-for-four cult hero baffling cricket historians forever",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

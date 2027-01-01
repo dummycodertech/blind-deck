@@ -4,51 +4,523 @@
   "slug": "ipl-legends",
   "version": 2,
   "title": "IPL Legends",
-  "description": "Draft five franchise icons blind and live with who you cut.",
+  "description": "Draft five franchise icons blind and defend your XI.",
   "basis": "taste",
   "source": "curated",
   "modeType": "entity_pool",
-  "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
   "items": [
-    { "id": "virat-kohli", "name": "Virat Kohli", "subtitle": "Top-order batter", "tier": 5, "tags": ["batter", "india"] },
-    { "id": "ms-dhoni", "name": "MS Dhoni", "subtitle": "Wicketkeeper-batter and captain", "tier": 5, "tags": ["keeper", "captain", "india"] },
-    { "id": "rohit-sharma", "name": "Rohit Sharma", "subtitle": "Opening batter and captain", "tier": 5, "tags": ["batter", "captain", "india"] },
-    { "id": "ab-de-villiers", "name": "AB de Villiers", "subtitle": "Middle-order batter", "tier": 5, "tags": ["batter", "overseas"] },
-    { "id": "jasprit-bumrah", "name": "Jasprit Bumrah", "subtitle": "Right-arm fast bowler", "tier": 5, "tags": ["bowler", "pace", "india"] },
-    { "id": "lasith-malinga", "name": "Lasith Malinga", "subtitle": "Death-overs fast bowler", "tier": 5, "tags": ["bowler", "pace", "overseas"] },
-    { "id": "sunil-narine", "name": "Sunil Narine", "subtitle": "Mystery spinner and opener", "tier": 5, "tags": ["all-rounder", "spin", "overseas"] },
-    { "id": "chris-gayle", "name": "Chris Gayle", "subtitle": "Power-hitting opening batter", "tier": 5, "tags": ["batter", "overseas"] },
-    { "id": "david-warner", "name": "David Warner", "subtitle": "Left-handed opening batter", "tier": 5, "tags": ["batter", "captain", "overseas"] },
-
-    { "id": "suresh-raina", "name": "Suresh Raina", "subtitle": "Left-handed middle-order batter", "tier": 4, "tags": ["batter", "india"] },
-    { "id": "andre-russell", "name": "Andre Russell", "subtitle": "All-rounder and finisher", "tier": 4, "tags": ["all-rounder", "overseas"] },
-    { "id": "rashid-khan", "name": "Rashid Khan", "subtitle": "Leg-spin bowler", "tier": 4, "tags": ["bowler", "spin", "overseas"] },
-    { "id": "kieron-pollard", "name": "Kieron Pollard", "subtitle": "Finisher and medium-pace bowler", "tier": 4, "tags": ["all-rounder", "overseas"] },
-    { "id": "yuzvendra-chahal", "name": "Yuzvendra Chahal", "subtitle": "Leg-spin bowler", "tier": 4, "tags": ["bowler", "spin", "india"] },
-    { "id": "shane-watson", "name": "Shane Watson", "subtitle": "Opening batter and pace all-rounder", "tier": 4, "tags": ["all-rounder", "overseas"] },
-    { "id": "ravindra-jadeja", "name": "Ravindra Jadeja", "subtitle": "Spin all-rounder and fielder", "tier": 4, "tags": ["all-rounder", "spin", "india"] },
-    { "id": "bhuvneshwar-kumar", "name": "Bhuvneshwar Kumar", "subtitle": "Swing and death-overs bowler", "tier": 4, "tags": ["bowler", "pace", "india"] },
-
-    { "id": "gautam-gambhir", "name": "Gautam Gambhir", "subtitle": "Opening batter and captain", "tier": 3, "tags": ["batter", "captain", "india"] },
-    { "id": "shikhar-dhawan", "name": "Shikhar Dhawan", "subtitle": "Left-handed opening batter", "tier": 3, "tags": ["batter", "india"] },
-    { "id": "faf-du-plessis", "name": "Faf du Plessis", "subtitle": "Top-order batter and captain", "tier": 3, "tags": ["batter", "captain", "overseas"] },
-    { "id": "dwayne-bravo", "name": "Dwayne Bravo", "subtitle": "All-rounder and death bowler", "tier": 3, "tags": ["all-rounder", "pace", "overseas"] },
-    { "id": "r-ashwin", "name": "Ravichandran Ashwin", "subtitle": "Off-spin bowler", "tier": 3, "tags": ["bowler", "spin", "india"] },
-    { "id": "jos-buttler", "name": "Jos Buttler", "subtitle": "Opening wicketkeeper-batter", "tier": 3, "tags": ["batter", "keeper", "overseas"] },
-    { "id": "hardik-pandya", "name": "Hardik Pandya", "subtitle": "Pace all-rounder and finisher", "tier": 3, "tags": ["all-rounder", "pace", "india"] },
-    { "id": "glenn-maxwell", "name": "Glenn Maxwell", "subtitle": "Attacking batter and off-spinner", "tier": 3, "tags": ["all-rounder", "overseas"] },
-    { "id": "amit-mishra", "name": "Amit Mishra", "subtitle": "Leg-spin bowler", "tier": 3, "tags": ["bowler", "spin", "india"] },
-    { "id": "brendon-mccullum", "name": "Brendon McCullum", "subtitle": "Opening wicketkeeper-batter", "tier": 3, "tags": ["batter", "keeper", "overseas"] },
-
-    { "id": "yuvraj-singh", "name": "Yuvraj Singh", "subtitle": "Middle-order batter and spin option", "tier": 2, "tags": ["all-rounder", "india"] },
-    { "id": "zaheer-khan", "name": "Zaheer Khan", "subtitle": "Left-arm fast bowler", "tier": 2, "tags": ["bowler", "pace", "india"] },
-    { "id": "murali-vijay", "name": "Murali Vijay", "subtitle": "Opening batter", "tier": 2, "tags": ["batter", "india"] },
-    { "id": "parthiv-patel", "name": "Parthiv Patel", "subtitle": "Opening wicketkeeper-batter", "tier": 2, "tags": ["keeper", "india"] },
-    { "id": "piyush-chawla", "name": "Piyush Chawla", "subtitle": "Leg-spin bowler", "tier": 2, "tags": ["bowler", "spin", "india"] },
-
-    { "id": "gully-cricket-uncle", "name": "Gully Cricket Uncle", "subtitle": "Argues every wide from fine leg", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "society-watchman", "name": "Society Watchman", "subtitle": "Confiscates the ball after one six", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "rain-delay-tarp", "name": "Rain Delay Tarp", "subtitle": "Arrives right at peak match drama", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "broken-stump-mic", "name": "Broken Stump Mic", "subtitle": "Broadcasts only static during reviews", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] }
+    {
+      "id": "virat-kohli",
+      "name": "Virat Kohli",
+      "subtitle": "Relentless chase master and RCB run machine",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "ms-dhoni",
+      "name": "MS Dhoni",
+      "subtitle": "Ice-cold finisher and five-time title captain",
+      "tier": 5,
+      "tags": [
+        "keeper",
+        "captain"
+      ]
+    },
+    {
+      "id": "rohit-sharma",
+      "name": "Rohit Sharma",
+      "subtitle": "Five-trophy skipper with effortless pull shots",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "ab-de-villiers",
+      "name": "AB de Villiers",
+      "subtitle": "Unorthodox genius who hits every ground corner",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "overseas"
+      ]
+    },
+    {
+      "id": "jasprit-bumrah",
+      "name": "Jasprit Bumrah",
+      "subtitle": "Toe-crushing yorker specialist in every phase",
+      "tier": 5,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "lasith-malinga",
+      "name": "Lasith Malinga",
+      "subtitle": "Sling-arm death-overs icon for Mumbai Indians",
+      "tier": 5,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "sunil-narine",
+      "name": "Sunil Narine",
+      "subtitle": "Unhittable mystery spinner turned explosive opener",
+      "tier": 5,
+      "tags": [
+        "all-rounder",
+        "spin"
+      ]
+    },
+    {
+      "id": "chris-gayle",
+      "name": "Chris Gayle",
+      "subtitle": "Six-hitting giant who broke every T20 record",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "overseas"
+      ]
+    },
+    {
+      "id": "david-warner",
+      "name": "David Warner",
+      "subtitle": "Three-time Orange Cap winner and fierce opener",
+      "tier": 5,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "rashid-khan",
+      "name": "Rashid Khan",
+      "subtitle": "Razor-sharp leg-spinner delivering under huge pressure",
+      "tier": 5,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "suresh-raina",
+      "name": "Suresh Raina",
+      "subtitle": "Consistent Mr IPL and electric boundary fielder",
+      "tier": 4,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "andre-russell",
+      "name": "Andre Russell",
+      "subtitle": "Ferocious finisher who clears stands with ease",
+      "tier": 4,
+      "tags": [
+        "all-rounder",
+        "overseas"
+      ]
+    },
+    {
+      "id": "kieron-pollard",
+      "name": "Kieron Pollard",
+      "subtitle": "Clutch trophy-winning finisher and soaring outfield catcher",
+      "tier": 4,
+      "tags": [
+        "all-rounder",
+        "overseas"
+      ]
+    },
+    {
+      "id": "yuzvendra-chahal",
+      "name": "Yuzvendra Chahal",
+      "subtitle": "All-time leading IPL wicket-taker with bold flight",
+      "tier": 4,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "shane-watson",
+      "name": "Shane Watson",
+      "subtitle": "Two-time MVP and fearless finals century maker",
+      "tier": 4,
+      "tags": [
+        "all-rounder",
+        "overseas"
+      ]
+    },
+    {
+      "id": "ravindra-jadeja",
+      "name": "Ravindra Jadeja",
+      "subtitle": "Rocket-arm fielder, darting spinner, and clutch finisher",
+      "tier": 4,
+      "tags": [
+        "all-rounder",
+        "spin"
+      ]
+    },
+    {
+      "id": "bhuvneshwar-kumar",
+      "name": "Bhuvneshwar Kumar",
+      "subtitle": "Two-time Purple Cap swing and yorker master",
+      "tier": 4,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "hardik-pandya",
+      "name": "Hardik Pandya",
+      "subtitle": "Explosive finisher and title-winning pace captain",
+      "tier": 4,
+      "tags": [
+        "all-rounder",
+        "pace"
+      ]
+    },
+    {
+      "id": "jos-buttler",
+      "name": "Jos Buttler",
+      "subtitle": "Four-century season wrecker and calm wicketkeeper",
+      "tier": 4,
+      "tags": [
+        "batter",
+        "keeper"
+      ]
+    },
+    {
+      "id": "suryakumar-yadav",
+      "name": "Suryakumar Yadav",
+      "subtitle": "360-degree sweeper dominating every middle-overs attack",
+      "tier": 4,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "trent-boult",
+      "name": "Trent Boult",
+      "subtitle": "Lethal first-over wicket taker with sharp inswing",
+      "tier": 4,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "kl-rahul",
+      "name": "KL Rahul",
+      "subtitle": "Prolific Orange Cap opener with textbook timing",
+      "tier": 4,
+      "tags": [
+        "batter",
+        "keeper"
+      ]
+    },
+    {
+      "id": "gautam-gambhir",
+      "name": "Gautam Gambhir",
+      "subtitle": "Two-time winning captain leading KKR by example",
+      "tier": 3,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "shikhar-dhawan",
+      "name": "Shikhar Dhawan",
+      "subtitle": "Reliable left-handed opener piling up sixty-plus knocks",
+      "tier": 3,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "faf-du-plessis",
+      "name": "Faf du Plessis",
+      "subtitle": "Athletic skipper anchoring powerplays with crisp drives",
+      "tier": 3,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "dwayne-bravo",
+      "name": "Dwayne Bravo",
+      "subtitle": "Slower-ball maestro and two-time Purple Cap champ",
+      "tier": 3,
+      "tags": [
+        "all-rounder",
+        "pace"
+      ]
+    },
+    {
+      "id": "r-ashwin",
+      "name": "Ravichandran Ashwin",
+      "subtitle": "Tactical off-spinner inventing carrom-ball match traps",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "glenn-maxwell",
+      "name": "Glenn Maxwell",
+      "subtitle": "Reverse-sweeping wildcard who flips games in overs",
+      "tier": 3,
+      "tags": [
+        "all-rounder",
+        "overseas"
+      ]
+    },
+    {
+      "id": "amit-mishra",
+      "name": "Amit Mishra",
+      "subtitle": "Triple hat-trick leg-spinner fooling greedy batters",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "brendon-mccullum",
+      "name": "Brendon McCullum",
+      "subtitle": "Iconic 158-run opener who launched the IPL",
+      "tier": 3,
+      "tags": [
+        "batter",
+        "keeper"
+      ]
+    },
+    {
+      "id": "pat-cummins",
+      "name": "Pat Cummins",
+      "subtitle": "Calm Aussie skipper backing bold bowling plans",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "captain"
+      ]
+    },
+    {
+      "id": "rishabh-pant",
+      "name": "Rishabh Pant",
+      "subtitle": "Audacious one-handed keeper fearless against express pace",
+      "tier": 3,
+      "tags": [
+        "keeper",
+        "captain"
+      ]
+    },
+    {
+      "id": "shubman-gill",
+      "name": "Shubman Gill",
+      "subtitle": "Elegant Orange Cap prince powering Gujarat Titans",
+      "tier": 3,
+      "tags": [
+        "batter",
+        "captain"
+      ]
+    },
+    {
+      "id": "mohammed-shami",
+      "name": "Mohammed Shami",
+      "subtitle": "Upright-seam strike bowler ripping out top orders",
+      "tier": 3,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "yuvraj-singh",
+      "name": "Yuvraj Singh",
+      "subtitle": "World Cup hero with unforgettable big-six flair",
+      "tier": 2,
+      "tags": [
+        "all-rounder",
+        "india"
+      ]
+    },
+    {
+      "id": "zaheer-khan",
+      "name": "Zaheer Khan",
+      "subtitle": "Crafty left-arm seamer teaching knuckleball control",
+      "tier": 2,
+      "tags": [
+        "bowler",
+        "pace"
+      ]
+    },
+    {
+      "id": "murali-vijay",
+      "name": "Murali Vijay",
+      "subtitle": "Composed CSK opener with big playoff tons",
+      "tier": 2,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "parthiv-patel",
+      "name": "Parthiv Patel",
+      "subtitle": "Pocket dynamo swinging hard across six franchises",
+      "tier": 2,
+      "tags": [
+        "keeper",
+        "india"
+      ]
+    },
+    {
+      "id": "piyush-chawla",
+      "name": "Piyush Chawla",
+      "subtitle": "Veteran googly spinner grabbing sneaky key wickets",
+      "tier": 2,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "rinku-singh",
+      "name": "Rinku Singh",
+      "subtitle": "Five-sixes miracle man with ice in veins",
+      "tier": 2,
+      "tags": [
+        "batter",
+        "india"
+      ]
+    },
+    {
+      "id": "sanju-samson",
+      "name": "Sanju Samson",
+      "subtitle": "Silky lofted-drive skipper leading Rajasthan Royals",
+      "tier": 2,
+      "tags": [
+        "keeper",
+        "captain"
+      ]
+    },
+    {
+      "id": "adam-gilchrist",
+      "name": "Adam Gilchrist",
+      "subtitle": "Early-era champion skipper destroying opening overs",
+      "tier": 2,
+      "tags": [
+        "keeper",
+        "captain"
+      ]
+    },
+    {
+      "id": "harbhajan-singh",
+      "name": "Harbhajan Singh",
+      "subtitle": "Fiery off-spinner powering three Mumbai title runs",
+      "tier": 2,
+      "tags": [
+        "bowler",
+        "spin"
+      ]
+    },
+    {
+      "id": "yusuf-pathan",
+      "name": "Yusuf Pathan",
+      "subtitle": "Blistering 37-ball centurion built for instant chaos",
+      "tier": 2,
+      "tags": [
+        "all-rounder",
+        "india"
+      ]
+    },
+    {
+      "id": "gully-cricket-uncle",
+      "name": "Gully Cricket Uncle",
+      "subtitle": "Argues every wide call from fine leg",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "society-watchman",
+      "name": "Society Watchman",
+      "subtitle": "Confiscates your match ball after one six",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "rain-delay-tarp",
+      "name": "Rain Delay Tarp",
+      "subtitle": "Covers the pitch right at peak drama",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "broken-stump-mic",
+      "name": "Broken Stump Mic",
+      "subtitle": "Broadcasts loud static during every umpire review",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "wide-ball-extra-over",
+      "name": "Eleven-Ball Final Over",
+      "subtitle": "Five straight wides erase a winning defense",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "dropped-dolly-catch",
+      "name": "Dropped Dolly Catch",
+      "subtitle": "Spills a sky-high sitter in the final",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
   ]
 }

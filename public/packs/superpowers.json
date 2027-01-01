@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "superpowers",
+  "slug": "superpowers",
+  "version": 1,
+  "title": "Superpowers",
+  "description": "Lock five abilities blind—pray you don't waste #1 too early.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "teleportation",
+      "name": "Teleportation",
+      "subtitle": "Blink anywhere across Earth instantly with zero airport queues",
+      "tier": 5,
+      "tags": [
+        "mobility",
+        "utility"
+      ]
+    },
+    {
+      "id": "time-manipulation",
+      "name": "Time Manipulation",
+      "subtitle": "Pause deadlines, rewind mistakes, and freeze dramatic moments effortlessly",
+      "tier": 5,
+      "tags": [
+        "cosmic",
+        "utility"
+      ]
+    },
+    {
+      "id": "super-speed",
+      "name": "Super Speed",
+      "subtitle": "Outrun bullets, lightning, and Monday traffic with blinding blur",
+      "tier": 5,
+      "tags": [
+        "mobility",
+        "combat"
+      ]
+    },
+    {
+      "id": "flight",
+      "name": "Flight",
+      "subtitle": "Soar freely through golden clouds watching cities shrink below",
+      "tier": 5,
+      "tags": [
+        "mobility",
+        "classic"
+      ]
+    },
+    {
+      "id": "invisibility",
+      "name": "Invisibility",
+      "subtitle": "Vanish completely from sight to slip past any guard",
+      "tier": 5,
+      "tags": [
+        "stealth",
+        "classic"
+      ]
+    },
+    {
+      "id": "telekinesis",
+      "name": "Telekinesis",
+      "subtitle": "Move cars, doors, and distant remotes purely with thought",
+      "tier": 5,
+      "tags": [
+        "psychic",
+        "combat"
+      ]
+    },
+    {
+      "id": "healing-factor",
+      "name": "Healing Factor",
+      "subtitle": "Bounce back from bruises, fractures, and fatal hits rapidly",
+      "tier": 5,
+      "tags": [
+        "survival",
+        "combat"
+      ]
+    },
+    {
+      "id": "probability-manipulation",
+      "name": "Probability Manipulation",
+      "subtitle": "Bend insane luck so every coin flip lands yours",
+      "tier": 5,
+      "tags": [
+        "cosmic",
+        "utility"
+      ]
+    },
+    {
+      "id": "shapeshifting",
+      "name": "Shapeshifting",
+      "subtitle": "Morph seamlessly into animals, celebrities, or total strangers instantaneously",
+      "tier": 5,
+      "tags": [
+        "stealth",
+        "utility"
+      ]
+    },
+    {
+      "id": "immortality",
+      "name": "Immortality",
+      "subtitle": "Witness centuries rise and fall without aging one day",
+      "tier": 5,
+      "tags": [
+        "survival",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "telepathy",
+      "name": "Telepathy (Mind Reading)",
+      "subtitle": "Hear unspoken thoughts across boardrooms, dates, and poker tables",
+      "tier": 4,
+      "tags": [
+        "psychic",
+        "social"
+      ]
+    },
+    {
+      "id": "super-strength",
+      "name": "Super Strength",
+      "subtitle": "Lift buses overhead and shatter concrete walls casually barehanded",
+      "tier": 4,
+      "tags": [
+        "combat",
+        "classic"
+      ]
+    },
+    {
+      "id": "omnilingualism",
+      "name": "Omnilingualism",
+      "subtitle": "Speak, read, and joke fluently in every human tongue",
+      "tier": 4,
+      "tags": [
+        "social",
+        "utility"
+      ]
+    },
+    {
+      "id": "photographic-memory",
+      "name": "Photographic Memory",
+      "subtitle": "Lock every page, face, and formula permanently after glancing",
+      "tier": 4,
+      "tags": [
+        "mental",
+        "utility"
+      ]
+    },
+    {
+      "id": "pocket-dimension",
+      "name": "Pocket Dimension Storage",
+      "subtitle": "Tuck groceries, laptops, and bikes inside invisible personal space",
+      "tier": 4,
+      "tags": [
+        "utility",
+        "magic"
+      ]
+    },
+    {
+      "id": "shadow-clones",
+      "name": "Shadow Clones (Duplication)",
+      "subtitle": "Split into five selves finishing chores, gym, and naps",
+      "tier": 4,
+      "tags": [
+        "utility",
+        "combat"
+      ]
+    },
+    {
+      "id": "elemental-control",
+      "name": "Elemental Control",
+      "subtitle": "Command swirling fire, tidal waves, earth tremors, and gales",
+      "tier": 4,
+      "tags": [
+        "combat",
+        "magic"
+      ]
+    },
+    {
+      "id": "lightning-manipulation",
+      "name": "Lightning Manipulation",
+      "subtitle": "Summon thunderbolts and charge dead phone batteries with fingertips",
+      "tier": 4,
+      "tags": [
+        "combat",
+        "energy"
+      ]
+    },
+    {
+      "id": "technopathy",
+      "name": "Technopathy",
+      "subtitle": "Command smartphones, ATMs, and satellites with one quiet glance",
+      "tier": 4,
+      "tags": [
+        "tech",
+        "utility"
+      ]
+    },
+    {
+      "id": "portal-creation",
+      "name": "Portal Creation",
+      "subtitle": "Slice glowing doorways connecting your bedroom straight to Tokyo",
+      "tier": 4,
+      "tags": [
+        "mobility",
+        "magic"
+      ]
+    },
+    {
+      "id": "instant-skill-mastery",
+      "name": "Instant Skill Mastery",
+      "subtitle": "Watch one tutorial and play Chopin or drift professionally",
+      "tier": 4,
+      "tags": [
+        "mental",
+        "utility"
+      ]
+    },
+    {
+      "id": "zero-sleep-needed",
+      "name": "Zero Sleep Needed",
+      "subtitle": "Reclaim eight extra wide-awake healthy hours every single night",
+      "tier": 4,
+      "tags": [
+        "utility",
+        "survival"
+      ]
+    },
+    {
+      "id": "cryokinesis",
+      "name": "Cryokinesis (Ice Control)",
+      "subtitle": "Freeze lakes solid and chill warm sodas instantaneously anywhere",
+      "tier": 3,
+      "tags": [
+        "combat",
+        "elemental"
+      ]
+    },
+    {
+      "id": "x-ray-vision",
+      "name": "X-Ray Vision",
+      "subtitle": "Peek through solid walls, locked trunks, and mystery briefcases",
+      "tier": 3,
+      "tags": [
+        "utility",
+        "classic"
+      ]
+    },
+    {
+      "id": "laser-eyes",
+      "name": "Laser Eyes",
+      "subtitle": "Slice steel beams or reheat cold pizza in seconds",
+      "tier": 3,
+      "tags": [
+        "combat",
+        "energy"
+      ]
+    },
+    {
+      "id": "phasing",
+      "name": "Phasing (Walk Through Walls)",
+      "subtitle": "Slip silently straight through locked vaults and jammed doors",
+      "tier": 3,
+      "tags": [
+        "stealth",
+        "mobility"
+      ]
+    },
+    {
+      "id": "force-field",
+      "name": "Force Field Generation",
+      "subtitle": "Deploy invisible shields deflecting punches, rain, and awkward hugs",
+      "tier": 3,
+      "tags": [
+        "defense",
+        "combat"
+      ]
+    },
+    {
+      "id": "animal-communication",
+      "name": "Animal Communication",
+      "subtitle": "Befriend street dogs, eagles, and suspiciously chatty neighborhood cats",
+      "tier": 3,
+      "tags": [
+        "social",
+        "nature"
+      ]
+    },
+    {
+      "id": "precognition",
+      "name": "Precognition (24h Ahead)",
+      "subtitle": "Preview tomorrow's markets, weather, and surprises cleanly beforehand",
+      "tier": 3,
+      "tags": [
+        "mental",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "gravity-control",
+      "name": "Gravity Control",
+      "subtitle": "Pin heavy foes flat or walk smoothly along ceilings",
+      "tier": 3,
+      "tags": [
+        "combat",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "super-intelligence",
+      "name": "Super Intelligence",
+      "subtitle": "Crack quantum puzzles and invent trillion-dollar tech over breakfast",
+      "tier": 3,
+      "tags": [
+        "mental",
+        "tech"
+      ]
+    },
+    {
+      "id": "danger-sense",
+      "name": "Danger Sense (Spider-Sense)",
+      "subtitle": "Instant tingling warning before punches, scams, or falling pianos",
+      "tier": 3,
+      "tags": [
+        "defense",
+        "survival"
+      ]
+    },
+    {
+      "id": "weather-control",
+      "name": "Weather Control",
+      "subtitle": "Cancel monsoon delays or summon cooling breezes over picnics",
+      "tier": 3,
+      "tags": [
+        "nature",
+        "elemental"
+      ]
+    },
+    {
+      "id": "matter-transmutation",
+      "name": "Matter Transmutation",
+      "subtitle": "Turn rusty scrap metal into glittering solid gold bars",
+      "tier": 3,
+      "tags": [
+        "magic",
+        "utility"
+      ]
+    },
+    {
+      "id": "size-manipulation",
+      "name": "Size Manipulation",
+      "subtitle": "Shrink into pockets or tower taller than neighborhood skyscrapers",
+      "tier": 2,
+      "tags": [
+        "mobility",
+        "combat"
+      ]
+    },
+    {
+      "id": "astral-projection",
+      "name": "Astral Projection",
+      "subtitle": "Drift silently out of body exploring distant midnight skies",
+      "tier": 2,
+      "tags": [
+        "psychic",
+        "magic"
+      ]
+    },
+    {
+      "id": "energy-absorption",
+      "name": "Energy Absorption",
+      "subtitle": "Soak incoming blasts straight into personal tank stamina reserves",
+      "tier": 2,
+      "tags": [
+        "defense",
+        "energy"
+      ]
+    },
+    {
+      "id": "magnetism-control",
+      "name": "Magnetism Control",
+      "subtitle": "Summon keys, cutlery, and steel bridges with dramatic gestures",
+      "tier": 2,
+      "tags": [
+        "combat",
+        "tech"
+      ]
+    },
+    {
+      "id": "sonic-scream",
+      "name": "Sonic Scream",
+      "subtitle": "Shatter bulletproof glass windows using one ear-splitting high note",
+      "tier": 2,
+      "tags": [
+        "combat",
+        "sound"
+      ]
+    },
+    {
+      "id": "underwater-breathing",
+      "name": "Underwater Breathing",
+      "subtitle": "Explore sunken coral trenches freely without scuba oxygen tanks",
+      "tier": 2,
+      "tags": [
+        "nature",
+        "survival"
+      ]
+    },
+    {
+      "id": "elasticity",
+      "name": "Elasticity (Rubber Body)",
+      "subtitle": "Stretch across living rooms without leaving your comfy couch",
+      "tier": 2,
+      "tags": [
+        "mobility",
+        "comedy"
+      ]
+    },
+    {
+      "id": "stealth-aura",
+      "name": "Stealth Aura",
+      "subtitle": "Blend invisibly into crowds while everyone ignores your presence",
+      "tier": 2,
+      "tags": [
+        "stealth",
+        "social"
+      ]
+    },
+    {
+      "id": "dream-walking",
+      "name": "Dream Walking",
+      "subtitle": "Drop straight inside sleeping friends' weirdest lucid dream movies",
+      "tier": 2,
+      "tags": [
+        "psychic",
+        "weird"
+      ]
+    },
+    {
+      "id": "necromancy",
+      "name": "Necromancy",
+      "subtitle": "Summon spooky skeleton helpers handling yard work awkwardly forever",
+      "tier": 2,
+      "tags": [
+        "dark",
+        "magic"
+      ]
+    },
+    {
+      "id": "glow-in-the-dark",
+      "name": "Glow in the Dark",
+      "subtitle": "Radiate soft green light ruining every peaceful midnight sleep",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "super-fingernail-growth",
+      "name": "Super-Fast Fingernail Growth",
+      "subtitle": "Require industrial nail clippers approximately every forty-five minutes",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "talk-only-to-mosquitoes",
+      "name": "Talk Only to Mosquitoes",
+      "subtitle": "Negotiate ceasefires while tiny bugs laugh straight in ear",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "invisible-when-not-looked-at",
+      "name": "Invisible Only When Nobody Looks",
+      "subtitle": "World's most pointless stealth power instantly canceled by eyeballs",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "know-exact-time",
+      "name": "Know Exact Time Without Clock",
+      "subtitle": "Mildly impressive party trick completely replaced by every wristwatch",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "summon-warm-spoon",
+      "name": "Summon One Warm Spoon Daily",
+      "subtitle": "Materialize slightly damp cutlery once every twenty-four long hours",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

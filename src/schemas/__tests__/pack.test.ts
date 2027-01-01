@@ -195,7 +195,7 @@ describe("EntityPoolPackSchema", () => {
     );
 
     const badSubtitle = makeEntityItems(30);
-    badSubtitle[0] = { ...badSubtitle[0]!, subtitle: "s".repeat(61) }; // length is 30
+    badSubtitle[0] = { ...badSubtitle[0]!, subtitle: "s".repeat(97) }; // length is 30
     expect(
       EntityPoolPackSchema.safeParse(makeEntityPack({ items: badSubtitle })).success,
     ).toBe(false);

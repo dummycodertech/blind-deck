@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "iconic-pokemon",
+  "slug": "iconic-pokemon",
+  "version": 1,
+  "title": "Iconic Pokemon",
+  "description": "Catch five blind teammates for your Champion run—no Pokeballs back.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "pikachu",
+      "name": "Pikachu",
+      "subtitle": "Thunderbolt-slinging franchise mascot conquering hearts across generations",
+      "tier": 5,
+      "tags": [
+        "electric",
+        "mascot"
+      ]
+    },
+    {
+      "id": "charizard",
+      "name": "Charizard",
+      "subtitle": "Blazing fire dragon ruling every schoolyard card trade",
+      "tier": 5,
+      "tags": [
+        "fire",
+        "starter"
+      ]
+    },
+    {
+      "id": "mewtwo",
+      "name": "Mewtwo",
+      "subtitle": "Genetically engineered psychic titan bending reality cleanly",
+      "tier": 5,
+      "tags": [
+        "psychic",
+        "legendary"
+      ]
+    },
+    {
+      "id": "rayquaza",
+      "name": "Rayquaza",
+      "subtitle": "Ozone-dwelling sky serpent silencing warring titans effortlessly",
+      "tier": 5,
+      "tags": [
+        "dragon",
+        "legendary"
+      ]
+    },
+    {
+      "id": "lucario",
+      "name": "Lucario",
+      "subtitle": "Aura-reading martial warrior anchoring Sinnoh highlight battles",
+      "tier": 5,
+      "tags": [
+        "fighting",
+        "steel"
+      ]
+    },
+    {
+      "id": "greninja",
+      "name": "Greninja",
+      "subtitle": "Razor-fast water ninja tossing glowing shuriken strikes",
+      "tier": 5,
+      "tags": [
+        "water",
+        "dark"
+      ]
+    },
+    {
+      "id": "gengar",
+      "name": "Gengar",
+      "subtitle": "Grinning shadow prankster haunting every spooky hallway",
+      "tier": 5,
+      "tags": [
+        "ghost",
+        "poison"
+      ]
+    },
+    {
+      "id": "eevee",
+      "name": "Eevee",
+      "subtitle": "Adorable fluffy evolution icon adapting to eight paths",
+      "tier": 5,
+      "tags": [
+        "normal",
+        "cute"
+      ]
+    },
+    {
+      "id": "arceus",
+      "name": "Arceus",
+      "subtitle": "Alpha creator god shaping entire Pokémon universe lore",
+      "tier": 5,
+      "tags": [
+        "normal",
+        "legendary"
+      ]
+    },
+    {
+      "id": "garchomp",
+      "name": "Garchomp",
+      "subtitle": "Cynthia's terrifying jet-shark dragon sweeping champion challengers",
+      "tier": 5,
+      "tags": [
+        "dragon",
+        "ground"
+      ]
+    },
+    {
+      "id": "umbreon",
+      "name": "Umbreon",
+      "subtitle": "Moonlit dark fox glowing across sleek night arenas",
+      "tier": 4,
+      "tags": [
+        "dark",
+        "eevee"
+      ]
+    },
+    {
+      "id": "dragonite",
+      "name": "Dragonite",
+      "subtitle": "Friendly orange mailman packing devastating Hyper Beam power",
+      "tier": 4,
+      "tags": [
+        "dragon",
+        "flying"
+      ]
+    },
+    {
+      "id": "blastoise",
+      "name": "Blastoise",
+      "subtitle": "Twin-cannon armored turtle blasting Hydro Pumps straight",
+      "tier": 4,
+      "tags": [
+        "water",
+        "starter"
+      ]
+    },
+    {
+      "id": "venusaur",
+      "name": "Venusaur",
+      "subtitle": "Solar-bloom powerhouse carrying early Kanto gym sweeps",
+      "tier": 4,
+      "tags": [
+        "grass",
+        "starter"
+      ]
+    },
+    {
+      "id": "snorlax",
+      "name": "Snorlax",
+      "subtitle": "Sleepy bridge-blocking giant crushing opponents under Body Slam",
+      "tier": 4,
+      "tags": [
+        "normal",
+        "heavy"
+      ]
+    },
+    {
+      "id": "gyarados",
+      "name": "Gyarados",
+      "subtitle": "Raging sea serpent rewarding patient Magikarp trainers gloriously",
+      "tier": 4,
+      "tags": [
+        "water",
+        "flying"
+      ]
+    },
+    {
+      "id": "giratina",
+      "name": "Giratina",
+      "subtitle": "Renegade distortion-world dragon prowling eerie mirrored realms",
+      "tier": 4,
+      "tags": [
+        "ghost",
+        "legendary"
+      ]
+    },
+    {
+      "id": "lugia",
+      "name": "Lugia",
+      "subtitle": "Silver sea guardian calming violent storms with Aeroblast",
+      "tier": 4,
+      "tags": [
+        "psychic",
+        "legendary"
+      ]
+    },
+    {
+      "id": "ho-oh",
+      "name": "Ho-Oh",
+      "subtitle": "Rainbow phoenix granting fortune across ancient Johto skies",
+      "tier": 4,
+      "tags": [
+        "fire",
+        "legendary"
+      ]
+    },
+    {
+      "id": "mew",
+      "name": "Mew",
+      "subtitle": "Playful mythic ancestor learning literally every single move",
+      "tier": 4,
+      "tags": [
+        "psychic",
+        "mythical"
+      ]
+    },
+    {
+      "id": "kyogre",
+      "name": "Kyogre",
+      "subtitle": "Ancient leviathan drowning battlefields under permanent heavy rain",
+      "tier": 4,
+      "tags": [
+        "water",
+        "legendary"
+      ]
+    },
+    {
+      "id": "groudon",
+      "name": "Groudon",
+      "subtitle": "Continental behemoth scorching arenas with blinding drought heat",
+      "tier": 4,
+      "tags": [
+        "ground",
+        "legendary"
+      ]
+    },
+    {
+      "id": "dialga",
+      "name": "Dialga",
+      "subtitle": "Temporal steel dragon roaring straight through flowing time",
+      "tier": 3,
+      "tags": [
+        "steel",
+        "legendary"
+      ]
+    },
+    {
+      "id": "palkia",
+      "name": "Palkia",
+      "subtitle": "Spatial pearl titan cleaving dimensions with Spacial Rend",
+      "tier": 3,
+      "tags": [
+        "water",
+        "legendary"
+      ]
+    },
+    {
+      "id": "gardevoir",
+      "name": "Gardevoir",
+      "subtitle": "Graceful protector summoning miniature black holes when threatened",
+      "tier": 3,
+      "tags": [
+        "psychic",
+        "fairy"
+      ]
+    },
+    {
+      "id": "blaziken",
+      "name": "Blaziken",
+      "subtitle": "Flaming kickboxer leaping cleanly over tall city skyscrapers",
+      "tier": 3,
+      "tags": [
+        "fire",
+        "starter"
+      ]
+    },
+    {
+      "id": "sceptile",
+      "name": "Sceptile",
+      "subtitle": "Swift jungle gecko slashing enemies with razor Leaf Blade",
+      "tier": 3,
+      "tags": [
+        "grass",
+        "starter"
+      ]
+    },
+    {
+      "id": "swampert",
+      "name": "Swampert",
+      "subtitle": "Mud-skipping tank shrugging off nearly every Hoenn gym",
+      "tier": 3,
+      "tags": [
+        "water",
+        "starter"
+      ]
+    },
+    {
+      "id": "infernape",
+      "name": "Infernape",
+      "subtitle": "Blazing martial monkey lighting up Ash's fiercest rivalries",
+      "tier": 3,
+      "tags": [
+        "fire",
+        "starter"
+      ]
+    },
+    {
+      "id": "tyranitar",
+      "name": "Tyranitar",
+      "subtitle": "Sandstorm kaiju bulldozing entire mountainsides out of spite",
+      "tier": 3,
+      "tags": [
+        "rock",
+        "dark"
+      ]
+    },
+    {
+      "id": "metagross",
+      "name": "Metagross",
+      "subtitle": "Four-brain supercomputer tank smashing steel Meteor Mash punches",
+      "tier": 3,
+      "tags": [
+        "steel",
+        "psychic"
+      ]
+    },
+    {
+      "id": "salamence",
+      "name": "Salamence",
+      "subtitle": "Crimson-winged sky terror fulfilling a lifelong flight dream",
+      "tier": 3,
+      "tags": [
+        "dragon",
+        "flying"
+      ]
+    },
+    {
+      "id": "scizor",
+      "name": "Scizor",
+      "subtitle": "Sleek crimson steel mantis darting via Bullet Punch",
+      "tier": 3,
+      "tags": [
+        "bug",
+        "steel"
+      ]
+    },
+    {
+      "id": "arcanine",
+      "name": "Arcanine",
+      "subtitle": "Noble blazing tiger-dog dashing thousands of miles nightly",
+      "tier": 3,
+      "tags": [
+        "fire",
+        "classic"
+      ]
+    },
+    {
+      "id": "bulbasaur",
+      "name": "Bulbasaur",
+      "subtitle": "Number 001 classic carrying starter nostalgia forever proudly",
+      "tier": 2,
+      "tags": [
+        "grass",
+        "starter"
+      ]
+    },
+    {
+      "id": "squirtle",
+      "name": "Squirtle",
+      "subtitle": "Sunglasses squad leader firing crisp Water Gun bursts",
+      "tier": 2,
+      "tags": [
+        "water",
+        "starter"
+      ]
+    },
+    {
+      "id": "charmander",
+      "name": "Charmander",
+      "subtitle": "Iconic tail-flame lizard everyone begged to pick first",
+      "tier": 2,
+      "tags": [
+        "fire",
+        "starter"
+      ]
+    },
+    {
+      "id": "mimikyu",
+      "name": "Mimikyu",
+      "subtitle": "Lonely ghost wearing a scribbled Pikachu rag disguise",
+      "tier": 2,
+      "tags": [
+        "ghost",
+        "fairy"
+      ]
+    },
+    {
+      "id": "sylveon",
+      "name": "Sylveon",
+      "subtitle": "Ribbon-wrapping fairy eeveelution calming fierce dragon tempers",
+      "tier": 2,
+      "tags": [
+        "fairy",
+        "eevee"
+      ]
+    },
+    {
+      "id": "jigglypuff",
+      "name": "Jigglypuff",
+      "subtitle": "Doodle-marker diva putting entire stadium audiences fast asleep",
+      "tier": 2,
+      "tags": [
+        "normal",
+        "cute"
+      ]
+    },
+    {
+      "id": "psyduck",
+      "name": "Psyduck",
+      "subtitle": "Migraine-plagued duck randomly unleashing terrifying psychic waves",
+      "tier": 2,
+      "tags": [
+        "water",
+        "comedy"
+      ]
+    },
+    {
+      "id": "meowth",
+      "name": "Meowth",
+      "subtitle": "Wisecracking coin cat hatching endless Team Rocket schemes",
+      "tier": 2,
+      "tags": [
+        "normal",
+        "comedy"
+      ]
+    },
+    {
+      "id": "lapras",
+      "name": "Lapras",
+      "subtitle": "Gentle ferry giant gliding trainers across shimmering seas",
+      "tier": 2,
+      "tags": [
+        "water",
+        "ice"
+      ]
+    },
+    {
+      "id": "alakazam",
+      "name": "Alakazam",
+      "subtitle": "Five-thousand-IQ spoon wizard blasting relentless Psychic beams",
+      "tier": 2,
+      "tags": [
+        "psychic",
+        "classic"
+      ]
+    },
+    {
+      "id": "machamp",
+      "name": "Machamp",
+      "subtitle": "Four-armed brawler swinging heavy punches without much defense",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "fighting",
+        "classic"
+      ]
+    },
+    {
+      "id": "ditto",
+      "name": "Ditto",
+      "subtitle": "Derpy purple blob copying everyone else badly occasionally",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "normal",
+        "trap"
+      ]
+    },
+    {
+      "id": "wobbuffet",
+      "name": "Wobbuffet",
+      "subtitle": "Saluting blue punchbag popping out solely to counter",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "psychic",
+        "comedy"
+      ]
+    },
+    {
+      "id": "magikarp",
+      "name": "Magikarp",
+      "subtitle": "Flopping golden fish spamming Splash with zero damage",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "metapod",
+      "name": "Metapod",
+      "subtitle": "Green shell statue spamming Harden in infinite stalemate",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "bidoof",
+      "name": "Bidoof",
+      "subtitle": "Buck-toothed HM slave worshipped ironically as universe ruler",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

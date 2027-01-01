@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "all-time-video-games",
+  "slug": "all-time-video-games",
+  "version": 1,
+  "title": "All-Time Video Games",
+  "description": "Keep five desert-island masterpieces blind and uninstall the rest.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "zelda-breath-of-the-wild",
+      "name": "Zelda: Breath of the Wild",
+      "subtitle": "Open-air Hyrule sandbox reinventing player freedom completely",
+      "tier": 5,
+      "tags": [
+        "adventure",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "red-dead-redemption-2",
+      "name": "Red Dead Redemption 2",
+      "subtitle": "Heartbreaking outlaw epic boasting unmatched open-world detail",
+      "tier": 5,
+      "tags": [
+        "open-world",
+        "story"
+      ]
+    },
+    {
+      "id": "elden-ring",
+      "name": "Elden Ring",
+      "subtitle": "Towering fantasy soulslike rewarding curiosity around every cliff",
+      "tier": 5,
+      "tags": [
+        "rpg",
+        "soulslike"
+      ]
+    },
+    {
+      "id": "the-witcher-3",
+      "name": "The Witcher 3: Wild Hunt",
+      "subtitle": "Morally gray monster-hunting odyssey setting side-quest standards",
+      "tier": 5,
+      "tags": [
+        "rpg",
+        "story"
+      ]
+    },
+    {
+      "id": "grand-theft-auto-v",
+      "name": "Grand Theft Auto V",
+      "subtitle": "Three-protagonist crime juggernaut dominating sales for a decade",
+      "tier": 5,
+      "tags": [
+        "open-world",
+        "action"
+      ]
+    },
+    {
+      "id": "grand-theft-auto-vi",
+      "name": "Grand Theft Auto VI",
+      "subtitle": "Most anticipated Vice City return shaking gaming history",
+      "tier": 5,
+      "tags": [
+        "open-world",
+        "action"
+      ]
+    },
+    {
+      "id": "gta-san-andreas",
+      "name": "GTA: San Andreas",
+      "subtitle": "Unforgettable Grove Street masterpiece packed with iconic cheats",
+      "tier": 5,
+      "tags": [
+        "open-world",
+        "classic"
+      ]
+    },
+    {
+      "id": "minecraft",
+      "name": "Minecraft",
+      "subtitle": "Endless blocky sandbox letting millions build entire worlds",
+      "tier": 5,
+      "tags": [
+        "sandbox",
+        "indie"
+      ]
+    },
+    {
+      "id": "baldurs-gate-3",
+      "name": "Baldur's Gate 3",
+      "subtitle": "Deep D&D fantasy where every wild choice matters",
+      "tier": 5,
+      "tags": [
+        "rpg",
+        "story"
+      ]
+    },
+    {
+      "id": "god-of-war-2018",
+      "name": "God of War (2018)",
+      "subtitle": "One-shot Norse father-son journey redefining cinematic combat",
+      "tier": 5,
+      "tags": [
+        "action",
+        "playstation"
+      ]
+    },
+    {
+      "id": "the-last-of-us",
+      "name": "The Last of Us",
+      "subtitle": "Emotional post-apocalyptic road trip setting narrative benchmarks",
+      "tier": 4,
+      "tags": [
+        "story",
+        "playstation"
+      ]
+    },
+    {
+      "id": "skyrim",
+      "name": "Skyrim",
+      "subtitle": "Dragon-slaying Nordic RPG players still mod fifteen years later",
+      "tier": 4,
+      "tags": [
+        "rpg",
+        "open-world"
+      ]
+    },
+    {
+      "id": "dark-souls",
+      "name": "Dark Souls",
+      "subtitle": "Interconnected punishing masterpiece spawning an entire tough genre",
+      "tier": 4,
+      "tags": [
+        "soulslike",
+        "rpg"
+      ]
+    },
+    {
+      "id": "half-life-2",
+      "name": "Half-Life 2",
+      "subtitle": "Gravity-gun physics pioneer pushing PC storytelling far ahead",
+      "tier": 4,
+      "tags": [
+        "fps",
+        "classic"
+      ]
+    },
+    {
+      "id": "portal-2",
+      "name": "Portal 2",
+      "subtitle": "Razor-sharp puzzle comedy starring unforgettable AI GLaDOS",
+      "tier": 4,
+      "tags": [
+        "puzzle",
+        "classic"
+      ]
+    },
+    {
+      "id": "tetris",
+      "name": "Tetris",
+      "subtitle": "Timeless falling-block perfection nobody has ever solved better",
+      "tier": 4,
+      "tags": [
+        "puzzle",
+        "classic"
+      ]
+    },
+    {
+      "id": "super-mario-64",
+      "name": "Super Mario 64",
+      "subtitle": "Castle-hub landmark inventing true 3D platformer camera movement",
+      "tier": 4,
+      "tags": [
+        "platformer",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "super-mario-bros-3",
+      "name": "Super Mario Bros. 3",
+      "subtitle": "Inventive NES platformer crown jewel brimming with secrets",
+      "tier": 4,
+      "tags": [
+        "platformer",
+        "retro"
+      ]
+    },
+    {
+      "id": "zelda-ocarina-of-time",
+      "name": "Zelda: Ocarina of Time",
+      "subtitle": "Timeless N64 epic establishing lock-on combat adventure blueprints",
+      "tier": 4,
+      "tags": [
+        "adventure",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "hollow-knight",
+      "name": "Hollow Knight",
+      "subtitle": "Hand-drawn subterranean bug epic overflowing with indie magic",
+      "tier": 4,
+      "tags": [
+        "indie",
+        "metroidvania"
+      ]
+    },
+    {
+      "id": "hades",
+      "name": "Hades",
+      "subtitle": "Slick Greek-myth roguelike turning every death into progress",
+      "tier": 4,
+      "tags": [
+        "indie",
+        "roguelike"
+      ]
+    },
+    {
+      "id": "cyberpunk-2077",
+      "name": "Cyberpunk 2077",
+      "subtitle": "Neon Night City redemption arc shining brilliantly post-update",
+      "tier": 4,
+      "tags": [
+        "rpg",
+        "open-world"
+      ]
+    },
+    {
+      "id": "resident-evil-4",
+      "name": "Resident Evil 4",
+      "subtitle": "Over-the-shoulder survival horror classic redefining modern shooters",
+      "tier": 3,
+      "tags": [
+        "horror",
+        "action"
+      ]
+    },
+    {
+      "id": "metal-gear-solid",
+      "name": "Metal Gear Solid",
+      "subtitle": "Cardboard-box stealth cinema shattering fourth walls effortlessly",
+      "tier": 3,
+      "tags": [
+        "stealth",
+        "classic"
+      ]
+    },
+    {
+      "id": "final-fantasy-vii",
+      "name": "Final Fantasy VII",
+      "subtitle": "Midgar JRPG titan carrying unforgettable twists and score",
+      "tier": 3,
+      "tags": [
+        "rpg",
+        "classic"
+      ]
+    },
+    {
+      "id": "chrono-trigger",
+      "name": "Chrono Trigger",
+      "subtitle": "Timeless SNES time-travel RPG with zero wasted minutes",
+      "tier": 3,
+      "tags": [
+        "rpg",
+        "retro"
+      ]
+    },
+    {
+      "id": "mass-effect-2",
+      "name": "Mass Effect 2",
+      "subtitle": "Unforgettable suicide-mission sci-fi bonding an entire starship crew",
+      "tier": 3,
+      "tags": [
+        "rpg",
+        "scifi"
+      ]
+    },
+    {
+      "id": "bioshock",
+      "name": "BioShock",
+      "subtitle": "Underwater dystopia delivering gaming's sharpest phrase twist",
+      "tier": 3,
+      "tags": [
+        "fps",
+        "story"
+      ]
+    },
+    {
+      "id": "fallout-new-vegas",
+      "name": "Fallout: New Vegas",
+      "subtitle": "Wasteland Mojave masterpiece overflowing with faction roleplay depth",
+      "tier": 3,
+      "tags": [
+        "rpg",
+        "open-world"
+      ]
+    },
+    {
+      "id": "halo-combat-evolved",
+      "name": "Halo: Combat Evolved",
+      "subtitle": "Console FPS blueprint uniting Warthogs and LAN couch nights",
+      "tier": 3,
+      "tags": [
+        "fps",
+        "xbox"
+      ]
+    },
+    {
+      "id": "cod-modern-warfare",
+      "name": "Call of Duty 4: Modern Warfare",
+      "subtitle": "Perk-and-killstreak revolution transforming online multiplayer shooters forever",
+      "tier": 3,
+      "tags": [
+        "fps",
+        "esports"
+      ]
+    },
+    {
+      "id": "counter-strike-2",
+      "name": "Counter-Strike 2",
+      "subtitle": "Tactical bomb-defusal king demanding crisp pixel-perfect aim",
+      "tier": 3,
+      "tags": [
+        "fps",
+        "esports"
+      ]
+    },
+    {
+      "id": "valorant",
+      "name": "Valorant",
+      "subtitle": "Ability-fueled tactical shooter capturing competitive PC lobbies",
+      "tier": 3,
+      "tags": [
+        "fps",
+        "esports"
+      ]
+    },
+    {
+      "id": "league-of-legends",
+      "name": "League of Legends",
+      "subtitle": "Five-on-five MOBA giant filling stadiums worldwide annually",
+      "tier": 3,
+      "tags": [
+        "moba",
+        "esports"
+      ]
+    },
+    {
+      "id": "dota-2",
+      "name": "Dota 2",
+      "subtitle": "Brutally deep strategy arena boasting record prize pools",
+      "tier": 2,
+      "tags": [
+        "moba",
+        "esports"
+      ]
+    },
+    {
+      "id": "world-of-warcraft",
+      "name": "World of Warcraft",
+      "subtitle": "Era-defining MMO pulling millions into midnight guild raids",
+      "tier": 2,
+      "tags": [
+        "mmo",
+        "rpg"
+      ]
+    },
+    {
+      "id": "pokemon-emerald",
+      "name": "Pokemon Emerald",
+      "subtitle": "Peak Hoenn adventure crowning Battle Frontier fan nostalgia",
+      "tier": 2,
+      "tags": [
+        "rpg",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "persona-5-royal",
+      "name": "Persona 5 Royal",
+      "subtitle": "Stylish jazz-soaked RPG stealing corrupted Tokyo palace hearts",
+      "tier": 2,
+      "tags": [
+        "rpg",
+        "anime"
+      ]
+    },
+    {
+      "id": "sekiro",
+      "name": "Sekiro: Shadows Die Twice",
+      "subtitle": "Rhythmic sword-clashing duel demanding razor-sharp parry timing",
+      "tier": 2,
+      "tags": [
+        "soulslike",
+        "action"
+      ]
+    },
+    {
+      "id": "bloodborne",
+      "name": "Bloodborne",
+      "subtitle": "Gothic cosmic-horror hunt begging endlessly for 60fps remaster",
+      "tier": 2,
+      "tags": [
+        "soulslike",
+        "playstation"
+      ]
+    },
+    {
+      "id": "ghost-of-tsushima",
+      "name": "Ghost of Tsushima",
+      "subtitle": "Breathtaking wind-guided samurai epic painting autumn duels vividly",
+      "tier": 2,
+      "tags": [
+        "action",
+        "open-world"
+      ]
+    },
+    {
+      "id": "doom-eternal",
+      "name": "Doom Eternal",
+      "subtitle": "Heavy-metal arena FPS turning demon slaying into art",
+      "tier": 2,
+      "tags": [
+        "fps",
+        "action"
+      ]
+    },
+    {
+      "id": "undertale",
+      "name": "Undertale",
+      "subtitle": "Heartfelt indie RPG turning monster mercy into unforgettable tears",
+      "tier": 2,
+      "tags": [
+        "indie",
+        "rpg"
+      ]
+    },
+    {
+      "id": "stardew-valley",
+      "name": "Stardew Valley",
+      "subtitle": "Cozy farm escape stealing hundreds of peaceful weekend hours",
+      "tier": 2,
+      "tags": [
+        "indie",
+        "cozy"
+      ]
+    },
+    {
+      "id": "terraria",
+      "name": "Terraria",
+      "subtitle": "Side-scrolling mining sandbox overflowing with chaotic boss drops",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "sandbox",
+        "indie"
+      ]
+    },
+    {
+      "id": "among-us",
+      "name": "Among Us",
+      "subtitle": "Friendship-shattering lockdown deduction game full of sus votes",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "party",
+        "indie"
+      ]
+    },
+    {
+      "id": "fifa-14",
+      "name": "FIFA 14",
+      "subtitle": "Nostalgic couch-classic soundtrack powering hostel tournament nights",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "sports",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "clash-of-clans",
+      "name": "Clash of Clans",
+      "subtitle": "Mobile base-builder ruling school bus clan-war schedules",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "mobile",
+        "strategy"
+      ]
+    },
+    {
+      "id": "flappy-bird",
+      "name": "Flappy Bird",
+      "subtitle": "Infuriating pipe-tapping mobile craze destroying innocent phone screens",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "mobile"
+      ]
+    },
+    {
+      "id": "lotr-gollum",
+      "name": "The Lord of the Rings: Gollum",
+      "subtitle": "Catastrophic stealth disaster setting new rock-bottom review bars",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

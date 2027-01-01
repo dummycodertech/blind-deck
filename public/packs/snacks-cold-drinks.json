@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "snacks-cold-drinks",
+  "slug": "snacks-cold-drinks",
+  "version": 1,
+  "title": "Snacks & Cold Drinks",
+  "description": "Stock your blind road-trip snack stash—five keepers, zero regrets.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "lays-magic-masala",
+      "name": "Lay's Magic Masala (Blue)",
+      "subtitle": "Undisputed king of Indian blue-packet road-trip chips forever",
+      "tier": 5,
+      "tags": [
+        "chips",
+        "desi"
+      ]
+    },
+    {
+      "id": "kurkure-masala-munch",
+      "name": "Kurkure Masala Munch",
+      "subtitle": "Crunchy orange spice curls staining fingers every single train",
+      "tier": 5,
+      "tags": [
+        "chips",
+        "desi"
+      ]
+    },
+    {
+      "id": "doritos-nacho-cheese",
+      "name": "Doritos Nacho Cheese",
+      "subtitle": "Bold triangular corn crunch dusted thick with cheese powder",
+      "tier": 5,
+      "tags": [
+        "chips",
+        "cheese"
+      ]
+    },
+    {
+      "id": "dairy-milk-silk",
+      "name": "Dairy Milk Silk",
+      "subtitle": "Melt-in-mouth purple bar fueling every Indian celebration gift",
+      "tier": 5,
+      "tags": [
+        "chocolate",
+        "desi"
+      ]
+    },
+    {
+      "id": "oreo",
+      "name": "Oreo",
+      "subtitle": "Twist, lick, dunk classic uniting milk glasses across decades",
+      "tier": 5,
+      "tags": [
+        "biscuit",
+        "chocolate"
+      ]
+    },
+    {
+      "id": "thums-up",
+      "name": "Thums Up",
+      "subtitle": "Strong fizzy thunder cola dominating biryani tables across India",
+      "tier": 5,
+      "tags": [
+        "soda",
+        "desi"
+      ]
+    },
+    {
+      "id": "coca-cola",
+      "name": "Coca-Cola",
+      "subtitle": "Ice-cold red-can legend pairing effortlessly with every pizza slice",
+      "tier": 5,
+      "tags": [
+        "soda",
+        "classic"
+      ]
+    },
+    {
+      "id": "parle-g",
+      "name": "Parle-G",
+      "subtitle": "Golden chai-dipping biscuit anchoring every Indian childhood memory",
+      "tier": 5,
+      "tags": [
+        "biscuit",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "kitkat",
+      "name": "KitKat",
+      "subtitle": "Crisp snap-and-share wafer bar saving boring desk afternoons",
+      "tier": 5,
+      "tags": [
+        "chocolate",
+        "wafer"
+      ]
+    },
+    {
+      "id": "ferrero-rocher",
+      "name": "Ferrero Rocher",
+      "subtitle": "Gold-wrapped hazelnut spheres feeling fancier than actual cash",
+      "tier": 5,
+      "tags": [
+        "chocolate",
+        "luxury"
+      ]
+    },
+    {
+      "id": "lays-cream-onion",
+      "name": "Lay's Cream & Onion",
+      "subtitle": "Green-bag herb classic fiercely rivaling Magic Masala loyalty",
+      "tier": 4,
+      "tags": [
+        "chips",
+        "classic"
+      ]
+    },
+    {
+      "id": "pringles-original",
+      "name": "Pringles Original",
+      "subtitle": "Stackable saddle chips vanishing before the tube lid shuts",
+      "tier": 4,
+      "tags": [
+        "chips",
+        "salty"
+      ]
+    },
+    {
+      "id": "haldirams-aloo-bhujia",
+      "name": "Haldiram's Aloo Bhujia",
+      "subtitle": "Savory mint-potato namkeen pouring straight onto every home meal",
+      "tier": 4,
+      "tags": [
+        "namkeen",
+        "desi"
+      ]
+    },
+    {
+      "id": "dark-fantasy-choco-fills",
+      "name": "Dark Fantasy Choco Fills",
+      "subtitle": "Warm molten-chocolate cookie centers feeling borderline illegal late-night",
+      "tier": 4,
+      "tags": [
+        "biscuit",
+        "chocolate"
+      ]
+    },
+    {
+      "id": "sprite",
+      "name": "Sprite",
+      "subtitle": "Sharp icy lemon-lime fizz resetting scorching summer afternoons instantly",
+      "tier": 4,
+      "tags": [
+        "soda",
+        "cold"
+      ]
+    },
+    {
+      "id": "pepsi",
+      "name": "Pepsi",
+      "subtitle": "Sweeter blue-can rival firing endless blind taste-test debates",
+      "tier": 4,
+      "tags": [
+        "soda",
+        "classic"
+      ]
+    },
+    {
+      "id": "maaza",
+      "name": "Maaza",
+      "subtitle": "Thick sweet Alphonso mango bottle ruling every family picnic",
+      "tier": 4,
+      "tags": [
+        "drink",
+        "desi"
+      ]
+    },
+    {
+      "id": "frooti",
+      "name": "Frooti",
+      "subtitle": "Yellow tetrapack mango juice defining school break nostalgia",
+      "tier": 4,
+      "tags": [
+        "drink",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "red-bull",
+      "name": "Red Bull",
+      "subtitle": "Canned exam-night fuel giving frantic students imaginary wings",
+      "tier": 4,
+      "tags": [
+        "energy",
+        "drink"
+      ]
+    },
+    {
+      "id": "snickers",
+      "name": "Snickers",
+      "subtitle": "Peanut-caramel Nougat bar silencing hangry road-trip passengers fast",
+      "tier": 4,
+      "tags": [
+        "chocolate",
+        "nutty"
+      ]
+    },
+    {
+      "id": "butter-popcorn",
+      "name": "Butter Popcorn",
+      "subtitle": "Golden salted theater kernels gone halfway through opening trailers",
+      "tier": 4,
+      "tags": [
+        "snack",
+        "movies"
+      ]
+    },
+    {
+      "id": "bottled-cold-coffee",
+      "name": "Bottled Cold Coffee",
+      "subtitle": "Chilled sweet cafe milk shake curing scorching afternoon commutes",
+      "tier": 4,
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    {
+      "id": "lays-classic-salted",
+      "name": "Lay's Classic Salted",
+      "subtitle": "Yellow-bag pure potato simplicity never letting picky eaters down",
+      "tier": 3,
+      "tags": [
+        "chips",
+        "salty"
+      ]
+    },
+    {
+      "id": "kurkure-green-chutney",
+      "name": "Kurkure Green Chutney",
+      "subtitle": "Tangy Rajasthani-mint crunch quietly beating the orange original",
+      "tier": 3,
+      "tags": [
+        "chips",
+        "desi"
+      ]
+    },
+    {
+      "id": "flamin-hot-cheetos",
+      "name": "Flamin' Hot Cheetos",
+      "subtitle": "Neon-red finger-staining crunch packing addictive fiery lime heat",
+      "tier": 3,
+      "tags": [
+        "chips",
+        "spicy"
+      ]
+    },
+    {
+      "id": "bingo-mad-angles",
+      "name": "Bingo Mad Angles Achaari Masti",
+      "subtitle": "Sharp mango-pickle triangular crunch turning school canteens wild",
+      "tier": 3,
+      "tags": [
+        "chips",
+        "desi"
+      ]
+    },
+    {
+      "id": "uncle-chipps",
+      "name": "Uncle Chipps Spicy Treat",
+      "subtitle": "Nineties green-bag ridged legend holding pure hostel nostalgia",
+      "tier": 3,
+      "tags": [
+        "chips",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "bourbon-biscuit",
+      "name": "Bourbon Biscuit",
+      "subtitle": "Sugar-dusted dark biscuit sandwiching nostalgic thick cocoa cream",
+      "tier": 3,
+      "tags": [
+        "biscuit",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "hide-and-seek",
+      "name": "Hide & Seek Fab",
+      "subtitle": "Chocolate-chip molded squares turning tea breaks effortlessly fancy",
+      "tier": 3,
+      "tags": [
+        "biscuit",
+        "chocolate"
+      ]
+    },
+    {
+      "id": "kinder-joy",
+      "name": "Kinder Joy",
+      "subtitle": "Overpriced plastic egg uniting crispy chocolate bites and toys",
+      "tier": 3,
+      "tags": [
+        "chocolate",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "mountain-dew",
+      "name": "Mountain Dew",
+      "subtitle": "Electric citrus rush immortalized by Dare Ke Aage Jeet",
+      "tier": 3,
+      "tags": [
+        "soda",
+        "citrus"
+      ]
+    },
+    {
+      "id": "sweet-lassi",
+      "name": "Sweet Lassi",
+      "subtitle": "Thick creamy Punjabi yogurt glass sealing afternoon food comas",
+      "tier": 3,
+      "tags": [
+        "drink",
+        "desi"
+      ]
+    },
+    {
+      "id": "monster-energy",
+      "name": "Monster Energy",
+      "subtitle": "Claw-marked giant can fueling midnight LAN coding marathons",
+      "tier": 3,
+      "tags": [
+        "energy",
+        "drink"
+      ]
+    },
+    {
+      "id": "caramel-popcorn",
+      "name": "Caramel Popcorn",
+      "subtitle": "Glossy toffee-coated movie bucket vanishing before Act Two",
+      "tier": 3,
+      "tags": [
+        "snack",
+        "sweet"
+      ]
+    },
+    {
+      "id": "haldirams-khatta-meetha",
+      "name": "Haldiram's Khatta Meetha",
+      "subtitle": "Sweet-sour golden namkeen mix dividing every snacking family bowl",
+      "tier": 2,
+      "tags": [
+        "namkeen",
+        "desi"
+      ]
+    },
+    {
+      "id": "haldirams-moong-dal",
+      "name": "Haldiram's Moong Dal",
+      "subtitle": "Salted yellow crispy lentils sneaking straight into office drawers",
+      "tier": 2,
+      "tags": [
+        "namkeen",
+        "salty"
+      ]
+    },
+    {
+      "id": "jim-jam",
+      "name": "Jim Jam",
+      "subtitle": "Sugar-crusted biscuit wearing one bright red sticky jam heart",
+      "tier": 2,
+      "tags": [
+        "biscuit",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "little-hearts",
+      "name": "Little Hearts",
+      "subtitle": "Flaky puff-pastry sugar hearts eaten strictly in full handfuls",
+      "tier": 2,
+      "tags": [
+        "biscuit",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "5-star",
+      "name": "5 Star",
+      "subtitle": "Chewy caramel jaw-workout famous for Ramesh and Suresh ads",
+      "tier": 2,
+      "tags": [
+        "chocolate",
+        "caramel"
+      ]
+    },
+    {
+      "id": "fanta",
+      "name": "Fanta",
+      "subtitle": "Neon-orange bubbly sugar rush lighting up childhood birthday tables",
+      "tier": 2,
+      "tags": [
+        "soda",
+        "sweet"
+      ]
+    },
+    {
+      "id": "limca",
+      "name": "Limca",
+      "subtitle": "Cloudy zesty lemon fizz rescuing humid Indian railway afternoons",
+      "tier": 2,
+      "tags": [
+        "soda",
+        "desi"
+      ]
+    },
+    {
+      "id": "paper-boat-aamras",
+      "name": "Paper Boat Aamras",
+      "subtitle": "Nostalgic spout-pouch mango puree mimicking homemade summer afternoons",
+      "tier": 2,
+      "tags": [
+        "drink",
+        "desi"
+      ]
+    },
+    {
+      "id": "amul-kool-kesar",
+      "name": "Amul Kool Kesar",
+      "subtitle": "Ice-cold saffron milk bottle cooling post-exam street walks",
+      "tier": 2,
+      "tags": [
+        "drink",
+        "desi"
+      ]
+    },
+    {
+      "id": "rooh-afza-milk",
+      "name": "Rooh Afza Milk",
+      "subtitle": "Neon-pink floral milk cooling scorching May family visits instantly",
+      "tier": 2,
+      "tags": [
+        "drink",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "sting-energy",
+      "name": "Sting Energy",
+      "subtitle": "Radioactive red twenty-rupee syrup rattling teeth with sugar fizz",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "energy",
+        "viral"
+      ]
+    },
+    {
+      "id": "masala-chaas",
+      "name": "Masala Chaas",
+      "subtitle": "Cooling cumin buttermilk dividing sweet-tooth soda lovers cleanly",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "drink",
+        "desi"
+      ]
+    },
+    {
+      "id": "ginger-ale",
+      "name": "Ginger Ale",
+      "subtitle": "Airplane beverage nobody voluntarily buys inside any supermarket",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "soda",
+        "mild"
+      ]
+    },
+    {
+      "id": "unflavored-sparkling-water",
+      "name": "Unflavored Sparkling Water",
+      "subtitle": "Angry TV-static water aggressively punishing your thirsty tongue",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "plain-dry-marie-gold",
+      "name": "Plain Dry Marie Gold",
+      "subtitle": "Dusty round cracker absorbing zero joy without hot chai",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "warm-flat-diet-soda",
+      "name": "Warm Flat Diet Soda",
+      "subtitle": "Sad lukewarm artificial fizz abandoned overnight on kitchen counters",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

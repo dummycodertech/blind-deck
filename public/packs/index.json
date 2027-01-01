@@ -6,88 +6,476 @@
       "slug": "ipl-legends",
       "version": 2,
       "title": "IPL Legends",
-      "description": "Draft five franchise icons blind and live with who you cut.",
+      "description": "Draft five franchise icons blind and defend your XI.",
       "basis": "taste",
+      "itemCount": 50,
       "modeType": "entity_pool",
-      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
-      "itemCount": 36
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
     },
     {
       "id": "anime-fighters",
       "slug": "anime-fighters",
       "version": 1,
       "title": "Anime Fighters",
-      "description": "Build a five-fighter squad blind with zero swaps allowed.",
+      "description": "Assemble a 5-fighter anime squad blind—zero swaps allowed.",
       "basis": "taste",
+      "itemCount": 50,
       "modeType": "entity_pool",
-      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
-      "itemCount": 36
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
     },
     {
       "id": "fast-food",
       "slug": "fast-food",
       "version": 2,
       "title": "Fast Food",
-      "description": "Keep five late-night orders and cut the rest forever.",
+      "description": "Keep five late-night orders and ban the rest forever.",
       "basis": "taste",
+      "itemCount": 50,
       "modeType": "entity_pool",
-      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
-      "itemCount": 36
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
     },
     {
       "id": "superheroes",
       "slug": "superheroes",
       "version": 1,
       "title": "Superheroes",
-      "description": "Build a five-hero team blind before the cosmic threat arrives.",
+      "description": "Draft a 5-hero squad blind before the cosmic threat hits.",
       "basis": "taste",
+      "itemCount": 50,
       "modeType": "entity_pool",
-      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
-      "itemCount": 36
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
     },
     {
       "id": "football-legends",
       "slug": "football-legends",
       "version": 1,
       "title": "Football Legends",
-      "description": "Pick five all-time pitch icons blind and defend your XI choices.",
+      "description": "Pick five all-time pitch icons blind and defend your XI.",
       "basis": "taste",
+      "itemCount": 50,
       "modeType": "entity_pool",
-      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
-      "itemCount": 36
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
     },
     {
       "id": "movies",
       "slug": "movies",
       "version": 1,
       "title": "Movies",
-      "description": "Keep five rewatchable classics blind and cut the rest from your shelf.",
+      "description": "Keep five rewatchable classics blind and erase the rest.",
       "basis": "taste",
+      "itemCount": 50,
       "modeType": "entity_pool",
-      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
-      "itemCount": 36
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
     },
     {
       "id": "dream-milkshake",
       "slug": "dream-milkshake",
       "version": 1,
       "title": "Dream Milkshake",
-      "description": "Blind-blend five ingredients into one cup and hope nothing ruins it.",
+      "description": "Blind-blend five ingredients into one cup—pray nothing ruins it.",
       "basis": "taste",
+      "itemCount": 50,
       "modeType": "entity_pool",
-      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
-      "itemCount": 36
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
     },
     {
       "id": "animals",
       "slug": "animals",
       "version": 1,
       "title": "Animals",
-      "description": "Draft five wild teammates blind to protect your camp or lead the pack.",
+      "description": "Draft five wild teammates blind to survive or defend camp.",
       "basis": "taste",
+      "itemCount": 50,
       "modeType": "entity_pool",
-      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
-      "itemCount": 36
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "intl-cricket-legends",
+      "slug": "intl-cricket-legends",
+      "version": 1,
+      "title": "Intl. Cricket Legends",
+      "description": "Build an all-time World XI blind across Test and ODI eras.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "nba-legends",
+      "slug": "nba-legends",
+      "version": 1,
+      "title": "NBA Legends",
+      "description": "Draft a blind starting five of hardwood legends and modern MVPs.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "wwe-superstars",
+      "slug": "wwe-superstars",
+      "version": 1,
+      "title": "WWE Superstars",
+      "description": "Book your blind WrestleMania card—zero rematches allowed.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "f1-drivers",
+      "slug": "f1-drivers",
+      "version": 1,
+      "title": "Formula 1 Drivers",
+      "description": "Rank grid legends and modern champions blind—no pit stops.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "iconic-pokemon",
+      "slug": "iconic-pokemon",
+      "version": 1,
+      "title": "Iconic Pokemon",
+      "description": "Catch five blind teammates for your Champion run—no Pokeballs back.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "all-time-video-games",
+      "slug": "all-time-video-games",
+      "version": 1,
+      "title": "All-Time Video Games",
+      "description": "Keep five desert-island masterpieces blind and uninstall the rest.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "video-game-icons",
+      "slug": "video-game-icons",
+      "version": 1,
+      "title": "Video Game Icons",
+      "description": "Draft five gaming protagonists blind to carry your co-op squad.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "goat-anime-series",
+      "slug": "goat-anime-series",
+      "version": 1,
+      "title": "GOAT Anime Series",
+      "description": "Rank peak anime shows blind before your favorites even drop.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "binge-tv-shows",
+      "slug": "binge-tv-shows",
+      "version": 1,
+      "title": "Binge-Worthy TV Shows",
+      "description": "Keep five comfort shows blind—cancel the rest after Season 1.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "bollywood-classics",
+      "slug": "bollywood-classics",
+      "version": 1,
+      "title": "Bollywood Classics",
+      "description": "Lock five iconic Hindi films blind—no rewrites at the box office.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "iconic-villains",
+      "slug": "iconic-villains",
+      "version": 1,
+      "title": "Iconic Villains",
+      "description": "Draft five legendary villains blind—pray they don't betray you.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "global-music-icons",
+      "slug": "global-music-icons",
+      "version": 1,
+      "title": "Global Music Icons",
+      "description": "Lock five artists blind for your lifetime playlist—mute the rest.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "indian-street-food",
+      "slug": "indian-street-food",
+      "version": 1,
+      "title": "Indian Street Food",
+      "description": "Keep five desi street-food legends blind—ban the rest forever.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "world-desserts",
+      "slug": "world-desserts",
+      "version": 1,
+      "title": "World Desserts & Sweets",
+      "description": "Pick five sweet treats blind before your sugar rush crashes.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "snacks-cold-drinks",
+      "slug": "snacks-cold-drinks",
+      "version": 1,
+      "title": "Snacks & Cold Drinks",
+      "description": "Stock your blind road-trip snack stash—five keepers, zero regrets.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "superpowers",
+      "slug": "superpowers",
+      "version": 1,
+      "title": "Superpowers",
+      "description": "Lock five abilities blind—pray you don't waste #1 too early.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "dream-cars",
+      "slug": "dream-cars",
+      "version": 1,
+      "title": "Dream Cars & Supercars",
+      "description": "Fill your 5-car blind dream garage—no trade-ins allowed.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "dream-travel-spots",
+      "slug": "dream-travel-spots",
+      "version": 1,
+      "title": "Dream Travel Spots",
+      "description": "Book five bucket-list trips blind—never visit the ones you cut.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "zombie-apocalypse-kit",
+      "slug": "zombie-apocalypse-kit",
+      "version": 1,
+      "title": "Zombie Apocalypse Kit",
+      "description": "Grab five survival items blind before the horde breaches camp.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
+    },
+    {
+      "id": "mythology-legends",
+      "slug": "mythology-legends",
+      "version": 1,
+      "title": "Mythology & Legends",
+      "description": "Summon five mythical beings blind to battle across ancient realms.",
+      "basis": "taste",
+      "itemCount": 50,
+      "modeType": "entity_pool",
+      "compatibleModes": [
+        "keep_cut",
+        "auction",
+        "attack_defend",
+        "blind_top",
+        "blind_tier"
+      ]
     },
     {
       "id": "build-gta-vii",
@@ -96,9 +484,12 @@
       "title": "Build GTA VII",
       "description": "Assemble an open-world crime epic across five slots on a tight budget.",
       "basis": "taste",
+      "itemCount": 5,
       "modeType": "slot_blueprint",
-      "compatibleModes": ["briefcase", "budget"],
-      "itemCount": 5
+      "compatibleModes": [
+        "briefcase",
+        "budget"
+      ]
     },
     {
       "id": "build-superhero-movie",
@@ -107,9 +498,12 @@
       "title": "Build a Superhero Movie",
       "description": "Greenlight a blockbuster across five studio slots before the money runs out.",
       "basis": "taste",
+      "itemCount": 5,
       "modeType": "slot_blueprint",
-      "compatibleModes": ["briefcase", "budget"],
-      "itemCount": 5
+      "compatibleModes": [
+        "briefcase",
+        "budget"
+      ]
     },
     {
       "id": "build-dream-life",
@@ -118,9 +512,12 @@
       "title": "Build Your Dream Life",
       "description": "Balance home, career, travel, and weekends with a capped wallet.",
       "basis": "taste",
+      "itemCount": 5,
       "modeType": "slot_blueprint",
-      "compatibleModes": ["briefcase", "budget"],
-      "itemCount": 5
+      "compatibleModes": [
+        "briefcase",
+        "budget"
+      ]
     },
     {
       "id": "defeat-the-avengers",
@@ -129,9 +526,12 @@
       "title": "Defeat the Avengers",
       "description": "Draft a five-part counter-squad with hidden power scores on a $15 budget.",
       "basis": "objective",
+      "itemCount": 5,
       "modeType": "slot_blueprint",
-      "compatibleModes": ["briefcase", "budget"],
-      "itemCount": 5
+      "compatibleModes": [
+        "briefcase",
+        "budget"
+      ]
     }
   ]
 }

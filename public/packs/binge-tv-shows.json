@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "binge-tv-shows",
+  "slug": "binge-tv-shows",
+  "version": 1,
+  "title": "Binge-Worthy TV Shows",
+  "description": "Keep five comfort shows blind—cancel the rest after Season 1.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "breaking-bad",
+      "name": "Breaking Bad",
+      "subtitle": "Mild teacher morphs into feared cartel kingpin Walter White",
+      "tier": 5,
+      "tags": [
+        "drama",
+        "crime"
+      ]
+    },
+    {
+      "id": "better-call-saul",
+      "name": "Better Call Saul",
+      "subtitle": "Heartbreaking legal prequel rivaling its iconic parent masterpiece",
+      "tier": 5,
+      "tags": [
+        "drama",
+        "crime"
+      ]
+    },
+    {
+      "id": "game-of-thrones",
+      "name": "Game of Thrones",
+      "subtitle": "Fantasy throne warfare dominating global watercooler television forever",
+      "tier": 5,
+      "tags": [
+        "fantasy",
+        "drama"
+      ]
+    },
+    {
+      "id": "the-sopranos",
+      "name": "The Sopranos",
+      "subtitle": "Therapy-bound mob boss inventing modern prestige television dramas",
+      "tier": 5,
+      "tags": [
+        "crime",
+        "classic"
+      ]
+    },
+    {
+      "id": "the-wire",
+      "name": "The Wire",
+      "subtitle": "Unflinching Baltimore portrait dissecting every broken city institution",
+      "tier": 5,
+      "tags": [
+        "crime",
+        "classic"
+      ]
+    },
+    {
+      "id": "chernobyl",
+      "name": "Chernobyl",
+      "subtitle": "Terrifying five-episode historical dread built on chilling truth",
+      "tier": 5,
+      "tags": [
+        "drama",
+        "history"
+      ]
+    },
+    {
+      "id": "the-office-us",
+      "name": "The Office (US)",
+      "subtitle": "Cringy Scranton paper company fueling infinite comfort rewatches",
+      "tier": 5,
+      "tags": [
+        "sitcom",
+        "comedy"
+      ]
+    },
+    {
+      "id": "friends",
+      "name": "Friends",
+      "subtitle": "Six Manhattan roommates defining comfort sitcom banter worldwide",
+      "tier": 5,
+      "tags": [
+        "sitcom",
+        "classic"
+      ]
+    },
+    {
+      "id": "avatar-the-last-airbender",
+      "name": "Avatar: The Last Airbender",
+      "subtitle": "Element-bending animated epic delivering flawless three-book growth",
+      "tier": 5,
+      "tags": [
+        "animation",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "dark",
+      "name": "Dark",
+      "subtitle": "Mind-bending German time-loop puzzle rewarding attentive family trees",
+      "tier": 5,
+      "tags": [
+        "scifi",
+        "mystery"
+      ]
+    },
+    {
+      "id": "stranger-things",
+      "name": "Stranger Things",
+      "subtitle": "Synth-wave eighties kids fighting Upside Down monsters together",
+      "tier": 4,
+      "tags": [
+        "scifi",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "succession",
+      "name": "Succession",
+      "subtitle": "Razor-tongued billionaire siblings tearing apart one media empire",
+      "tier": 4,
+      "tags": [
+        "drama",
+        "comedy"
+      ]
+    },
+    {
+      "id": "peaky-blinders",
+      "name": "Peaky Blinders",
+      "subtitle": "Razor-capped Birmingham gangsters marching in slow-motion rock",
+      "tier": 4,
+      "tags": [
+        "crime",
+        "drama"
+      ]
+    },
+    {
+      "id": "sherlock",
+      "name": "Sherlock",
+      "subtitle": "Fast-talking modern detective flexing blistering deduction montages",
+      "tier": 4,
+      "tags": [
+        "mystery",
+        "crime"
+      ]
+    },
+    {
+      "id": "money-heist",
+      "name": "Money Heist",
+      "subtitle": "Red-jumpsuit Professor outsmarting Spain's royal mint police",
+      "tier": 4,
+      "tags": [
+        "thriller",
+        "crime"
+      ]
+    },
+    {
+      "id": "squid-game",
+      "name": "Squid Game",
+      "subtitle": "Brutal childhood playground games turning global streaming nuclear",
+      "tier": 4,
+      "tags": [
+        "thriller",
+        "drama"
+      ]
+    },
+    {
+      "id": "true-detective",
+      "name": "True Detective",
+      "subtitle": "Season-one Louisiana bayou mystery haunting viewers forever",
+      "tier": 4,
+      "tags": [
+        "crime",
+        "mystery"
+      ]
+    },
+    {
+      "id": "severance",
+      "name": "Severance",
+      "subtitle": "Eerie office thriller splitting work and home memories",
+      "tier": 4,
+      "tags": [
+        "scifi",
+        "thriller"
+      ]
+    },
+    {
+      "id": "arcane",
+      "name": "Arcane",
+      "subtitle": "Painterly steampunk tragedy setting animation storytelling benchmarks high",
+      "tier": 4,
+      "tags": [
+        "animation",
+        "action"
+      ]
+    },
+    {
+      "id": "mirzapur",
+      "name": "Mirzapur",
+      "subtitle": "Gritty Purvanchal gang warfare overflowing with quotable dialogues",
+      "tier": 4,
+      "tags": [
+        "crime",
+        "desi"
+      ]
+    },
+    {
+      "id": "panchayat",
+      "name": "Panchayat",
+      "subtitle": "Warm village comedy turning Phulera tea into comfort",
+      "tier": 4,
+      "tags": [
+        "comedy",
+        "desi"
+      ]
+    },
+    {
+      "id": "scam-1992",
+      "name": "Scam 1992",
+      "subtitle": "Electric Harshad Mehta rise-and-fall powered by iconic theme",
+      "tier": 4,
+      "tags": [
+        "drama",
+        "desi"
+      ]
+    },
+    {
+      "id": "the-boys",
+      "name": "The Boys",
+      "subtitle": "Savagely gory satire tearing corrupt corporate superheroes apart",
+      "tier": 3,
+      "tags": [
+        "action",
+        "comedy"
+      ]
+    },
+    {
+      "id": "narcos",
+      "name": "Narcos",
+      "subtitle": "Gritty Colombian cartel chase anchored by magnetic Escobar",
+      "tier": 3,
+      "tags": [
+        "crime",
+        "drama"
+      ]
+    },
+    {
+      "id": "mindhunter",
+      "name": "Mindhunter",
+      "subtitle": "Chilling FBI profiler drama prematurely canceled after peak",
+      "tier": 3,
+      "tags": [
+        "crime",
+        "thriller"
+      ]
+    },
+    {
+      "id": "the-last-of-us-tv",
+      "name": "The Last of Us",
+      "subtitle": "Precious prestige adaptation capturing brutal fungal-world heartache",
+      "tier": 3,
+      "tags": [
+        "drama",
+        "scifi"
+      ]
+    },
+    {
+      "id": "rick-and-morty",
+      "name": "Rick and Morty",
+      "subtitle": "Unhinged portal-gun sci-fi spiraling through absurd multiverse gags",
+      "tier": 3,
+      "tags": [
+        "animation",
+        "comedy"
+      ]
+    },
+    {
+      "id": "bojack-horseman",
+      "name": "BoJack Horseman",
+      "subtitle": "Animal-pun sitcom hiding devastatingly honest celebrity depression writing",
+      "tier": 3,
+      "tags": [
+        "animation",
+        "drama"
+      ]
+    },
+    {
+      "id": "brooklyn-nine-nine",
+      "name": "Brooklyn Nine-Nine",
+      "subtitle": "Joyful precinct sitcom powered by Halloween Heist chaos",
+      "tier": 3,
+      "tags": [
+        "sitcom",
+        "comedy"
+      ]
+    },
+    {
+      "id": "seinfeld",
+      "name": "Seinfeld",
+      "subtitle": "Legendary show about nothing perfecting petty modern comedy",
+      "tier": 3,
+      "tags": [
+        "sitcom",
+        "classic"
+      ]
+    },
+    {
+      "id": "black-mirror",
+      "name": "Black Mirror",
+      "subtitle": "Bleak tech-dystopia anthology making every phone notification ominous",
+      "tier": 3,
+      "tags": [
+        "scifi",
+        "thriller"
+      ]
+    },
+    {
+      "id": "daredevil-tv",
+      "name": "Daredevil",
+      "subtitle": "Bruising hallway-fight vigilante drama setting gritty comic standards",
+      "tier": 3,
+      "tags": [
+        "action",
+        "crime"
+      ]
+    },
+    {
+      "id": "sacred-games",
+      "name": "Sacred Games",
+      "subtitle": "Mumbai crime thriller igniting India's entire streaming boom",
+      "tier": 3,
+      "tags": [
+        "crime",
+        "desi"
+      ]
+    },
+    {
+      "id": "the-family-man",
+      "name": "The Family Man",
+      "subtitle": "Middle-class intelligence agent juggling bombs alongside family chores",
+      "tier": 3,
+      "tags": [
+        "thriller",
+        "desi"
+      ]
+    },
+    {
+      "id": "how-i-met-your-mother",
+      "name": "How I Met Your Mother",
+      "subtitle": "Legendary booth-hangout sitcom undermined by its divisive finale",
+      "tier": 2,
+      "tags": [
+        "sitcom",
+        "comedy"
+      ]
+    },
+    {
+      "id": "modern-family",
+      "name": "Modern Family",
+      "subtitle": "Snappy mockumentary ensemble carrying effortless multi-generational laughs cleanly",
+      "tier": 2,
+      "tags": [
+        "sitcom",
+        "comedy"
+      ]
+    },
+    {
+      "id": "the-big-bang-theory",
+      "name": "The Big Bang Theory",
+      "subtitle": "Bazinga-packed geek sitcom dividing every internet comedy thread",
+      "tier": 2,
+      "tags": [
+        "sitcom",
+        "comedy"
+      ]
+    },
+    {
+      "id": "prison-break",
+      "name": "Prison Break",
+      "subtitle": "All-time electric season one stretching far past escape",
+      "tier": 2,
+      "tags": [
+        "thriller",
+        "action"
+      ]
+    },
+    {
+      "id": "lost",
+      "name": "Lost",
+      "subtitle": "Island smoke-monster mystery birthing modern internet theory culture",
+      "tier": 2,
+      "tags": [
+        "mystery",
+        "scifi"
+      ]
+    },
+    {
+      "id": "dexter",
+      "name": "Dexter",
+      "subtitle": "Vigilante forensics killer peaking brilliantly through Season Four",
+      "tier": 2,
+      "tags": [
+        "crime",
+        "thriller"
+      ]
+    },
+    {
+      "id": "house-md",
+      "name": "House M.D.",
+      "subtitle": "Snarky cane-twirling genius diagnosing impossible rare medical puzzles",
+      "tier": 2,
+      "tags": [
+        "drama",
+        "medical"
+      ]
+    },
+    {
+      "id": "suits",
+      "name": "Suits",
+      "subtitle": "Slick Manhattan lawyers slamming folders dramatically every scene",
+      "tier": 2,
+      "tags": [
+        "drama",
+        "legal"
+      ]
+    },
+    {
+      "id": "vikings",
+      "name": "Vikings",
+      "subtitle": "Ferocious Nordic raids powered by unforgettable Ragnar Lothbrok",
+      "tier": 2,
+      "tags": [
+        "action",
+        "history"
+      ]
+    },
+    {
+      "id": "kota-factory",
+      "name": "Kota Factory",
+      "subtitle": "Black-and-white coaching drama immortalizing Jeetu Bhaiya's pep talks",
+      "tier": 2,
+      "tags": [
+        "drama",
+        "desi"
+      ]
+    },
+    {
+      "id": "the-walking-dead",
+      "name": "The Walking Dead",
+      "subtitle": "Zombie juggernaut stumbling through endless repetitive farm loops",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "horror",
+        "drama"
+      ]
+    },
+    {
+      "id": "the-mandalorian",
+      "name": "The Mandalorian",
+      "subtitle": "Space-western bounty hunter carried heavily by Baby Yoda",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "scifi",
+        "action"
+      ]
+    },
+    {
+      "id": "loki",
+      "name": "Loki",
+      "subtitle": "Multiverse trickster redeeming Disney's uneven streaming superhero phase",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "scifi",
+        "action"
+      ]
+    },
+    {
+      "id": "tmkoc",
+      "name": "Taarak Mehta Ka Ooltah Chashmah",
+      "subtitle": "Eternal Gokuldham lunch-hour staple refusing ever to end",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "sitcom",
+        "desi"
+      ]
+    },
+    {
+      "id": "bigg-boss",
+      "name": "Bigg Boss",
+      "subtitle": "Loud reality shouting house turning kitchen chores radioactive",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "velma",
+      "name": "Velma",
+      "subtitle": "Infamous mean-spirited reboot uniting the entire internet against it",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

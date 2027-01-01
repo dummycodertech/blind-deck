@@ -4,51 +4,523 @@
   "slug": "superheroes",
   "version": 1,
   "title": "Superheroes",
-  "description": "Build a five-hero team blind before the cosmic threat arrives.",
+  "description": "Draft a 5-hero squad blind before the cosmic threat hits.",
   "basis": "taste",
   "source": "curated",
   "modeType": "entity_pool",
-  "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
   "items": [
-    { "id": "superman", "name": "Superman", "subtitle": "Kryptonian defender, Metropolis", "tier": 5, "tags": ["cosmic", "strength"] },
-    { "id": "batman", "name": "Batman", "subtitle": "Vigilante detective, Gotham", "tier": 5, "tags": ["tactician", "street"] },
-    { "id": "spider-man", "name": "Spider-Man", "subtitle": "Web-slinging hero, New York", "tier": 5, "tags": ["agility", "street"] },
-    { "id": "wonder-woman", "name": "Wonder Woman", "subtitle": "Amazonian warrior, Themyscira", "tier": 5, "tags": ["mythic", "strength"] },
-    { "id": "thor", "name": "Thor", "subtitle": "Asgardian thunder god", "tier": 5, "tags": ["cosmic", "mythic"] },
-    { "id": "the-flash", "name": "The Flash", "subtitle": "Speed Force runner", "tier": 5, "tags": ["speed", "science"] },
-    { "id": "scarlet-witch", "name": "Scarlet Witch", "subtitle": "Chaos magic caster", "tier": 5, "tags": ["magic", "cosmic"] },
-
-    { "id": "iron-man", "name": "Iron Man", "subtitle": "Powered-armor inventor", "tier": 4, "tags": ["tech", "leader"] },
-    { "id": "hulk", "name": "Hulk", "subtitle": "Gamma-powered bruiser", "tier": 4, "tags": ["strength", "science"] },
-    { "id": "captain-america", "name": "Captain America", "subtitle": "Shield-bearing tactician", "tier": 4, "tags": ["leader", "tactician"] },
-    { "id": "doctor-strange", "name": "Doctor Strange", "subtitle": "Mystic arts sorcerer", "tier": 4, "tags": ["magic", "cosmic"] },
-    { "id": "wolverine", "name": "Wolverine", "subtitle": "Clawed mutant tracker", "tier": 4, "tags": ["mutant", "melee"] },
-    { "id": "green-lantern", "name": "Green Lantern", "subtitle": "Power-ring guardian", "tier": 4, "tags": ["cosmic", "willpower"] },
-    { "id": "black-panther", "name": "Black Panther", "subtitle": "Wakandan protector", "tier": 4, "tags": ["tech", "agility"] },
-    { "id": "silver-surfer", "name": "Silver Surfer", "subtitle": "Cosmic board herald", "tier": 4, "tags": ["cosmic", "speed"] },
-    { "id": "invincible", "name": "Invincible", "subtitle": "Viltrumite defender", "tier": 4, "tags": ["strength", "flight"] },
-
-    { "id": "daredevil", "name": "Daredevil", "subtitle": "Blind acrobat, Hell's Kitchen", "tier": 3, "tags": ["street", "melee"] },
-    { "id": "cyclops", "name": "Cyclops", "subtitle": "Optic-beam field leader", "tier": 3, "tags": ["mutant", "leader"] },
-    { "id": "aquaman", "name": "Aquaman", "subtitle": "Atlantean monarch", "tier": 3, "tags": ["mythic", "ocean"] },
-    { "id": "nightcrawler", "name": "Nightcrawler", "subtitle": "Teleporting mutant swashbuckler", "tier": 3, "tags": ["mutant", "agility"] },
-    { "id": "green-arrow", "name": "Green Arrow", "subtitle": "Trick-arrow marksman", "tier": 3, "tags": ["street", "marksman"] },
-    { "id": "black-widow", "name": "Black Widow", "subtitle": "Espionage specialist", "tier": 3, "tags": ["stealth", "street"] },
-    { "id": "ant-man", "name": "Ant-Man", "subtitle": "Size-shifting heist hero", "tier": 3, "tags": ["science", "tech"] },
-    { "id": "shazam", "name": "Shazam", "subtitle": "Lightning-powered champion", "tier": 3, "tags": ["magic", "strength"] },
-    { "id": "vision", "name": "Vision", "subtitle": "Density-shifting synthezoid", "tier": 3, "tags": ["tech", "flight"] },
-    { "id": "static-shock", "name": "Static", "subtitle": "Electromagnetic teen hero", "tier": 3, "tags": ["science", "energy"] },
-
-    { "id": "hawkeye", "name": "Hawkeye", "subtitle": "Bowman without powers", "tier": 2, "tags": ["marksman", "street"] },
-    { "id": "falcon", "name": "Falcon", "subtitle": "Wing-pack aerial scout", "tier": 2, "tags": ["flight", "street"] },
-    { "id": "robin-damian", "name": "Robin", "subtitle": "Acrobatic sidekick", "tier": 2, "tags": ["street", "stealth"] },
-    { "id": "booster-gold", "name": "Booster Gold", "subtitle": "Time-traveling showman", "tier": 2, "tags": ["tech", "comedy"] },
-    { "id": "squirrel-girl", "name": "Squirrel Girl", "subtitle": "Woodland brawler", "tier": 2, "tags": ["comedy", "agility"] },
-
-    { "id": "parking-cone-man", "name": "Parking Cone Man", "subtitle": "Defends only empty curbside spaces", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "cape-tangler", "name": "Captain Wet Socks", "subtitle": "Loses speed on damp pavement", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "snooze-guardian", "name": "The Nap Avenger", "subtitle": "Arrives twenty minutes after the fight", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "cardboard-shield", "name": "Cardboard Knight", "subtitle": "Armor rated for light drizzle only", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "wifi-borrower", "name": "Hotspot Phantom", "subtitle": "Only manifests near free routers", "tier": 1, "sabotage": true, "tags": ["trap"] }
+    {
+      "id": "superman",
+      "name": "Superman",
+      "subtitle": "Solar-powered Kryptonian symbol defending Earth from anything",
+      "tier": 5,
+      "tags": [
+        "cosmic",
+        "strength"
+      ]
+    },
+    {
+      "id": "batman",
+      "name": "Batman",
+      "subtitle": "Obsessive billionaire detective ready with contingency plans",
+      "tier": 5,
+      "tags": [
+        "tactician",
+        "street"
+      ]
+    },
+    {
+      "id": "spider-man",
+      "name": "Spider-Man",
+      "subtitle": "Genius wall-crawler dodging danger with quick quips",
+      "tier": 5,
+      "tags": [
+        "agility",
+        "street"
+      ]
+    },
+    {
+      "id": "wonder-woman",
+      "name": "Wonder Woman",
+      "subtitle": "Immortal Amazon warrior matching gods blow for blow",
+      "tier": 5,
+      "tags": [
+        "mythic",
+        "strength"
+      ]
+    },
+    {
+      "id": "thor",
+      "name": "Thor",
+      "subtitle": "Storm-summoning Asgardian prince swinging enchanted Mjolnir",
+      "tier": 5,
+      "tags": [
+        "cosmic",
+        "mythic"
+      ]
+    },
+    {
+      "id": "the-flash",
+      "name": "The Flash",
+      "subtitle": "Scarlet speedster outrunning time across the multiverse",
+      "tier": 5,
+      "tags": [
+        "speed",
+        "science"
+      ]
+    },
+    {
+      "id": "scarlet-witch",
+      "name": "Scarlet Witch",
+      "subtitle": "Reality-warping mystic bending chaos magic effortlessly",
+      "tier": 5,
+      "tags": [
+        "magic",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "deadpool",
+      "name": "Deadpool",
+      "subtitle": "Immortal loudmouth mercenary breaking every fourth wall",
+      "tier": 5,
+      "tags": [
+        "antihero",
+        "comedy"
+      ]
+    },
+    {
+      "id": "jean-grey",
+      "name": "Jean Grey",
+      "subtitle": "Omega-level telepath channeling cosmic Phoenix fire",
+      "tier": 5,
+      "tags": [
+        "mutant",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "subtitle": "Unstable golden powerhouse wielding a million suns",
+      "tier": 5,
+      "tags": [
+        "cosmic",
+        "strength"
+      ]
+    },
+    {
+      "id": "iron-man",
+      "name": "Iron Man",
+      "subtitle": "Snarky futurist engineering armor for every apocalypse",
+      "tier": 4,
+      "tags": [
+        "tech",
+        "leader"
+      ]
+    },
+    {
+      "id": "hulk",
+      "name": "Hulk",
+      "subtitle": "Limitless gamma titan growing stronger with rage",
+      "tier": 4,
+      "tags": [
+        "strength",
+        "science"
+      ]
+    },
+    {
+      "id": "captain-america",
+      "name": "Captain America",
+      "subtitle": "Super-soldier tactician rallying heroes with vibranium shield",
+      "tier": 4,
+      "tags": [
+        "leader",
+        "tactician"
+      ]
+    },
+    {
+      "id": "doctor-strange",
+      "name": "Doctor Strange",
+      "subtitle": "Sorcerer Supreme guarding reality from dimensional threats",
+      "tier": 4,
+      "tags": [
+        "magic",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "wolverine",
+      "name": "Wolverine",
+      "subtitle": "Unkillable mutant brawler slashing with adamantium claws",
+      "tier": 4,
+      "tags": [
+        "mutant",
+        "melee"
+      ]
+    },
+    {
+      "id": "green-lantern",
+      "name": "Green Lantern",
+      "subtitle": "Fearless pilot forging solid constructs from willpower",
+      "tier": 4,
+      "tags": [
+        "cosmic",
+        "willpower"
+      ]
+    },
+    {
+      "id": "black-panther",
+      "name": "Black Panther",
+      "subtitle": "Wakandan monarch fighting inside kinetic vibranium armor",
+      "tier": 4,
+      "tags": [
+        "tech",
+        "agility"
+      ]
+    },
+    {
+      "id": "silver-surfer",
+      "name": "Silver Surfer",
+      "subtitle": "Cosmic sentinel riding starlight across deep galaxies",
+      "tier": 4,
+      "tags": [
+        "cosmic",
+        "speed"
+      ]
+    },
+    {
+      "id": "invincible",
+      "name": "Invincible",
+      "subtitle": "Young Viltrumite powerhouse surviving brutal galactic wars",
+      "tier": 4,
+      "tags": [
+        "strength",
+        "flight"
+      ]
+    },
+    {
+      "id": "storm",
+      "name": "Storm",
+      "subtitle": "Regal X-Men leader commanding hurricanes and lightning",
+      "tier": 4,
+      "tags": [
+        "mutant",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "moon-knight",
+      "name": "Moon Knight",
+      "subtitle": "Relentless nocturnal fist shrugging off every hit",
+      "tier": 4,
+      "tags": [
+        "street",
+        "mystic"
+      ]
+    },
+    {
+      "id": "ghost-rider",
+      "name": "Ghost Rider",
+      "subtitle": "Hellfire biker judging villains with Penance Stare",
+      "tier": 4,
+      "tags": [
+        "mystic",
+        "antihero"
+      ]
+    },
+    {
+      "id": "daredevil",
+      "name": "Daredevil",
+      "subtitle": "Blind lawyer patrolling Hell's Kitchen with radar",
+      "tier": 3,
+      "tags": [
+        "street",
+        "melee"
+      ]
+    },
+    {
+      "id": "cyclops",
+      "name": "Cyclops",
+      "subtitle": "Disciplined field commander firing concussive optic blasts",
+      "tier": 3,
+      "tags": [
+        "mutant",
+        "leader"
+      ]
+    },
+    {
+      "id": "aquaman",
+      "name": "Aquaman",
+      "subtitle": "Warrior king of Atlantis commanding ocean giants",
+      "tier": 3,
+      "tags": [
+        "mythic",
+        "ocean"
+      ]
+    },
+    {
+      "id": "nightcrawler",
+      "name": "Nightcrawler",
+      "subtitle": "Acrobatic teleporting mutant striking in blue smoke",
+      "tier": 3,
+      "tags": [
+        "mutant",
+        "agility"
+      ]
+    },
+    {
+      "id": "green-arrow",
+      "name": "Green Arrow",
+      "subtitle": "Sharp-tongued archer carrying absurd trick-arrow gadgets",
+      "tier": 3,
+      "tags": [
+        "street",
+        "marksman"
+      ]
+    },
+    {
+      "id": "black-widow",
+      "name": "Black Widow",
+      "subtitle": "Lethal spy dismantling armies without super powers",
+      "tier": 3,
+      "tags": [
+        "stealth",
+        "street"
+      ]
+    },
+    {
+      "id": "ant-man",
+      "name": "Ant-Man",
+      "subtitle": "Ex-thief shrinking microscopic or growing building-sized fast",
+      "tier": 3,
+      "tags": [
+        "science",
+        "tech"
+      ]
+    },
+    {
+      "id": "shazam",
+      "name": "Shazam",
+      "subtitle": "Kid champion transforming via magical sky lightning",
+      "tier": 3,
+      "tags": [
+        "magic",
+        "strength"
+      ]
+    },
+    {
+      "id": "vision",
+      "name": "Vision",
+      "subtitle": "Phase-shifting synthezoid shooting focused solar mind beams",
+      "tier": 3,
+      "tags": [
+        "tech",
+        "flight"
+      ]
+    },
+    {
+      "id": "static-shock",
+      "name": "Static",
+      "subtitle": "Inventive teen hero riding crackling electromagnetic fields",
+      "tier": 3,
+      "tags": [
+        "science",
+        "energy"
+      ]
+    },
+    {
+      "id": "nightwing",
+      "name": "Nightwing",
+      "subtitle": "Charismatic acrobat leading titans beyond Batman's shadow",
+      "tier": 3,
+      "tags": [
+        "street",
+        "agility"
+      ]
+    },
+    {
+      "id": "blade",
+      "name": "Blade",
+      "subtitle": "Daywalking vampire hunter wielding silver katana precision",
+      "tier": 3,
+      "tags": [
+        "antihero",
+        "melee"
+      ]
+    },
+    {
+      "id": "hawkeye",
+      "name": "Hawkeye",
+      "subtitle": "Unflinching marksman packing explosive arrows and grit",
+      "tier": 2,
+      "tags": [
+        "marksman",
+        "street"
+      ]
+    },
+    {
+      "id": "falcon",
+      "name": "Falcon",
+      "subtitle": "Aerial wing-pack specialist scouting high-risk warzones",
+      "tier": 2,
+      "tags": [
+        "flight",
+        "street"
+      ]
+    },
+    {
+      "id": "robin-damian",
+      "name": "Robin",
+      "subtitle": "Fierce young vigilante trained by master assassins",
+      "tier": 2,
+      "tags": [
+        "street",
+        "stealth"
+      ]
+    },
+    {
+      "id": "booster-gold",
+      "name": "Booster Gold",
+      "subtitle": "Flashy future showman chasing viral sponsor deals",
+      "tier": 2,
+      "tags": [
+        "tech",
+        "comedy"
+      ]
+    },
+    {
+      "id": "squirrel-girl",
+      "name": "Squirrel Girl",
+      "subtitle": "Cheerful woodland brawler suspiciously beating cosmic tyrants",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "agility"
+      ]
+    },
+    {
+      "id": "star-lord",
+      "name": "Star-Lord",
+      "subtitle": "Cassette-blasting outlaw improvising risky galaxy-saving schemes",
+      "tier": 2,
+      "tags": [
+        "cosmic",
+        "comedy"
+      ]
+    },
+    {
+      "id": "groot",
+      "name": "Groot",
+      "subtitle": "Gentle regenerating tree guardian with massive reach",
+      "tier": 2,
+      "tags": [
+        "cosmic",
+        "strength"
+      ]
+    },
+    {
+      "id": "rocket-raccoon",
+      "name": "Rocket Raccoon",
+      "subtitle": "Trigger-happy tactical genius building oversized scrap cannons",
+      "tier": 2,
+      "tags": [
+        "tech",
+        "marksman"
+      ]
+    },
+    {
+      "id": "beast-boy",
+      "name": "Beast Boy",
+      "subtitle": "Goofy Teen Titan shifting into wild predators",
+      "tier": 2,
+      "tags": [
+        "agility",
+        "comedy"
+      ]
+    },
+    {
+      "id": "hellboy",
+      "name": "Hellboy",
+      "subtitle": "Cigar-chomping occult detective swinging a stone fist",
+      "tier": 2,
+      "tags": [
+        "mystic",
+        "strength"
+      ]
+    },
+    {
+      "id": "kite-man",
+      "name": "Kite Man",
+      "subtitle": "Guy gliding into super-battles on nylon kites",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "parking-cone-man",
+      "name": "Parking Cone Man",
+      "subtitle": "Defends only empty curbside parking spaces nearby",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "cape-tangler",
+      "name": "Captain Wet Socks",
+      "subtitle": "Loses all speed immediately on damp sidewalks",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "snooze-guardian",
+      "name": "The Nap Avenger",
+      "subtitle": "Arrives twenty minutes after the boss fight",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "cardboard-shield",
+      "name": "Cardboard Knight",
+      "subtitle": "Budget armor rated strictly for light drizzle",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "wifi-borrower",
+      "name": "Hotspot Phantom",
+      "subtitle": "Only manifests inside range of free routers",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
   ]
 }

@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "f1-drivers",
+  "slug": "f1-drivers",
+  "version": 1,
+  "title": "Formula 1 Drivers",
+  "description": "Rank grid legends and modern champions blind—no pit stops.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "michael-schumacher",
+      "name": "Michael Schumacher",
+      "subtitle": "Seven-time Ferrari titan rewriting every modern Grand Prix mark",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "ferrari"
+      ]
+    },
+    {
+      "id": "lewis-hamilton",
+      "name": "Lewis Hamilton",
+      "subtitle": "Seven-time king owning over a hundred pole positions",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "mercedes"
+      ]
+    },
+    {
+      "id": "ayrton-senna",
+      "name": "Ayrton Senna",
+      "subtitle": "Rain-master qualifier racing on pure electric instinct",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "mclaren"
+      ]
+    },
+    {
+      "id": "max-verstappen",
+      "name": "Max Verstappen",
+      "subtitle": "Relentless Red Bull ace shattering single-season win records",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "red-bull"
+      ]
+    },
+    {
+      "id": "juan-manuel-fangio",
+      "name": "Juan Manuel Fangio",
+      "subtitle": "Five-time 1950s Maestro winning nearly half his starts",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "classic"
+      ]
+    },
+    {
+      "id": "alain-prost",
+      "name": "Alain Prost",
+      "subtitle": "Calculating Professor capturing four clinical Formula 1 crowns",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "mclaren"
+      ]
+    },
+    {
+      "id": "sebastian-vettel",
+      "name": "Sebastian Vettel",
+      "subtitle": "Four-peat Red Bull prodigy winning nine consecutive races",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "red-bull"
+      ]
+    },
+    {
+      "id": "niki-lauda",
+      "name": "Niki Lauda",
+      "subtitle": "Unbreakable three-time champ returning weeks after horrific crash",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "ferrari"
+      ]
+    },
+    {
+      "id": "jim-clark",
+      "name": "Jim Clark",
+      "subtitle": "Silky Scottish legend making impossible Lotus speeds look effortless",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "classic"
+      ]
+    },
+    {
+      "id": "jackie-stewart",
+      "name": "Jackie Stewart",
+      "subtitle": "Flying Scot winning three titles while saving driver lives",
+      "tier": 5,
+      "tags": [
+        "champion",
+        "classic"
+      ]
+    },
+    {
+      "id": "fernando-alonso",
+      "name": "Fernando Alonso",
+      "subtitle": "Ageless Spanish warrior extracting miracles from every chassis",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "legend"
+      ]
+    },
+    {
+      "id": "kimi-raikkonen",
+      "name": "Kimi Raikkonen",
+      "subtitle": "Cool Iceman delivering Ferrari's last world drivers crown",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "ferrari"
+      ]
+    },
+    {
+      "id": "mika-hakkinen",
+      "name": "Mika Hakkinen",
+      "subtitle": "Flying Finn battling Schumacher across legendary late-90s duels",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "mclaren"
+      ]
+    },
+    {
+      "id": "nelson-piquet",
+      "name": "Nelson Piquet",
+      "subtitle": "Three-time champ outsmarting rivals with razor technical minds",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "classic"
+      ]
+    },
+    {
+      "id": "nigel-mansell",
+      "name": "Nigel Mansell",
+      "subtitle": "Mustachioed Lion charging fiercely into every late braking zone",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "williams"
+      ]
+    },
+    {
+      "id": "stirling-moss",
+      "name": "Stirling Moss",
+      "subtitle": "Greatest driver never officially capturing the Formula crown",
+      "tier": 4,
+      "tags": [
+        "legend",
+        "classic"
+      ]
+    },
+    {
+      "id": "gilles-villeneuve",
+      "name": "Gilles Villeneuve",
+      "subtitle": "Fearless sideways Ferrari hero racing every lap flat-out",
+      "tier": 4,
+      "tags": [
+        "legend",
+        "ferrari"
+      ]
+    },
+    {
+      "id": "graham-hill",
+      "name": "Graham Hill",
+      "subtitle": "Mr Monaco holding motorsport's elusive Triple Crown forever",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "classic"
+      ]
+    },
+    {
+      "id": "emerson-fittipaldi",
+      "name": "Emerson Fittipaldi",
+      "subtitle": "Smooth pioneer bringing Brazil its very first championship",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "classic"
+      ]
+    },
+    {
+      "id": "mario-andretti",
+      "name": "Mario Andretti",
+      "subtitle": "Versatile American icon winning IndyCar and Formula crowns",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "classic"
+      ]
+    },
+    {
+      "id": "damon-hill",
+      "name": "Damon Hill",
+      "subtitle": "Steady Williams ace completing a famous father-son dynasty",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "williams"
+      ]
+    },
+    {
+      "id": "jacques-villeneuve",
+      "name": "Jacques Villeneuve",
+      "subtitle": "Bold Canadian champion storming past Schumacher in Jerez",
+      "tier": 4,
+      "tags": [
+        "champion",
+        "williams"
+      ]
+    },
+    {
+      "id": "jenson-button",
+      "name": "Jenson Button",
+      "subtitle": "Silky wet-weather genius capping Brawn's fairytale 2009 season",
+      "tier": 3,
+      "tags": [
+        "champion",
+        "mclaren"
+      ]
+    },
+    {
+      "id": "nico-rosberg",
+      "name": "Nico Rosberg",
+      "subtitle": "Relentless analyst upsetting Hamilton before retiring on top",
+      "tier": 3,
+      "tags": [
+        "champion",
+        "mercedes"
+      ]
+    },
+    {
+      "id": "charles-leclerc",
+      "name": "Charles Leclerc",
+      "subtitle": "Monégasque pole-position rocket carrying tifosi hopes home",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "ferrari"
+      ]
+    },
+    {
+      "id": "lando-norris",
+      "name": "Lando Norris",
+      "subtitle": "Blistering McLaren star chasing poles with papaya precision",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "mclaren"
+      ]
+    },
+    {
+      "id": "oscar-piastri",
+      "name": "Oscar Piastri",
+      "subtitle": "Ice-cold Aussie sophomore pulling fearless first-lap overtakes",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "mclaren"
+      ]
+    },
+    {
+      "id": "george-russell",
+      "name": "George Russell",
+      "subtitle": "Methodical Mercedes leader delivering razor Saturday qualifying pace",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "mercedes"
+      ]
+    },
+    {
+      "id": "kimi-antonelli",
+      "name": "Kimi Antonelli",
+      "subtitle": "Electric Italian prodigy soaring straight into Mercedes folklore",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "mercedes"
+      ]
+    },
+    {
+      "id": "carlos-sainz",
+      "name": "Carlos Sainz",
+      "subtitle": "Smooth Operator pulling clever strategy calls from cockpit",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "ferrari"
+      ]
+    },
+    {
+      "id": "daniel-ricciardo",
+      "name": "Daniel Ricciardo",
+      "subtitle": "Smiling late-braking Honey Badger celebrating shoey victories",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "red-bull"
+      ]
+    },
+    {
+      "id": "sergio-perez",
+      "name": "Sergio Perez",
+      "subtitle": "Street-circuit Minister of Defense saving tires miraculously",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "red-bull"
+      ]
+    },
+    {
+      "id": "valtteri-bottas",
+      "name": "Valtteri Bottas",
+      "subtitle": "Dependable Finnish qualifier powering Mercedes constructors streaks",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "mercedes"
+      ]
+    },
+    {
+      "id": "rubens-barrichello",
+      "name": "Rubens Barrichello",
+      "subtitle": "Warm Brazilian veteran racking up eleven classic Ferrari wins",
+      "tier": 3,
+      "tags": [
+        "legend",
+        "ferrari"
+      ]
+    },
+    {
+      "id": "felipe-massa",
+      "name": "Felipe Massa",
+      "subtitle": "Heartbreaking 2008 runner-up owning thirty-eight seconds of glory",
+      "tier": 2,
+      "tags": [
+        "ferrari",
+        "brazil"
+      ]
+    },
+    {
+      "id": "mark-webber",
+      "name": "Mark Webber",
+      "subtitle": "No-nonsense Aussie ace charging fiercely through Eau Rouge",
+      "tier": 2,
+      "tags": [
+        "red-bull",
+        "australia"
+      ]
+    },
+    {
+      "id": "david-coulthard",
+      "name": "David Coulthard",
+      "subtitle": "Thirteen-time winner battling across McLaren's silver arrow years",
+      "tier": 2,
+      "tags": [
+        "mclaren",
+        "classic"
+      ]
+    },
+    {
+      "id": "juan-pablo-montoya",
+      "name": "Juan Pablo Montoya",
+      "subtitle": "Fearless Colombian charger diving inside Schumacher without hesitation",
+      "tier": 2,
+      "tags": [
+        "williams",
+        "mclaren"
+      ]
+    },
+    {
+      "id": "robert-kubica",
+      "name": "Robert Kubica",
+      "subtitle": "Miraculous rally survivor earning immortal Montreal victory applause",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "poland"
+      ]
+    },
+    {
+      "id": "pierre-gasly",
+      "name": "Pierre Gasly",
+      "subtitle": "Resilient Frenchman pulling off unforgettable Monza shock triumph",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "alpine"
+      ]
+    },
+    {
+      "id": "alex-albon",
+      "name": "Alex Albon",
+      "subtitle": "Calm Thai racer hauling Williams routinely into points",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "williams"
+      ]
+    },
+    {
+      "id": "yuki-tsunoda",
+      "name": "Yuki Tsunoda",
+      "subtitle": "Pocket dynamo mixing snappy speed with spicy radio",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "radio"
+      ]
+    },
+    {
+      "id": "nico-hulkenberg",
+      "name": "Nico Hulkenberg",
+      "subtitle": "Veteran qualifier dragging midfield machinery into Q3 routinely",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "midfield"
+      ]
+    },
+    {
+      "id": "esteban-ocon",
+      "name": "Esteban Ocon",
+      "subtitle": "Scrappy race winner holding off Alonso in Hungary",
+      "tier": 2,
+      "tags": [
+        "modern",
+        "alpine"
+      ]
+    },
+    {
+      "id": "lance-stroll",
+      "name": "Lance Stroll",
+      "subtitle": "Unpredictable pay-driver mixing wet podiums with mirror blunders",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "modern",
+        "wildcard"
+      ]
+    },
+    {
+      "id": "pastor-maldonado",
+      "name": "Pastor Maldonado",
+      "subtitle": "Barcelona shock winner feared by every carbon-fiber wing",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "nicholas-latifi",
+      "name": "Nicholas Latifi",
+      "subtitle": "Abu Dhabi wall-hit legend deciding an entire championship",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "nikita-mazepin",
+      "name": "Nikita Mazepin",
+      "subtitle": "Haas rookie spinning out before finishing lap one",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "logan-sargeant",
+      "name": "Logan Sargeant",
+      "subtitle": "Carbon-fiber bill legend keeping Williams mechanics working overtime",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "taki-inoue",
+      "name": "Taki Inoue",
+      "subtitle": "Cult hero famously struck by the track medical car",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

@@ -4,51 +4,523 @@
   "slug": "fast-food",
   "version": 2,
   "title": "Fast Food",
-  "description": "Keep five late-night orders and cut the rest forever.",
+  "description": "Keep five late-night orders and ban the rest forever.",
   "basis": "taste",
   "source": "curated",
   "modeType": "entity_pool",
-  "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
   "items": [
-    { "id": "french-fries", "name": "French Fries", "subtitle": "Salted potato classic", "tier": 5, "tags": ["side", "crispy"] },
-    { "id": "pepperoni-pizza", "name": "Pepperoni Pizza", "subtitle": "Hot slice, melted cheese", "tier": 5, "tags": ["pizza", "savory"] },
-    { "id": "spicy-chicken-burger", "name": "Crispy Chicken Burger", "subtitle": "Crunchy fillet in a soft bun", "tier": 5, "tags": ["burger", "chicken"] },
-    { "id": "chicken-biryani-box", "name": "Masala Biryani Box", "subtitle": "Spiced rice with tender chicken", "tier": 5, "tags": ["rice", "spiced"] },
-    { "id": "cheese-garlic-bread", "name": "Cheesy Garlic Bread", "subtitle": "Toasted strips with herb butter", "tier": 5, "tags": ["side", "cheese"] },
-    { "id": "margherita-pizza", "name": "Margherita Pizza", "subtitle": "Tomato sauce, basil, mozzarella", "tier": 5, "tags": ["pizza", "veg"] },
-    { "id": "chocolate-milkshake", "name": "Thick Chocolate Shake", "subtitle": "Cold diner staple", "tier": 5, "tags": ["drink", "sweet"] },
-
-    { "id": "chicken-nuggets", "name": "Chicken Nuggets", "subtitle": "Bite-size with dipping sauce", "tier": 4, "tags": ["chicken", "crispy"] },
-    { "id": "double-cheeseburger", "name": "Double Cheeseburger", "subtitle": "Two patties and pickles", "tier": 4, "tags": ["burger", "savory"] },
-    { "id": "masala-dosa", "name": "Masala Dosa", "subtitle": "Crisp crepe with spiced potato", "tier": 4, "tags": ["south-indian", "veg"] },
-    { "id": "paneer-tikka-wrap", "name": "Paneer Tikka Wrap", "subtitle": "Charred cottage cheese roll", "tier": 4, "tags": ["wrap", "veg"] },
-    { "id": "peri-peri-fries", "name": "Peri-Peri Fries", "subtitle": "Tangy chili seasoning", "tier": 4, "tags": ["side", "spicy"] },
-    { "id": "chicken-tacos", "name": "Crunchy Chicken Tacos", "subtitle": "Spiced filling, shredded lettuce", "tier": 4, "tags": ["mexican", "crispy"] },
-    { "id": "fried-chicken-wings", "name": "Hot Chicken Wings", "subtitle": "Glazed bone-in crunch", "tier": 4, "tags": ["chicken", "spicy"] },
-    { "id": "butter-chicken-bowl", "name": "Butter Chicken Bowl", "subtitle": "Rich gravy over jeera rice", "tier": 4, "tags": ["rice", "savory"] },
-    { "id": "chocolate-lava-cake", "name": "Choco Lava Cake", "subtitle": "Warm molten center", "tier": 4, "tags": ["dessert", "sweet"] },
-    { "id": "loaded-nachos", "name": "Loaded Nachos", "subtitle": "Tortilla chips, salsa, cheese", "tier": 4, "tags": ["mexican", "shareable"] },
-
-    { "id": "shawarma-roll", "name": "Classic Shawarma Roll", "subtitle": "Garlic mayo and pickled turnip", "tier": 3, "tags": ["wrap", "savory"] },
-    { "id": "veg-hakka-noodles", "name": "Veg Hakka Noodles", "subtitle": "Wok-tossed street favorite", "tier": 3, "tags": ["noodles", "veg"] },
-    { "id": "aloo-tikki-burger", "name": "Aloo Tikki Burger", "subtitle": "Spiced potato patty on the go", "tier": 3, "tags": ["burger", "veg"] },
-    { "id": "pav-bhaji", "name": "Pav Bhaji", "subtitle": "Buttered buns and mashed curry", "tier": 3, "tags": ["street-food", "veg"] },
-    { "id": "quesadilla", "name": "Cheese Quesadilla", "subtitle": "Folded tortilla, grilled flat", "tier": 3, "tags": ["mexican", "cheese"] },
-    { "id": "onion-rings", "name": "Onion Rings", "subtitle": "Battered and golden", "tier": 3, "tags": ["side", "crispy"] },
-    { "id": "chilli-paneer-box", "name": "Chilli Paneer Box", "subtitle": "Peppers and soy glaze", "tier": 3, "tags": ["indo-chinese", "veg"] },
-    { "id": "club-sandwich", "name": "Grilled Club Sandwich", "subtitle": "Triple decker, toasted edges", "tier": 3, "tags": ["sandwich", "savory"] },
-    { "id": "soft-serve-cone", "name": "Vanilla Soft Serve", "subtitle": "Simple post-meal cone", "tier": 3, "tags": ["dessert", "sweet"] },
-    { "id": "burrito-bowl", "name": "Bean Burrito Bowl", "subtitle": "Rice, corn salsa, guacamole", "tier": 3, "tags": ["mexican", "veg"] },
-
-    { "id": "hash-brown", "name": "Breakfast Hash Brown", "subtitle": "Crispy morning rectangle", "tier": 2, "tags": ["side", "breakfast"] },
-    { "id": "coleslaw-cup", "name": "Side Coleslaw", "subtitle": "Cold cabbage cup", "tier": 2, "tags": ["side", "cold"] },
-    { "id": "plain-popcorn-chicken", "name": "Mini Popcorn Cup", "subtitle": "More breading than bite", "tier": 2, "tags": ["chicken", "side"] },
-    { "id": "warm-apple-pie", "name": "Warm Apple Pie", "subtitle": "Molten cinnamon pocket", "tier": 2, "tags": ["dessert", "sweet"] },
-    { "id": "plain-salted-bun", "name": "Plain Buttered Roll", "subtitle": "Emergency filler side", "tier": 2, "tags": ["side", "plain"] },
-
-    { "id": "soggy-paper-straw", "name": "Soggy Paper Straw", "subtitle": "Collapses halfway through the sip", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "mystery-dip-packet", "name": "Unlabeled Dip Packet", "subtitle": "Zero clues, sticky since 2022", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "cold-delivery-fries", "name": "Cold Damp Fries", "subtitle": "Steamed in a sealed bag for 45 min", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "empty-napkin-stack", "name": "One Damp Napkin", "subtitle": "All you get for extra-sauce wings", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] }
+    {
+      "id": "french-fries",
+      "name": "French Fries",
+      "subtitle": "Golden salted potato sticks straight from oil",
+      "tier": 5,
+      "tags": [
+        "side",
+        "crispy"
+      ]
+    },
+    {
+      "id": "pepperoni-pizza",
+      "name": "Pepperoni Pizza",
+      "subtitle": "Bubbly mozzarella topped with curled smoky pepperoni",
+      "tier": 5,
+      "tags": [
+        "pizza",
+        "savory"
+      ]
+    },
+    {
+      "id": "spicy-chicken-burger",
+      "name": "Crispy Chicken Burger",
+      "subtitle": "Shatter-crunch fillet inside a pillowy toasted bun",
+      "tier": 5,
+      "tags": [
+        "burger",
+        "chicken"
+      ]
+    },
+    {
+      "id": "chicken-biryani-box",
+      "name": "Masala Biryani Box",
+      "subtitle": "Fragrant spiced basmati layered with juicy chicken",
+      "tier": 5,
+      "tags": [
+        "rice",
+        "spicy"
+      ]
+    },
+    {
+      "id": "cheese-garlic-bread",
+      "name": "Cheesy Garlic Bread",
+      "subtitle": "Pull-apart buttered crust drowning in warm herbs",
+      "tier": 5,
+      "tags": [
+        "side",
+        "cheese"
+      ]
+    },
+    {
+      "id": "margherita-pizza",
+      "name": "Margherita Pizza",
+      "subtitle": "Blistered crust with bright tomato, basil, mozzarella",
+      "tier": 5,
+      "tags": [
+        "pizza",
+        "veg"
+      ]
+    },
+    {
+      "id": "chocolate-milkshake",
+      "name": "Thick Chocolate Shake",
+      "subtitle": "Frosty diner blend rich enough to spoon",
+      "tier": 5,
+      "tags": [
+        "drink",
+        "sweet"
+      ]
+    },
+    {
+      "id": "big-mac",
+      "name": "McDonald's Big Mac",
+      "subtitle": "Double-deck beef classic drowned in signature sauce",
+      "tier": 5,
+      "tags": [
+        "burger",
+        "classic"
+      ]
+    },
+    {
+      "id": "kfc-hot-crispy-chicken",
+      "name": "KFC Hot & Crispy Chicken",
+      "subtitle": "Flaky spiced crust sealing steaming tender meat",
+      "tier": 5,
+      "tags": [
+        "chicken",
+        "crispy"
+      ]
+    },
+    {
+      "id": "dominos-cheese-burst",
+      "name": "Domino's Cheese Burst Pizza",
+      "subtitle": "Molten liquid cheese erupting from thick crust",
+      "tier": 5,
+      "tags": [
+        "pizza",
+        "cheese"
+      ]
+    },
+    {
+      "id": "chicken-nuggets",
+      "name": "Chicken Nuggets",
+      "subtitle": "Crunchy bite-size dippers made for sharing boxes",
+      "tier": 4,
+      "tags": [
+        "chicken",
+        "crispy"
+      ]
+    },
+    {
+      "id": "double-cheeseburger",
+      "name": "Double Cheeseburger",
+      "subtitle": "Two seared patties glued with melted cheddar",
+      "tier": 4,
+      "tags": [
+        "burger",
+        "savory"
+      ]
+    },
+    {
+      "id": "masala-dosa",
+      "name": "Masala Dosa",
+      "subtitle": "Paper-crisp fermented crepe wrapping spiced potato filling",
+      "tier": 4,
+      "tags": [
+        "south-indian",
+        "veg"
+      ]
+    },
+    {
+      "id": "paneer-tikka-wrap",
+      "name": "Paneer Tikka Wrap",
+      "subtitle": "Smoky charred cottage cheese rolled with mint",
+      "tier": 4,
+      "tags": [
+        "wrap",
+        "veg"
+      ]
+    },
+    {
+      "id": "peri-peri-fries",
+      "name": "Peri-Peri Fries",
+      "subtitle": "Fiery tangy seasoning shaking over hot fries",
+      "tier": 4,
+      "tags": [
+        "side",
+        "spicy"
+      ]
+    },
+    {
+      "id": "chicken-tacos",
+      "name": "Crunchy Chicken Tacos",
+      "subtitle": "Hard corn shell packed with zesty toppings",
+      "tier": 4,
+      "tags": [
+        "mexican",
+        "crispy"
+      ]
+    },
+    {
+      "id": "fried-chicken-wings",
+      "name": "Hot Chicken Wings",
+      "subtitle": "Sticky buffalo-glazed crunch built for messy hands",
+      "tier": 4,
+      "tags": [
+        "chicken",
+        "spicy"
+      ]
+    },
+    {
+      "id": "butter-chicken-bowl",
+      "name": "Butter Chicken Bowl",
+      "subtitle": "Velvety tomato cream curry over jeera rice",
+      "tier": 4,
+      "tags": [
+        "rice",
+        "savory"
+      ]
+    },
+    {
+      "id": "chocolate-lava-cake",
+      "name": "Choco Lava Cake",
+      "subtitle": "Warm fudge cake oozing rich melted ganache",
+      "tier": 4,
+      "tags": [
+        "dessert",
+        "sweet"
+      ]
+    },
+    {
+      "id": "loaded-nachos",
+      "name": "Loaded Nachos",
+      "subtitle": "Crisp tortilla mountain under queso and jalapenos",
+      "tier": 4,
+      "tags": [
+        "mexican",
+        "shareable"
+      ]
+    },
+    {
+      "id": "zinger-burger",
+      "name": "KFC Zinger Burger",
+      "subtitle": "Peppery fried breast crunch with cool mayo",
+      "tier": 4,
+      "tags": [
+        "burger",
+        "chicken"
+      ]
+    },
+    {
+      "id": "whopper",
+      "name": "Burger King Whopper",
+      "subtitle": "Flame-grilled giant stacked with fresh crisp toppings",
+      "tier": 4,
+      "tags": [
+        "burger",
+        "classic"
+      ]
+    },
+    {
+      "id": "shawarma-roll",
+      "name": "Classic Shawarma Roll",
+      "subtitle": "Charred spiced strips wrapped with garlic toum",
+      "tier": 3,
+      "tags": [
+        "wrap",
+        "savory"
+      ]
+    },
+    {
+      "id": "veg-hakka-noodles",
+      "name": "Veg Hakka Noodles",
+      "subtitle": "Smoky wok-tossed street noodles with crunchy peppers",
+      "tier": 3,
+      "tags": [
+        "noodles",
+        "veg"
+      ]
+    },
+    {
+      "id": "aloo-tikki-burger",
+      "name": "Aloo Tikki Burger",
+      "subtitle": "Budget-friendly spiced potato crunch from every campus",
+      "tier": 3,
+      "tags": [
+        "burger",
+        "veg"
+      ]
+    },
+    {
+      "id": "pav-bhaji",
+      "name": "Pav Bhaji",
+      "subtitle": "Butter-soaked toasted buns beside spiced mashed curry",
+      "tier": 3,
+      "tags": [
+        "street-food",
+        "veg"
+      ]
+    },
+    {
+      "id": "quesadilla",
+      "name": "Cheese Quesadilla",
+      "subtitle": "Griddle-toasted tortilla folded over stretchy melted cheese",
+      "tier": 3,
+      "tags": [
+        "mexican",
+        "cheese"
+      ]
+    },
+    {
+      "id": "onion-rings",
+      "name": "Onion Rings",
+      "subtitle": "Crisp beer-battered rings delivering instant sweet crunch",
+      "tier": 3,
+      "tags": [
+        "side",
+        "crispy"
+      ]
+    },
+    {
+      "id": "chilli-paneer-box",
+      "name": "Chilli Paneer Box",
+      "subtitle": "Soy-glazed fried cheese cubes tossed with chilies",
+      "tier": 3,
+      "tags": [
+        "indo-chinese",
+        "spicy"
+      ]
+    },
+    {
+      "id": "club-sandwich",
+      "name": "Grilled Club Sandwich",
+      "subtitle": "Triple-decker toast packed with crisp savory layers",
+      "tier": 3,
+      "tags": [
+        "sandwich",
+        "savory"
+      ]
+    },
+    {
+      "id": "soft-serve-cone",
+      "name": "Vanilla Soft Serve",
+      "subtitle": "Quick swirled waffle cone after spicy meals",
+      "tier": 3,
+      "tags": [
+        "dessert",
+        "sweet"
+      ]
+    },
+    {
+      "id": "burrito-bowl",
+      "name": "Bean Burrito Bowl",
+      "subtitle": "Cilantro rice, black beans, salsa, cool guacamole",
+      "tier": 3,
+      "tags": [
+        "mexican",
+        "veg"
+      ]
+    },
+    {
+      "id": "mcflurry-oreo",
+      "name": "McFlurry Oreo",
+      "subtitle": "Thick swirled ice cream packed with cookie crumbs",
+      "tier": 3,
+      "tags": [
+        "dessert",
+        "sweet"
+      ]
+    },
+    {
+      "id": "mozzarella-sticks",
+      "name": "Mozzarella Sticks",
+      "subtitle": "Breaded fried cheese sticks built for long pulls",
+      "tier": 3,
+      "tags": [
+        "side",
+        "cheese"
+      ]
+    },
+    {
+      "id": "hash-brown",
+      "name": "Breakfast Hash Brown",
+      "subtitle": "Crisp golden potato oval saving rushed mornings",
+      "tier": 2,
+      "tags": [
+        "side",
+        "breakfast"
+      ]
+    },
+    {
+      "id": "coleslaw-cup",
+      "name": "Side Coleslaw",
+      "subtitle": "Chilled sweet cabbage cup dividing every table",
+      "tier": 2,
+      "tags": [
+        "side",
+        "cold"
+      ]
+    },
+    {
+      "id": "plain-popcorn-chicken",
+      "name": "Mini Popcorn Cup",
+      "subtitle": "Tiny crunchy nibbles mostly made of breading",
+      "tier": 2,
+      "tags": [
+        "chicken",
+        "side"
+      ]
+    },
+    {
+      "id": "warm-apple-pie",
+      "name": "Warm Apple Pie",
+      "subtitle": "Scorching cinnamon fruit tucked inside blistered pastry",
+      "tier": 2,
+      "tags": [
+        "dessert",
+        "sweet"
+      ]
+    },
+    {
+      "id": "plain-salted-bun",
+      "name": "Plain Buttered Roll",
+      "subtitle": "Emergency filler bread nobody genuinely craves alone",
+      "tier": 2,
+      "tags": [
+        "side",
+        "plain"
+      ]
+    },
+    {
+      "id": "subway-italian-bmt",
+      "name": "Subway Italian BMT",
+      "subtitle": "Footlong cold-cut sub piled with crunchy veggies",
+      "tier": 2,
+      "tags": [
+        "sandwich",
+        "classic"
+      ]
+    },
+    {
+      "id": "churros",
+      "name": "Cinnamon Churros",
+      "subtitle": "Fried dough sticks rolled in crisp cinnamon sugar",
+      "tier": 2,
+      "tags": [
+        "dessert",
+        "sweet"
+      ]
+    },
+    {
+      "id": "hot-dog",
+      "name": "Classic Hot Dog",
+      "subtitle": "Steamed sausage inside split bun with mustard",
+      "tier": 2,
+      "tags": [
+        "street-food",
+        "savory"
+      ]
+    },
+    {
+      "id": "corn-dog",
+      "name": "Golden Corn Dog",
+      "subtitle": "Batter-fried sausage on a carnival wooden stick",
+      "tier": 2,
+      "tags": [
+        "street-food",
+        "crispy"
+      ]
+    },
+    {
+      "id": "mac-and-cheese-bites",
+      "name": "Mac & Cheese Bites",
+      "subtitle": "Deep-fried pasta nuggets stuffed with warm cheddar",
+      "tier": 2,
+      "tags": [
+        "side",
+        "cheese"
+      ]
+    },
+    {
+      "id": "fish-fillet-burger",
+      "name": "Fish Fillet Burger",
+      "subtitle": "Soggy tartar-drenched wildcard dividing every drive-thru",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "burger",
+        "trap"
+      ]
+    },
+    {
+      "id": "plain-side-salad",
+      "name": "Plain Side Salad",
+      "subtitle": "Saddest plastic bowl of pale lettuce ever",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "side",
+        "trap"
+      ]
+    },
+    {
+      "id": "soggy-paper-straw",
+      "name": "Soggy Paper Straw",
+      "subtitle": "Collapses halfway through your first thick sip",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "mystery-dip-packet",
+      "name": "Unlabeled Dip Packet",
+      "subtitle": "Zero clues and sticky since summer 2022",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "cold-delivery-fries",
+      "name": "Cold Damp Fries",
+      "subtitle": "Steamed inside a sealed bag for forty minutes",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "empty-napkin-stack",
+      "name": "One Damp Napkin",
+      "subtitle": "All they packed for extra-sauce spicy wings",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
   ]
 }

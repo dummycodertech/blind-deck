@@ -4,51 +4,523 @@
   "slug": "football-legends",
   "version": 1,
   "title": "Football Legends",
-  "description": "Pick five all-time pitch icons blind and defend your XI choices.",
+  "description": "Pick five all-time pitch icons blind and defend your XI.",
   "basis": "taste",
   "source": "curated",
   "modeType": "entity_pool",
-  "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
   "items": [
-    { "id": "lionel-messi", "name": "Lionel Messi", "subtitle": "Forward, Argentina", "tier": 5, "tags": ["forward", "playmaker"] },
-    { "id": "cristiano-ronaldo", "name": "Cristiano Ronaldo", "subtitle": "Forward, Portugal", "tier": 5, "tags": ["forward", "finisher"] },
-    { "id": "pele", "name": "Pele", "subtitle": "Forward, Brazil (1950s-1970s)", "tier": 5, "tags": ["forward", "classic"] },
-    { "id": "diego-maradona", "name": "Diego Maradona", "subtitle": "Attacking midfielder, Argentina", "tier": 5, "tags": ["midfielder", "classic"] },
-    { "id": "zinedine-zidane", "name": "Zinedine Zidane", "subtitle": "Midfielder, France", "tier": 5, "tags": ["midfielder", "playmaker"] },
-    { "id": "ronaldo-nazario", "name": "Ronaldo Nazario", "subtitle": "Striker, Brazil", "tier": 5, "tags": ["forward", "pace"] },
-    { "id": "johan-cruyff", "name": "Johan Cruyff", "subtitle": "Forward and midfielder, Netherlands", "tier": 5, "tags": ["playmaker", "classic"] },
-
-    { "id": "ronaldinho", "name": "Ronaldinho", "subtitle": "Attacking midfielder, Brazil", "tier": 4, "tags": ["midfielder", "flair"] },
-    { "id": "thierry-henry", "name": "Thierry Henry", "subtitle": "Forward, France", "tier": 4, "tags": ["forward", "pace"] },
-    { "id": "paolo-maldini", "name": "Paolo Maldini", "subtitle": "Defender, Italy", "tier": 4, "tags": ["defender", "captain"] },
-    { "id": "andres-iniesta", "name": "Andres Iniesta", "subtitle": "Midfielder, Spain", "tier": 4, "tags": ["midfielder", "passing"] },
-    { "id": "xavi-hernandez", "name": "Xavi Hernandez", "subtitle": "Midfielder, Spain", "tier": 4, "tags": ["midfielder", "passing"] },
-    { "id": "luka-modric", "name": "Luka Modric", "subtitle": "Midfielder, Croatia", "tier": 4, "tags": ["midfielder", "playmaker"] },
-    { "id": "gianluigi-buffon", "name": "Gianluigi Buffon", "subtitle": "Goalkeeper, Italy", "tier": 4, "tags": ["goalkeeper", "captain"] },
-    { "id": "manuel-neuer", "name": "Manuel Neuer", "subtitle": "Goalkeeper, Germany", "tier": 4, "tags": ["goalkeeper", "sweeper"] },
-    { "id": "kylian-mbappe", "name": "Kylian Mbappe", "subtitle": "Forward, France", "tier": 4, "tags": ["forward", "pace"] },
-
-    { "id": "sergio-ramos", "name": "Sergio Ramos", "subtitle": "Defender, Spain", "tier": 3, "tags": ["defender", "captain"] },
-    { "id": "roberto-carlos", "name": "Roberto Carlos", "subtitle": "Full-back, Brazil", "tier": 3, "tags": ["defender", "power"] },
-    { "id": "kaka", "name": "Kaka", "subtitle": "Attacking midfielder, Brazil", "tier": 3, "tags": ["midfielder", "pace"] },
-    { "id": "wayne-rooney", "name": "Wayne Rooney", "subtitle": "Forward, England", "tier": 3, "tags": ["forward", "workrate"] },
-    { "id": "didier-drogba", "name": "Didier Drogba", "subtitle": "Striker, Ivory Coast", "tier": 3, "tags": ["forward", "physical"] },
-    { "id": "zlatan-ibrahimovic", "name": "Zlatan Ibrahimovic", "subtitle": "Striker, Sweden", "tier": 3, "tags": ["forward", "physical"] },
-    { "id": "kevin-de-bruyne", "name": "Kevin De Bruyne", "subtitle": "Midfielder, Belgium", "tier": 3, "tags": ["midfielder", "passing"] },
-    { "id": "mohamed-salah", "name": "Mohamed Salah", "subtitle": "Winger, Egypt", "tier": 3, "tags": ["forward", "pace"] },
-    { "id": "andrea-pirlo", "name": "Andrea Pirlo", "subtitle": "Deep-lying midfielder, Italy", "tier": 3, "tags": ["midfielder", "passing"] },
-    { "id": "robert-lewandowski", "name": "Robert Lewandowski", "subtitle": "Striker, Poland", "tier": 3, "tags": ["forward", "finisher"] },
-
-    { "id": "park-ji-sung", "name": "Park Ji-sung", "subtitle": "Midfielder, South Korea", "tier": 2, "tags": ["midfielder", "workrate"] },
-    { "id": "james-milner", "name": "James Milner", "subtitle": "Utility midfielder, England", "tier": 2, "tags": ["midfielder", "versatile"] },
-    { "id": "olivier-giroud", "name": "Olivier Giroud", "subtitle": "Striker, France", "tier": 2, "tags": ["forward", "aerial"] },
-    { "id": "pepe-reina", "name": "Pepe Reina", "subtitle": "Goalkeeper, Spain", "tier": 2, "tags": ["goalkeeper"] },
-    { "id": "juan-mata", "name": "Juan Mata", "subtitle": "Attacking midfielder, Spain", "tier": 2, "tags": ["midfielder", "passing"] },
-
-    { "id": "offside-uncle", "name": "Sunday League Offside Guy", "subtitle": "Camps permanently behind the keeper", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "flat-ball-sub", "name": "The Flat-Ball Substitute", "subtitle": "Brings a half-inflated match ball", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "shin-guard-less", "name": "Flip-Flop Winger", "subtitle": "Refuses to lace up proper boots", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "throw-in-foul", "name": "Foul Throw Specialist", "subtitle": "Lifts both heels on every restart", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "corner-flag-fan", "name": "Own-Goal Enthusiast", "subtitle": "Scores headers at the wrong end", "tier": 1, "sabotage": true, "tags": ["trap"] }
+    {
+      "id": "lionel-messi",
+      "name": "Lionel Messi",
+      "subtitle": "Eight-time Ballon d'Or wizard and World Cup winner",
+      "tier": 5,
+      "tags": [
+        "forward",
+        "playmaker"
+      ]
+    },
+    {
+      "id": "cristiano-ronaldo",
+      "name": "Cristiano Ronaldo",
+      "subtitle": "Relentless goal machine owning every Champions League record",
+      "tier": 5,
+      "tags": [
+        "forward",
+        "finisher"
+      ]
+    },
+    {
+      "id": "pele",
+      "name": "Pele",
+      "subtitle": "Three-time World Cup king defining Brazilian flair forever",
+      "tier": 5,
+      "tags": [
+        "forward",
+        "classic"
+      ]
+    },
+    {
+      "id": "diego-maradona",
+      "name": "Diego Maradona",
+      "subtitle": "Miraculous left-footed genius carrying Argentina in 1986",
+      "tier": 5,
+      "tags": [
+        "midfielder",
+        "classic"
+      ]
+    },
+    {
+      "id": "zinedine-zidane",
+      "name": "Zinedine Zidane",
+      "subtitle": "Silky midfield artist thriving in every giant final",
+      "tier": 5,
+      "tags": [
+        "midfielder",
+        "playmaker"
+      ]
+    },
+    {
+      "id": "ronaldo-nazario",
+      "name": "Ronaldo Nazario",
+      "subtitle": "Unstoppable Phenomenon blending blistering speed and stepovers",
+      "tier": 5,
+      "tags": [
+        "forward",
+        "pace"
+      ]
+    },
+    {
+      "id": "johan-cruyff",
+      "name": "Johan Cruyff",
+      "subtitle": "Total Football visionary rewriting modern tactics forever",
+      "tier": 5,
+      "tags": [
+        "playmaker",
+        "classic"
+      ]
+    },
+    {
+      "id": "franz-beckenbauer",
+      "name": "Franz Beckenbauer",
+      "subtitle": "Imperial sweeper who invented modern ball-playing defense",
+      "tier": 5,
+      "tags": [
+        "defender",
+        "captain"
+      ]
+    },
+    {
+      "id": "lev-yashin",
+      "name": "Lev Yashin",
+      "subtitle": "Only goalkeeper in history winning the Ballon d'Or",
+      "tier": 5,
+      "tags": [
+        "goalkeeper",
+        "classic"
+      ]
+    },
+    {
+      "id": "neymar-jr",
+      "name": "Neymar Jr.",
+      "subtitle": "Dazzling Brazilian showman slicing backlines with pure skill",
+      "tier": 5,
+      "tags": [
+        "forward",
+        "flair"
+      ]
+    },
+    {
+      "id": "ronaldinho",
+      "name": "Ronaldinho",
+      "subtitle": "Smiling magician turning impossible tricks into pure joy",
+      "tier": 4,
+      "tags": [
+        "midfielder",
+        "flair"
+      ]
+    },
+    {
+      "id": "thierry-henry",
+      "name": "Thierry Henry",
+      "subtitle": "Gliding Invincibles striker curling far-post finishes effortlessly",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "pace"
+      ]
+    },
+    {
+      "id": "paolo-maldini",
+      "name": "Paolo Maldini",
+      "subtitle": "Timeless AC Milan captain perfecting defensive elegance",
+      "tier": 4,
+      "tags": [
+        "defender",
+        "captain"
+      ]
+    },
+    {
+      "id": "andres-iniesta",
+      "name": "Andres Iniesta",
+      "subtitle": "Velvet dribbler scoring Spain's World Cup winner",
+      "tier": 4,
+      "tags": [
+        "midfielder",
+        "passing"
+      ]
+    },
+    {
+      "id": "xavi-hernandez",
+      "name": "Xavi Hernandez",
+      "subtitle": "Metronomic passing brain conducting tiki-taka mastery",
+      "tier": 4,
+      "tags": [
+        "midfielder",
+        "passing"
+      ]
+    },
+    {
+      "id": "luka-modric",
+      "name": "Luka Modric",
+      "subtitle": "Ageless Croatian maestro pulling trivela passes effortlessly",
+      "tier": 4,
+      "tags": [
+        "midfielder",
+        "playmaker"
+      ]
+    },
+    {
+      "id": "gianluigi-buffon",
+      "name": "Gianluigi Buffon",
+      "subtitle": "Commanding Italian legend guarding nets for twenty-eight years",
+      "tier": 4,
+      "tags": [
+        "goalkeeper",
+        "captain"
+      ]
+    },
+    {
+      "id": "manuel-neuer",
+      "name": "Manuel Neuer",
+      "subtitle": "Revolutionary sweeper-keeper dominating high-line modern football",
+      "tier": 4,
+      "tags": [
+        "goalkeeper",
+        "sweeper"
+      ]
+    },
+    {
+      "id": "kylian-mbappe",
+      "name": "Kylian Mbappe",
+      "subtitle": "Supersonic World Cup hat-trick scorer terrorizing defenses",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "pace"
+      ]
+    },
+    {
+      "id": "david-beckham",
+      "name": "David Beckham",
+      "subtitle": "Dead-ball sniper bending pinpoint crosses and free-kicks",
+      "tier": 4,
+      "tags": [
+        "midfielder",
+        "passing"
+      ]
+    },
+    {
+      "id": "karim-benzema",
+      "name": "Karim Benzema",
+      "subtitle": "Clinical Ballon d'Or link-up striker clutching huge nights",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "finisher"
+      ]
+    },
+    {
+      "id": "luis-suarez",
+      "name": "Luis Suarez",
+      "subtitle": "Ferocious golden-boot striker scoring outrageous volleys",
+      "tier": 4,
+      "tags": [
+        "forward",
+        "finisher"
+      ]
+    },
+    {
+      "id": "sergio-ramos",
+      "name": "Sergio Ramos",
+      "subtitle": "Clutch ninety-third-minute header hero and fierce skipper",
+      "tier": 3,
+      "tags": [
+        "defender",
+        "captain"
+      ]
+    },
+    {
+      "id": "roberto-carlos",
+      "name": "Roberto Carlos",
+      "subtitle": "Thunderbolt left-back firing banana free-kicks from Mars",
+      "tier": 3,
+      "tags": [
+        "defender",
+        "power"
+      ]
+    },
+    {
+      "id": "kaka",
+      "name": "Kaka",
+      "subtitle": "Electric Ballon d'Or runner gliding past prime Milan rivals",
+      "tier": 3,
+      "tags": [
+        "midfielder",
+        "pace"
+      ]
+    },
+    {
+      "id": "wayne-rooney",
+      "name": "Wayne Rooney",
+      "subtitle": "Fierce street-fighter legend smashing overhead derby classics",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "workrate"
+      ]
+    },
+    {
+      "id": "didier-drogba",
+      "name": "Didier Drogba",
+      "subtitle": "Big-game Chelsea powerhouse bullying defenders in finals",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "physical"
+      ]
+    },
+    {
+      "id": "zlatan-ibrahimovic",
+      "name": "Zlatan Ibrahimovic",
+      "subtitle": "Acrobatic giant scoring bicycle kicks across four leagues",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "physical"
+      ]
+    },
+    {
+      "id": "kevin-de-bruyne",
+      "name": "Kevin De Bruyne",
+      "subtitle": "Laser-guided passer unlocking packed boxes effortlessly",
+      "tier": 3,
+      "tags": [
+        "midfielder",
+        "passing"
+      ]
+    },
+    {
+      "id": "mohamed-salah",
+      "name": "Mohamed Salah",
+      "subtitle": "Egyptian King rewriting Premier League wing scoring",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "pace"
+      ]
+    },
+    {
+      "id": "andrea-pirlo",
+      "name": "Andrea Pirlo",
+      "subtitle": "Cool-headed deep playmaker dictating games while strolling",
+      "tier": 3,
+      "tags": [
+        "midfielder",
+        "passing"
+      ]
+    },
+    {
+      "id": "robert-lewandowski",
+      "name": "Robert Lewandowski",
+      "subtitle": "Five-goals-in-nine-minutes striker owning penalty boxes",
+      "tier": 3,
+      "tags": [
+        "forward",
+        "finisher"
+      ]
+    },
+    {
+      "id": "steven-gerrard",
+      "name": "Steven Gerrard",
+      "subtitle": "Liverpool captain launching screaming distance rockets in finals",
+      "tier": 3,
+      "tags": [
+        "midfielder",
+        "captain"
+      ]
+    },
+    {
+      "id": "toni-kroos",
+      "name": "Toni Kroos",
+      "subtitle": "Ice-cold sniper controlling tempo with ninety-five accuracy",
+      "tier": 3,
+      "tags": [
+        "midfielder",
+        "passing"
+      ]
+    },
+    {
+      "id": "park-ji-sung",
+      "name": "Park Ji-sung",
+      "subtitle": "Three-lunged engine relentlessly shadowing superstar playmakers",
+      "tier": 2,
+      "tags": [
+        "midfielder",
+        "workrate"
+      ]
+    },
+    {
+      "id": "james-milner",
+      "name": "James Milner",
+      "subtitle": "Tireless utility veteran filling every pitch role cleanly",
+      "tier": 2,
+      "tags": [
+        "midfielder",
+        "versatile"
+      ]
+    },
+    {
+      "id": "olivier-giroud",
+      "name": "Olivier Giroud",
+      "subtitle": "Underrated scorpion-kick striker topping France scoring charts",
+      "tier": 2,
+      "tags": [
+        "forward",
+        "aerial"
+      ]
+    },
+    {
+      "id": "pepe-reina",
+      "name": "Pepe Reina",
+      "subtitle": "Vocal Spanish shot-stopper piling up clean sheets",
+      "tier": 2,
+      "tags": [
+        "goalkeeper",
+        "captain"
+      ]
+    },
+    {
+      "id": "juan-mata",
+      "name": "Juan Mata",
+      "subtitle": "Silky pocket playmaker threading calm final balls",
+      "tier": 2,
+      "tags": [
+        "midfielder",
+        "passing"
+      ]
+    },
+    {
+      "id": "erling-haaland",
+      "name": "Erling Haaland",
+      "subtitle": "Cyborg number nine shattering Premier League scoring marks",
+      "tier": 2,
+      "tags": [
+        "forward",
+        "finisher"
+      ]
+    },
+    {
+      "id": "virgil-van-dijk",
+      "name": "Virgil van Dijk",
+      "subtitle": "Towering aerial wall anchoring Liverpool backlines calmly",
+      "tier": 2,
+      "tags": [
+        "defender",
+        "captain"
+      ]
+    },
+    {
+      "id": "gareth-bale",
+      "name": "Gareth Bale",
+      "subtitle": "Supersonic Welsh winger launching unforgettable final overheads",
+      "tier": 2,
+      "tags": [
+        "forward",
+        "pace"
+      ]
+    },
+    {
+      "id": "n-golo-kante",
+      "name": "N'Golo Kante",
+      "subtitle": "Smiling midfield vacuum covering seventy percent of Earth",
+      "tier": 2,
+      "tags": [
+        "midfielder",
+        "workrate"
+      ]
+    },
+    {
+      "id": "jude-bellingham",
+      "name": "Jude Bellingham",
+      "subtitle": "Box-to-box prodigy stealing late Clasico winners calmly",
+      "tier": 2,
+      "tags": [
+        "midfielder",
+        "playmaker"
+      ]
+    },
+    {
+      "id": "harry-maguire",
+      "name": "Harry Maguire",
+      "subtitle": "Cult-meme slabhead captain balancing chaos and redemption",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "offside-uncle",
+      "name": "Sunday League Offside Guy",
+      "subtitle": "Camps permanently behind the opposing goalkeeper all match",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "flat-ball-sub",
+      "name": "The Flat-Ball Substitute",
+      "subtitle": "Brings one soggy half-inflated ball to kick-off",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "shin-guard-less",
+      "name": "Flip-Flop Winger",
+      "subtitle": "Refuses proper boots and slides into mud instantly",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "throw-in-foul",
+      "name": "Foul Throw Specialist",
+      "subtitle": "Lifts both heels off turf every single restart",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "corner-flag-fan",
+      "name": "Own-Goal Enthusiast",
+      "subtitle": "Buries bullet headers into the wrong home net",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
   ]
 }

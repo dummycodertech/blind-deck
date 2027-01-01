@@ -4,51 +4,523 @@
   "slug": "animals",
   "version": 1,
   "title": "Animals",
-  "description": "Draft five wild teammates blind to protect your camp or lead the pack.",
+  "description": "Draft five wild teammates blind to survive or defend camp.",
   "basis": "taste",
   "source": "curated",
   "modeType": "entity_pool",
-  "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
   "items": [
-    { "id": "african-elephant", "name": "African Elephant", "subtitle": "Largest living land mammal", "tier": 5, "tags": ["land", "heavy"] },
-    { "id": "orca", "name": "Orca", "subtitle": "Apex ocean hunter", "tier": 5, "tags": ["ocean", "pack"] },
-    { "id": "siberian-tiger", "name": "Siberian Tiger", "subtitle": "Solitary forest big cat", "tier": 5, "tags": ["land", "stealth"] },
-    { "id": "grizzly-bear", "name": "Grizzly Bear", "subtitle": "Heavy omnivore powerhouse", "tier": 5, "tags": ["land", "strength"] },
-    { "id": "saltwater-crocodile", "name": "Saltwater Crocodile", "subtitle": "Armored ambush reptile", "tier": 5, "tags": ["water", "ambush"] },
-    { "id": "polar-bear", "name": "Polar Bear", "subtitle": "Arctic apex predator", "tier": 5, "tags": ["arctic", "strength"] },
-    { "id": "hippopotamus", "name": "Hippopotamus", "subtitle": "River heavyweight", "tier": 5, "tags": ["water", "heavy"] },
-
-    { "id": "african-lion", "name": "African Lion", "subtitle": "Pride-living savanna cat", "tier": 4, "tags": ["land", "pack"] },
-    { "id": "silverback-gorilla", "name": "Silverback Gorilla", "subtitle": "Powerful forest primate", "tier": 4, "tags": ["land", "strength"] },
-    { "id": "white-rhino", "name": "White Rhinoceros", "subtitle": "Thick-skinned horned grazer", "tier": 4, "tags": ["land", "armor"] },
-    { "id": "great-white-shark", "name": "Great White Shark", "subtitle": "Fast open-ocean predator", "tier": 4, "tags": ["ocean", "stealth"] },
-    { "id": "golden-eagle", "name": "Golden Eagle", "subtitle": "High-altitude raptor", "tier": 4, "tags": ["air", "vision"] },
-    { "id": "jaguar", "name": "Jaguar", "subtitle": "River-swimming big cat", "tier": 4, "tags": ["jungle", "stealth"] },
-    { "id": "komodo-dragon", "name": "Komodo Dragon", "subtitle": "Island giant monitor lizard", "tier": 4, "tags": ["land", "reptile"] },
-    { "id": "honey-badger", "name": "Honey Badger", "subtitle": "Relentless thick-skinned burrower", "tier": 4, "tags": ["land", "tough"] },
-    { "id": "gray-wolf", "name": "Gray Wolf", "subtitle": "Endurance pack hunter", "tier": 4, "tags": ["land", "pack"] },
-
-    { "id": "cheetah", "name": "Cheetah", "subtitle": "Sprinter of open plains", "tier": 3, "tags": ["land", "speed"] },
-    { "id": "snow-leopard", "name": "Snow Leopard", "subtitle": "Mountain cliff climber", "tier": 3, "tags": ["mountain", "stealth"] },
-    { "id": "peregrine-falcon", "name": "Peregrine Falcon", "subtitle": "Fastest diving bird", "tier": 3, "tags": ["air", "speed"] },
-    { "id": "king-cobra", "name": "King Cobra", "subtitle": "Hooded forest serpent", "tier": 3, "tags": ["jungle", "reptile"] },
-    { "id": "bottlenose-dolphin", "name": "Bottlenose Dolphin", "subtitle": "Social echolocating swimmer", "tier": 3, "tags": ["ocean", "smart"] },
-    { "id": "giant-octopus", "name": "Giant Pacific Octopus", "subtitle": "Camouflaging escape artist", "tier": 3, "tags": ["ocean", "smart"] },
-    { "id": "wolverine-animal", "name": "Wolverine", "subtitle": "Stocky northern scavenger", "tier": 3, "tags": ["arctic", "tough"] },
-    { "id": "ostrich", "name": "Ostrich", "subtitle": "Tall fast-running bird", "tier": 3, "tags": ["land", "speed"] },
-    { "id": "chimpanzee", "name": "Chimpanzee", "subtitle": "Tool-using troop primate", "tier": 3, "tags": ["jungle", "smart"] },
-    { "id": "capybara", "name": "Capybara", "subtitle": "Calm riverside rodent", "tier": 3, "tags": ["water", "calm"] },
-
-    { "id": "koala", "name": "Koala", "subtitle": "Sleepy eucalyptus browser", "tier": 2, "tags": ["tree", "slow"] },
-    { "id": "three-toed-sloth", "name": "Three-Toed Sloth", "subtitle": "Unhurried canopy climber", "tier": 2, "tags": ["tree", "slow"] },
-    { "id": "red-panda", "name": "Red Panda", "subtitle": "Fluffy bamboo forager", "tier": 2, "tags": ["tree", "small"] },
-    { "id": "penguin", "name": "Emperor Penguin", "subtitle": "Waddling coastal diver", "tier": 2, "tags": ["arctic", "water"] },
-    { "id": "chameleon", "name": "Chameleon", "subtitle": "Color-shifting branch dweller", "tier": 2, "tags": ["tree", "stealth"] },
-
-    { "id": "angry-pigeon", "name": "Parking-Lot Pigeon", "subtitle": "Demands fries and yields zero courage", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "house-mosquito", "name": "Single Bedroom Mosquito", "subtitle": "Zero combat force, infinite buzzing", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "wet-sock-goldfish", "name": "Bowl Goldfish", "subtitle": "Cannot survive three steps out of the jar", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "sleepy-hamster", "name": "Wheel-Obsessed Hamster", "subtitle": "Runs three miles without moving an inch", "tier": 1, "sabotage": true, "tags": ["trap"] },
-    { "id": "confused-duck", "name": "Inflatable Pool Duck", "subtitle": "Slowly loses air in light wind", "tier": 1, "sabotage": true, "tags": ["trap"] }
+    {
+      "id": "african-elephant",
+      "name": "African Elephant",
+      "subtitle": "Six-ton armored giant flattening trees without slowing down",
+      "tier": 5,
+      "tags": [
+        "land",
+        "heavy"
+      ]
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "subtitle": "Genius ocean apex predator coordinating lethal pod ambushes",
+      "tier": 5,
+      "tags": [
+        "ocean",
+        "pack"
+      ]
+    },
+    {
+      "id": "siberian-tiger",
+      "name": "Siberian Tiger",
+      "subtitle": "Massive solitary snow cat built for silent takedowns",
+      "tier": 5,
+      "tags": [
+        "land",
+        "stealth"
+      ]
+    },
+    {
+      "id": "grizzly-bear",
+      "name": "Grizzly Bear",
+      "subtitle": "Relentless forest powerhouse shrugging off brutal claws easily",
+      "tier": 5,
+      "tags": [
+        "land",
+        "strength"
+      ]
+    },
+    {
+      "id": "saltwater-crocodile",
+      "name": "Saltwater Crocodile",
+      "subtitle": "Armored prehistoric reptile locking jaws with crushing force",
+      "tier": 5,
+      "tags": [
+        "water",
+        "ambush"
+      ]
+    },
+    {
+      "id": "polar-bear",
+      "name": "Polar Bear",
+      "subtitle": "Tireless Arctic hunter weighing over half a ton",
+      "tier": 5,
+      "tags": [
+        "arctic",
+        "strength"
+      ]
+    },
+    {
+      "id": "hippopotamus",
+      "name": "Hippopotamus",
+      "subtitle": "Short-tempered river tank sporting dagger-length bottom tusks",
+      "tier": 5,
+      "tags": [
+        "water",
+        "heavy"
+      ]
+    },
+    {
+      "id": "bengal-tiger",
+      "name": "Bengal Tiger",
+      "subtitle": "Jungle sovereign combining blistering ambush speed and power",
+      "tier": 5,
+      "tags": [
+        "jungle",
+        "stealth"
+      ]
+    },
+    {
+      "id": "blue-whale",
+      "name": "Blue Whale",
+      "subtitle": "Largest creature ever living across Earth's deep oceans",
+      "tier": 5,
+      "tags": [
+        "ocean",
+        "heavy"
+      ]
+    },
+    {
+      "id": "black-mamba",
+      "name": "Black Mamba",
+      "subtitle": "Terrifyingly fast venomous serpent striking at sprinting pace",
+      "tier": 5,
+      "tags": [
+        "land",
+        "venom"
+      ]
+    },
+    {
+      "id": "african-lion",
+      "name": "African Lion",
+      "subtitle": "Savanna king dominating plains with coordinated pride strength",
+      "tier": 4,
+      "tags": [
+        "land",
+        "pack"
+      ]
+    },
+    {
+      "id": "silverback-gorilla",
+      "name": "Silverback Gorilla",
+      "subtitle": "Muscular troop protector possessing staggering upper-body power",
+      "tier": 4,
+      "tags": [
+        "land",
+        "strength"
+      ]
+    },
+    {
+      "id": "white-rhino",
+      "name": "White Rhinoceros",
+      "subtitle": "Thick-plated charging juggernaut tipping scales past two tons",
+      "tier": 4,
+      "tags": [
+        "land",
+        "armor"
+      ]
+    },
+    {
+      "id": "great-white-shark",
+      "name": "Great White Shark",
+      "subtitle": "Torpedo-shaped ambush hunter slicing seas with serrated teeth",
+      "tier": 4,
+      "tags": [
+        "ocean",
+        "stealth"
+      ]
+    },
+    {
+      "id": "golden-eagle",
+      "name": "Golden Eagle",
+      "subtitle": "Razor-taloned mountain raptor snatching prey off cliffsides",
+      "tier": 4,
+      "tags": [
+        "air",
+        "vision"
+      ]
+    },
+    {
+      "id": "jaguar",
+      "name": "Jaguar",
+      "subtitle": "Compact river cat boasting skull-crushing bite pressure",
+      "tier": 4,
+      "tags": [
+        "jungle",
+        "stealth"
+      ]
+    },
+    {
+      "id": "komodo-dragon",
+      "name": "Komodo Dragon",
+      "subtitle": "Island giant lizard tracking prey with venomous bites",
+      "tier": 4,
+      "tags": [
+        "land",
+        "reptile"
+      ]
+    },
+    {
+      "id": "honey-badger",
+      "name": "Honey Badger",
+      "subtitle": "Fearless thick-skinned menace picking fights with adult lions",
+      "tier": 4,
+      "tags": [
+        "land",
+        "tough"
+      ]
+    },
+    {
+      "id": "gray-wolf",
+      "name": "Gray Wolf",
+      "subtitle": "Endurance pack tactician wearing down massive woodland prey",
+      "tier": 4,
+      "tags": [
+        "land",
+        "pack"
+      ]
+    },
+    {
+      "id": "moose",
+      "name": "Moose",
+      "subtitle": "Towering antlered colossus trampling cars without blinking",
+      "tier": 4,
+      "tags": [
+        "land",
+        "heavy"
+      ]
+    },
+    {
+      "id": "cape-buffalo",
+      "name": "Cape Buffalo",
+      "subtitle": "Relentless herd brawler known as Africa's Black Death",
+      "tier": 4,
+      "tags": [
+        "land",
+        "armor"
+      ]
+    },
+    {
+      "id": "harpy-eagle",
+      "name": "Harpy Eagle",
+      "subtitle": "Canopy titan clutching grizzly-sized talons through rainforest air",
+      "tier": 4,
+      "tags": [
+        "air",
+        "strength"
+      ]
+    },
+    {
+      "id": "cheetah",
+      "name": "Cheetah",
+      "subtitle": "Blazing open-plains sprinter clocking seventy miles per hour",
+      "tier": 3,
+      "tags": [
+        "land",
+        "speed"
+      ]
+    },
+    {
+      "id": "snow-leopard",
+      "name": "Snow Leopard",
+      "subtitle": "Ghostly mountain climber leaping effortlessly across vertical cliffs",
+      "tier": 3,
+      "tags": [
+        "mountain",
+        "stealth"
+      ]
+    },
+    {
+      "id": "peregrine-falcon",
+      "name": "Peregrine Falcon",
+      "subtitle": "Sky missile stooping faster than any Formula car",
+      "tier": 3,
+      "tags": [
+        "air",
+        "speed"
+      ]
+    },
+    {
+      "id": "king-cobra",
+      "name": "King Cobra",
+      "subtitle": "Towering hooded snake smart enough to hunt cobras",
+      "tier": 3,
+      "tags": [
+        "jungle",
+        "reptile"
+      ]
+    },
+    {
+      "id": "bottlenose-dolphin",
+      "name": "Bottlenose Dolphin",
+      "subtitle": "Razor-smart ocean strategist communicating via sonar clicks",
+      "tier": 3,
+      "tags": [
+        "ocean",
+        "smart"
+      ]
+    },
+    {
+      "id": "giant-octopus",
+      "name": "Giant Pacific Octopus",
+      "subtitle": "Shape-shifting escape genius sporting three pumping hearts",
+      "tier": 3,
+      "tags": [
+        "ocean",
+        "smart"
+      ]
+    },
+    {
+      "id": "wolverine-animal",
+      "name": "Wolverine",
+      "subtitle": "Ferocious compact brawler chasing grizzly bears off dinners",
+      "tier": 3,
+      "tags": [
+        "arctic",
+        "tough"
+      ]
+    },
+    {
+      "id": "ostrich",
+      "name": "Ostrich",
+      "subtitle": "Giant flightless runner packing bone-snapping forward kicks",
+      "tier": 3,
+      "tags": [
+        "land",
+        "speed"
+      ]
+    },
+    {
+      "id": "chimpanzee",
+      "name": "Chimpanzee",
+      "subtitle": "Clever tool-using troop fighter with deceptive compact strength",
+      "tier": 3,
+      "tags": [
+        "jungle",
+        "smart"
+      ]
+    },
+    {
+      "id": "capybara",
+      "name": "Capybara",
+      "subtitle": "Unbothered riverside diplomat befriending crocodiles without fear",
+      "tier": 3,
+      "tags": [
+        "water",
+        "calm"
+      ]
+    },
+    {
+      "id": "cassowary",
+      "name": "Cassowary",
+      "subtitle": "Modern raptor hiding dagger talons under glossy feathers",
+      "tier": 3,
+      "tags": [
+        "jungle",
+        "bird"
+      ]
+    },
+    {
+      "id": "spotted-hyena",
+      "name": "Spotted Hyena",
+      "subtitle": "Tireless bone-crushing pack hunter stealing fresh lion kills",
+      "tier": 3,
+      "tags": [
+        "land",
+        "pack"
+      ]
+    },
+    {
+      "id": "koala",
+      "name": "Koala",
+      "subtitle": "Sleepy eucalyptus napper spending twenty hours upside down",
+      "tier": 2,
+      "tags": [
+        "tree",
+        "cute"
+      ]
+    },
+    {
+      "id": "three-toed-sloth",
+      "name": "Three-Toed Sloth",
+      "subtitle": "Moss-covered canopy legend moving in geological slow motion",
+      "tier": 2,
+      "tags": [
+        "tree",
+        "slow"
+      ]
+    },
+    {
+      "id": "red-panda",
+      "name": "Red Panda",
+      "subtitle": "Fluffy bamboo acrobat intimidating predators with tiny arms",
+      "tier": 2,
+      "tags": [
+        "tree",
+        "cute"
+      ]
+    },
+    {
+      "id": "penguin",
+      "name": "Emperor Penguin",
+      "subtitle": "Tuxedoed ice diver braving sub-zero storms in huddles",
+      "tier": 2,
+      "tags": [
+        "arctic",
+        "water"
+      ]
+    },
+    {
+      "id": "chameleon",
+      "name": "Chameleon",
+      "subtitle": "Color-shifting branch watcher aiming independent turret eyeballs",
+      "tier": 2,
+      "tags": [
+        "tree",
+        "stealth"
+      ]
+    },
+    {
+      "id": "kangaroo",
+      "name": "Kangaroo",
+      "subtitle": "Spring-loaded desert boxer bouncing sideways to double kick",
+      "tier": 2,
+      "tags": [
+        "land",
+        "brawler"
+      ]
+    },
+    {
+      "id": "electric-eel",
+      "name": "Electric Eel",
+      "subtitle": "Amazonian zap-tube unleashing eight-hundred-volt water stun shocks",
+      "tier": 2,
+      "tags": [
+        "water",
+        "energy"
+      ]
+    },
+    {
+      "id": "mantis-shrimp",
+      "name": "Mantis Shrimp",
+      "subtitle": "Tiny rainbow boxer punching fast enough to boil water",
+      "tier": 2,
+      "tags": [
+        "ocean",
+        "speed"
+      ]
+    },
+    {
+      "id": "golden-retriever",
+      "name": "Golden Retriever",
+      "subtitle": "Unconditional camp morale booster zeroing out enemy hostility",
+      "tier": 2,
+      "tags": [
+        "pet",
+        "cute"
+      ]
+    },
+    {
+      "id": "porcupine",
+      "name": "Porcupine",
+      "subtitle": "Walking pincushion punishing greedy bites with barbed quills",
+      "tier": 2,
+      "tags": [
+        "land",
+        "armor"
+      ]
+    },
+    {
+      "id": "quokka",
+      "name": "Quokka",
+      "subtitle": "Perpetually smiling fuzzball walking straight into selfie danger",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "cute"
+      ]
+    },
+    {
+      "id": "angry-pigeon",
+      "name": "Parking-Lot Pigeon",
+      "subtitle": "Demands dropped fries while offering zero combat courage",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "house-mosquito",
+      "name": "Single Bedroom Mosquito",
+      "subtitle": "Zero battlefield power paired with infinite midnight buzzing",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "wet-sock-goldfish",
+      "name": "Bowl Goldfish",
+      "subtitle": "Cannot survive three steps outside its glass jar",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "sleepy-hamster",
+      "name": "Wheel-Obsessed Hamster",
+      "subtitle": "Sprints three full miles without advancing one inch",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "confused-duck",
+      "name": "Inflatable Pool Duck",
+      "subtitle": "Slowly loses air during a light backyard breeze",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
   ]
 }

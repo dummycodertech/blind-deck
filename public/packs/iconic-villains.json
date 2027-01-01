@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "iconic-villains",
+  "slug": "iconic-villains",
+  "version": 1,
+  "title": "Iconic Villains",
+  "description": "Draft five legendary villains blind—pray they don't betray you.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "darth-vader",
+      "name": "Darth Vader",
+      "subtitle": "Heavy-breathing dark lord casting cinema's longest armored shadow",
+      "tier": 5,
+      "tags": [
+        "movies",
+        "scifi"
+      ]
+    },
+    {
+      "id": "the-joker",
+      "name": "The Joker",
+      "subtitle": "Laughing agent of chaos testing Gotham's darkest limits",
+      "tier": 5,
+      "tags": [
+        "comics",
+        "movies"
+      ]
+    },
+    {
+      "id": "thanos",
+      "name": "Thanos",
+      "subtitle": "Mad Titan snapping half the universe into dust",
+      "tier": 5,
+      "tags": [
+        "comics",
+        "movies"
+      ]
+    },
+    {
+      "id": "voldemort",
+      "name": "Voldemort",
+      "subtitle": "He-Who-Must-Not-Be-Named terrorizing wizards with dark magic",
+      "tier": 5,
+      "tags": [
+        "movies",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "sauron",
+      "name": "Sauron",
+      "subtitle": "All-seeing Eye forging one Ring to rule Middle-earth",
+      "tier": 5,
+      "tags": [
+        "movies",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "magneto",
+      "name": "Magneto",
+      "subtitle": "Compelling mutant revolutionary bending steel and moral lines",
+      "tier": 5,
+      "tags": [
+        "comics",
+        "mutant"
+      ]
+    },
+    {
+      "id": "doctor-doom",
+      "name": "Doctor Doom",
+      "subtitle": "Armored sorcerer monarch rivaling gods with pure ego",
+      "tier": 5,
+      "tags": [
+        "comics",
+        "magic"
+      ]
+    },
+    {
+      "id": "homelander",
+      "name": "Homelander",
+      "subtitle": "Smiling corporate god hiding terrifyingly fragile violent rage",
+      "tier": 5,
+      "tags": [
+        "tv",
+        "superhero"
+      ]
+    },
+    {
+      "id": "madara-uchiha",
+      "name": "Madara Uchiha",
+      "subtitle": "Legendary ninja boss dropping twin meteors without blinking",
+      "tier": 5,
+      "tags": [
+        "anime",
+        "ninja"
+      ]
+    },
+    {
+      "id": "gabbar-singh",
+      "name": "Gabbar Singh",
+      "subtitle": "Laughing dacoit legend delivering Bollywood's most immortal threats",
+      "tier": 5,
+      "tags": [
+        "bollywood",
+        "classic"
+      ]
+    },
+    {
+      "id": "frieza",
+      "name": "Frieza",
+      "subtitle": "Polite galactic emperor wiping out planets for sport",
+      "tier": 4,
+      "tags": [
+        "anime",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "sosuke-aizen",
+      "name": "Sosuke Aizen",
+      "subtitle": "Slick strategist claiming every betrayal was his plan",
+      "tier": 4,
+      "tags": [
+        "anime",
+        "mastermind"
+      ]
+    },
+    {
+      "id": "ryomen-sukuna",
+      "name": "Ryomen Sukuna",
+      "subtitle": "King of Curses shredding cities with malevolent grins",
+      "tier": 4,
+      "tags": [
+        "anime",
+        "demon"
+      ]
+    },
+    {
+      "id": "dio-brando",
+      "name": "Dio Brando",
+      "subtitle": "Theatrical vampire villain stopping time just to flex",
+      "tier": 4,
+      "tags": [
+        "anime",
+        "meme"
+      ]
+    },
+    {
+      "id": "griffith",
+      "name": "Griffith",
+      "subtitle": "Angelic mercenary betraying everyone closest for one dream",
+      "tier": 4,
+      "tags": [
+        "anime",
+        "dark"
+      ]
+    },
+    {
+      "id": "light-yagami",
+      "name": "Light Yagami",
+      "subtitle": "God-complex prodigy turning a notebook into mass terror",
+      "tier": 4,
+      "tags": [
+        "anime",
+        "mastermind"
+      ]
+    },
+    {
+      "id": "gus-fring",
+      "name": "Gus Fring",
+      "subtitle": "Polite chicken-chain mogul hiding ruthless cartel ice coldness",
+      "tier": 4,
+      "tags": [
+        "tv",
+        "crime"
+      ]
+    },
+    {
+      "id": "walter-white",
+      "name": "Walter White",
+      "subtitle": "Chemistry teacher morphing into meth empire kingpin Heisenberg",
+      "tier": 4,
+      "tags": [
+        "tv",
+        "crime"
+      ]
+    },
+    {
+      "id": "hans-landa",
+      "name": "Hans Landa",
+      "subtitle": "Charming polyglot detective radiating chilling dread every sentence",
+      "tier": 4,
+      "tags": [
+        "movies",
+        "thriller"
+      ]
+    },
+    {
+      "id": "hannibal-lecter",
+      "name": "Hannibal Lecter",
+      "subtitle": "Refined psychiatrist delivering terrifying elegance from behind glass",
+      "tier": 4,
+      "tags": [
+        "movies",
+        "horror"
+      ]
+    },
+    {
+      "id": "anton-chigurh",
+      "name": "Anton Chigurh",
+      "subtitle": "Coin-flipping unstoppable hitman embodying cold silent fate",
+      "tier": 4,
+      "tags": [
+        "movies",
+        "thriller"
+      ]
+    },
+    {
+      "id": "sephiroth",
+      "name": "Sephiroth",
+      "subtitle": "Silver-haired fallen hero descending to haunting choir chords",
+      "tier": 4,
+      "tags": [
+        "gaming",
+        "swordsman"
+      ]
+    },
+    {
+      "id": "pain-nagato",
+      "name": "Pain (Nagato)",
+      "subtitle": "Six-bodied Akatsuki leader preaching destruction across Konoha",
+      "tier": 3,
+      "tags": [
+        "anime",
+        "ninja"
+      ]
+    },
+    {
+      "id": "meruem",
+      "name": "Meruem",
+      "subtitle": "Philosophical Chimera Ant king unmatched in raw power",
+      "tier": 3,
+      "tags": [
+        "anime",
+        "monster"
+      ]
+    },
+    {
+      "id": "bowser",
+      "name": "Bowser",
+      "subtitle": "Fire-breathing Koopa king kidnapping royalty across every console",
+      "tier": 3,
+      "tags": [
+        "gaming",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "ganondorf",
+      "name": "Ganondorf",
+      "subtitle": "Demon King of Power endlessly resurrecting to conquer Hyrule",
+      "tier": 3,
+      "tags": [
+        "gaming",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "vaas-montenegro",
+      "name": "Vaas Montenegro",
+      "subtitle": "Pirate psycho teaching players the definition of insanity",
+      "tier": 3,
+      "tags": [
+        "gaming",
+        "action"
+      ]
+    },
+    {
+      "id": "glados",
+      "name": "GLaDOS",
+      "subtitle": "Passive-aggressive lab AI roasting players with deadly portals",
+      "tier": 3,
+      "tags": [
+        "gaming",
+        "scifi"
+      ]
+    },
+    {
+      "id": "tywin-lannister",
+      "name": "Tywin Lannister",
+      "subtitle": "Ruthless patriarch commanding Westeros rooms without raising voice",
+      "tier": 3,
+      "tags": [
+        "tv",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "agent-smith",
+      "name": "Agent Smith",
+      "subtitle": "Suit-clad multiplying virus despising humanity inside the Matrix",
+      "tier": 3,
+      "tags": [
+        "movies",
+        "scifi"
+      ]
+    },
+    {
+      "id": "davy-jones",
+      "name": "Davy Jones",
+      "subtitle": "Tentacle-bearded sea captain collecting cursed ocean-floor souls",
+      "tier": 3,
+      "tags": [
+        "movies",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "scar",
+      "name": "Scar",
+      "subtitle": "Envious Shakespearean lion plotting history's cruelest animated betrayal",
+      "tier": 3,
+      "tags": [
+        "movies",
+        "animation"
+      ]
+    },
+    {
+      "id": "tai-lung",
+      "name": "Tai Lung",
+      "subtitle": "Relentless snow leopard escaping prison solely through nerve strikes",
+      "tier": 3,
+      "tags": [
+        "movies",
+        "animation"
+      ]
+    },
+    {
+      "id": "omni-man",
+      "name": "Omni-Man",
+      "subtitle": "Mustachioed Superman twist hiding brutal Viltrumite conquest orders",
+      "tier": 3,
+      "tags": [
+        "comics",
+        "tv"
+      ]
+    },
+    {
+      "id": "loki",
+      "name": "Loki",
+      "subtitle": "Silver-tongued God of Mischief stealing scenes and thrones",
+      "tier": 2,
+      "tags": [
+        "comics",
+        "movies"
+      ]
+    },
+    {
+      "id": "green-goblin",
+      "name": "Green Goblin",
+      "subtitle": "Glider-riding madman tormenting Spider-Man with pumpkin bombs",
+      "tier": 2,
+      "tags": [
+        "comics",
+        "movies"
+      ]
+    },
+    {
+      "id": "venom",
+      "name": "Venom",
+      "subtitle": "Tooth-filled alien symbiote turning bitter rivalry into antihero chaos",
+      "tier": 2,
+      "tags": [
+        "comics",
+        "movies"
+      ]
+    },
+    {
+      "id": "lex-luthor",
+      "name": "Lex Luthor",
+      "subtitle": "Bald billionaire genius fueled purely by petty Superman jealousy",
+      "tier": 2,
+      "tags": [
+        "comics",
+        "mastermind"
+      ]
+    },
+    {
+      "id": "darkseid",
+      "name": "Darkseid",
+      "subtitle": "Stone-faced cosmic tyrant firing undodgeable Omega Beams",
+      "tier": 2,
+      "tags": [
+        "comics",
+        "cosmic"
+      ]
+    },
+    {
+      "id": "reverse-flash",
+      "name": "Reverse-Flash",
+      "subtitle": "Time-traveling hater rewriting history purely to ruin Barry",
+      "tier": 2,
+      "tags": [
+        "comics",
+        "speed"
+      ]
+    },
+    {
+      "id": "vecna",
+      "name": "Vecna",
+      "subtitle": "Upside Down lich cursing teens through haunting grandfather clocks",
+      "tier": 2,
+      "tags": [
+        "tv",
+        "horror"
+      ]
+    },
+    {
+      "id": "handsome-jack",
+      "name": "Handsome Jack",
+      "subtitle": "Smug corporate psycho believing he's Pandora's actual hero",
+      "tier": 2,
+      "tags": [
+        "gaming",
+        "comedy"
+      ]
+    },
+    {
+      "id": "albert-wesker",
+      "name": "Albert Wesker",
+      "subtitle": "Sunglasses-at-night supervillain dashing in slick Matrix dodges",
+      "tier": 2,
+      "tags": [
+        "gaming",
+        "horror"
+      ]
+    },
+    {
+      "id": "lord-shen",
+      "name": "Lord Shen",
+      "subtitle": "Blade-feathered peacock weaponizing fireworks for stylish genocide",
+      "tier": 2,
+      "tags": [
+        "movies",
+        "animation"
+      ]
+    },
+    {
+      "id": "syndrome",
+      "name": "Syndrome",
+      "subtitle": "Bitter fanboy proving capes cause absurd turbine accidents",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "movies",
+        "animation"
+      ]
+    },
+    {
+      "id": "mogambo",
+      "name": "Mogambo",
+      "subtitle": "Acid-pool dictator smiling broadly whenever everything finally works",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "bollywood",
+        "classic"
+      ]
+    },
+    {
+      "id": "kaancha-cheena",
+      "name": "Kaancha Cheena",
+      "subtitle": "Bald island kingpin turning Mandwa into menacing nightmare",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "bollywood",
+        "crime"
+      ]
+    },
+    {
+      "id": "shakaal",
+      "name": "Shakaal",
+      "subtitle": "Classic Bollywood Bond villain feeding rivals to hungry crocodiles",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "bollywood",
+        "classic"
+      ]
+    },
+    {
+      "id": "doofenshmirtz",
+      "name": "Dr. Heinz Doofenshmirtz",
+      "subtitle": "Lovable dad building absurd Inators defeated by a platypus",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "team-rocket",
+      "name": "Team Rocket",
+      "subtitle": "Blasting off again every single episode for twenty years",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

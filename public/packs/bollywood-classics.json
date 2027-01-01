@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "bollywood-classics",
+  "slug": "bollywood-classics",
+  "version": 1,
+  "title": "Bollywood Classics",
+  "description": "Lock five iconic Hindi films blind—no rewrites at the box office.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "3-idiots",
+      "name": "3 Idiots",
+      "subtitle": "Heartfelt campus masterpiece mocking rat-race pressure with laughs",
+      "tier": 5,
+      "tags": [
+        "comedy",
+        "drama"
+      ]
+    },
+    {
+      "id": "sholay",
+      "name": "Sholay",
+      "subtitle": "Immortal dacoit western birthing Bollywood's most quoted villains",
+      "tier": 5,
+      "tags": [
+        "action",
+        "classic"
+      ]
+    },
+    {
+      "id": "ddlj",
+      "name": "Dilwale Dulhania Le Jayenge",
+      "subtitle": "Train-door romance running decades straight inside Mumbai theaters",
+      "tier": 5,
+      "tags": [
+        "romance",
+        "classic"
+      ]
+    },
+    {
+      "id": "dangal",
+      "name": "Dangal",
+      "subtitle": "Roaring wrestling drama shattering every global box-office ceiling",
+      "tier": 5,
+      "tags": [
+        "sports",
+        "drama"
+      ]
+    },
+    {
+      "id": "lagaan",
+      "name": "Lagaan",
+      "subtitle": "Oscar-nominated village cricket rebellion against British rule",
+      "tier": 5,
+      "tags": [
+        "sports",
+        "classic"
+      ]
+    },
+    {
+      "id": "gangs-of-wasseypur",
+      "name": "Gangs of Wasseypur",
+      "subtitle": "Savage coal-mafia saga rewriting gritty Indian crime filmmaking",
+      "tier": 5,
+      "tags": [
+        "crime",
+        "classic"
+      ]
+    },
+    {
+      "id": "znmd",
+      "name": "Zindagi Na Milegi Dobara",
+      "subtitle": "Sunlit Spain road trip sparking thousands of group chats",
+      "tier": 5,
+      "tags": [
+        "drama",
+        "friendship"
+      ]
+    },
+    {
+      "id": "hera-pheri",
+      "name": "Hera Pheri",
+      "subtitle": "Legendary ransom-mixup trio gifting endless eternal Indian memes",
+      "tier": 5,
+      "tags": [
+        "comedy",
+        "classic"
+      ]
+    },
+    {
+      "id": "chak-de-india",
+      "name": "Chak De! India",
+      "subtitle": "Spine-tingling seventy-minute speech turning underdogs into world champs",
+      "tier": 5,
+      "tags": [
+        "sports",
+        "drama"
+      ]
+    },
+    {
+      "id": "taare-zameen-par",
+      "name": "Taare Zameen Par",
+      "subtitle": "Tender classroom story bringing entire theaters quietly to tears",
+      "tier": 5,
+      "tags": [
+        "drama",
+        "classic"
+      ]
+    },
+    {
+      "id": "phir-hera-pheri",
+      "name": "Phir Hera Pheri",
+      "subtitle": "Double-money madness packing more memes per minute than cinema",
+      "tier": 4,
+      "tags": [
+        "comedy",
+        "classic"
+      ]
+    },
+    {
+      "id": "rang-de-basanti",
+      "name": "Rang De Basanti",
+      "subtitle": "Revolutionary college anthem igniting fierce modern civic pride",
+      "tier": 4,
+      "tags": [
+        "drama",
+        "classic"
+      ]
+    },
+    {
+      "id": "swades",
+      "name": "Swades",
+      "subtitle": "Quietly breathtaking homecoming drama featuring SRK's finest performance",
+      "tier": 4,
+      "tags": [
+        "drama",
+        "classic"
+      ]
+    },
+    {
+      "id": "munna-bhai-mbbs",
+      "name": "Munna Bhai M.B.B.S.",
+      "subtitle": "Warm goon-turned-doctor comedy inventing Jadoo Ki Jhappi therapy",
+      "tier": 4,
+      "tags": [
+        "comedy",
+        "drama"
+      ]
+    },
+    {
+      "id": "pk",
+      "name": "PK",
+      "subtitle": "Wide-eyed alien questioning blind faith with sharp gentle humor",
+      "tier": 4,
+      "tags": [
+        "comedy",
+        "scifi"
+      ]
+    },
+    {
+      "id": "yeh-jawaani-hai-deewani",
+      "name": "Yeh Jawaani Hai Deewani",
+      "subtitle": "Manali trekking romance becoming every twenty-something's comfort film",
+      "tier": 4,
+      "tags": [
+        "romance",
+        "drama"
+      ]
+    },
+    {
+      "id": "jab-we-met",
+      "name": "Jab We Met",
+      "subtitle": "Breezy train-missed romance powered by iconic talkative Geet",
+      "tier": 4,
+      "tags": [
+        "romance",
+        "comedy"
+      ]
+    },
+    {
+      "id": "andhadhun",
+      "name": "Andhadhun",
+      "subtitle": "Wild blind-pianist thriller flipping murder twists every ten minutes",
+      "tier": 4,
+      "tags": [
+        "thriller",
+        "crime"
+      ]
+    },
+    {
+      "id": "drishyam",
+      "name": "Drishyam",
+      "subtitle": "October-second alibi genius outsmarting fierce police interrogations coldly",
+      "tier": 4,
+      "tags": [
+        "thriller",
+        "crime"
+      ]
+    },
+    {
+      "id": "tumbbad",
+      "name": "Tumbbad",
+      "subtitle": "Rain-soaked mythic greed horror dazzling critics with craft",
+      "tier": 4,
+      "tags": [
+        "horror",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "dil-chahta-hai",
+      "name": "Dil Chahta Hai",
+      "subtitle": "Goa-trip trendsetter redefining modern urban Bollywood friendship films",
+      "tier": 4,
+      "tags": [
+        "drama",
+        "friendship"
+      ]
+    },
+    {
+      "id": "12th-fail",
+      "name": "12th Fail",
+      "subtitle": "Grit-soaked UPSC underdog journey inspiring theaters across India",
+      "tier": 4,
+      "tags": [
+        "drama",
+        "biopic"
+      ]
+    },
+    {
+      "id": "bajrangi-bhaijaan",
+      "name": "Bajrangi Bhaijaan",
+      "subtitle": "Big-hearted cross-border journey warming even the coldest cynics",
+      "tier": 3,
+      "tags": [
+        "drama",
+        "adventure"
+      ]
+    },
+    {
+      "id": "kal-ho-naa-ho",
+      "name": "Kal Ho Naa Ho",
+      "subtitle": "New York romcom turning every soundtrack replay into tears",
+      "tier": 3,
+      "tags": [
+        "romance",
+        "drama"
+      ]
+    },
+    {
+      "id": "k3g",
+      "name": "Kabhi Khushi Kabhie Gham",
+      "subtitle": "Maximum-drama family extravaganza overflowing with iconic helicopter entries",
+      "tier": 3,
+      "tags": [
+        "drama",
+        "family"
+      ]
+    },
+    {
+      "id": "kkhh",
+      "name": "Kuch Kuch Hota Hai",
+      "subtitle": "Nostalgic nineties love triangle ruling every millennial childhood",
+      "tier": 3,
+      "tags": [
+        "romance",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "barfi",
+      "name": "Barfi!",
+      "subtitle": "Whimsical Darjeeling gem bursting with tender silent charm",
+      "tier": 3,
+      "tags": [
+        "drama",
+        "romance"
+      ]
+    },
+    {
+      "id": "rockstar",
+      "name": "Rockstar",
+      "subtitle": "Raw heartbreak anthem album lifting Imtiaz Ali's turbulent tragedy",
+      "tier": 3,
+      "tags": [
+        "music",
+        "drama"
+      ]
+    },
+    {
+      "id": "queen",
+      "name": "Queen",
+      "subtitle": "Solo Paris-Amsterdam honeymoon spark igniting joyous self-discovery",
+      "tier": 3,
+      "tags": [
+        "comedy",
+        "drama"
+      ]
+    },
+    {
+      "id": "kahaani",
+      "name": "Kahaani",
+      "subtitle": "Sweaty Kolkata mystery delivering one razor-sharp finale twist",
+      "tier": 3,
+      "tags": [
+        "thriller",
+        "mystery"
+      ]
+    },
+    {
+      "id": "gully-boy",
+      "name": "Gully Boy",
+      "subtitle": "Electric Mumbai rap hustle roaring Apna Time Aayega globally",
+      "tier": 3,
+      "tags": [
+        "music",
+        "drama"
+      ]
+    },
+    {
+      "id": "bhaag-milkha-bhaag",
+      "name": "Bhaag Milkha Bhaag",
+      "subtitle": "Blistering Flying Sikh biopic surging with stadium triumph",
+      "tier": 3,
+      "tags": [
+        "sports",
+        "biopic"
+      ]
+    },
+    {
+      "id": "uri",
+      "name": "Uri: The Surgical Strike",
+      "subtitle": "Taut military thriller immortalizing How's The Josh across crowds",
+      "tier": 3,
+      "tags": [
+        "action",
+        "thriller"
+      ]
+    },
+    {
+      "id": "stree",
+      "name": "Stree",
+      "subtitle": "Hilarious horror-comedy making O Stree Kal Aana iconic",
+      "tier": 3,
+      "tags": [
+        "horror",
+        "comedy"
+      ]
+    },
+    {
+      "id": "tamasha",
+      "name": "Tamasha",
+      "subtitle": "Poetic identity-crisis romance turning into cult favorite later",
+      "tier": 2,
+      "tags": [
+        "romance",
+        "drama"
+      ]
+    },
+    {
+      "id": "shershaah",
+      "name": "Shershaah",
+      "subtitle": "Stirring Kargil war tribute honoring Vikram Batra gracefully",
+      "tier": 2,
+      "tags": [
+        "biopic",
+        "action"
+      ]
+    },
+    {
+      "id": "bhool-bhulaiyaa",
+      "name": "Bhool Bhulaiyaa",
+      "subtitle": "Mansion mystery mixing Akshay comedy with spooky Manjulika chills",
+      "tier": 2,
+      "tags": [
+        "horror",
+        "comedy"
+      ]
+    },
+    {
+      "id": "welcome",
+      "name": "Welcome",
+      "subtitle": "Absurd gangster wedding farce starring unforgettable Majnu Bhai",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "classic"
+      ]
+    },
+    {
+      "id": "dhamaal",
+      "name": "Dhamaal",
+      "subtitle": "Four broke idiots chasing ten crores beneath big W",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "golmaal-fun-unlimited",
+      "name": "Golmaal: Fun Unlimited",
+      "subtitle": "Classic Rohit Shetty slapstick launching an enduring comic franchise",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "chup-chup-ke",
+      "name": "Chup Chup Ke",
+      "subtitle": "Cult debt-dodge comedy carried effortlessly by Bandya chaos",
+      "tier": 2,
+      "tags": [
+        "comedy",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "bajirao-mastani",
+      "name": "Bajirao Mastani",
+      "subtitle": "Opulent Bhansali palace epic soaring with sweeping battle visuals",
+      "tier": 2,
+      "tags": [
+        "drama",
+        "history"
+      ]
+    },
+    {
+      "id": "om-shanti-om",
+      "name": "Om Shanti Om",
+      "subtitle": "Glitzy reincarnation love letter celebrating golden Bollywood melodrama",
+      "tier": 2,
+      "tags": [
+        "romance",
+        "comedy"
+      ]
+    },
+    {
+      "id": "veer-zaara",
+      "name": "Veer-Zaara",
+      "subtitle": "Devoted timeless romance bridged softly by unforgettable classic songs",
+      "tier": 2,
+      "tags": [
+        "romance",
+        "classic"
+      ]
+    },
+    {
+      "id": "jawan",
+      "name": "Jawan",
+      "subtitle": "Thundering mass-action spectacle fueling huge single-screen festival vibes",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "action",
+        "blockbuster"
+      ]
+    },
+    {
+      "id": "pathaan",
+      "name": "Pathaan",
+      "subtitle": "High-octane spy comeback erupting across packed global box offices",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "action",
+        "blockbuster"
+      ]
+    },
+    {
+      "id": "ramayana-2026",
+      "name": "Ramayana (2026)",
+      "subtitle": "Mythic tentpole epic carrying towering Indian cinema expectations",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "mythic",
+        "blockbuster"
+      ]
+    },
+    {
+      "id": "border",
+      "name": "Border",
+      "subtitle": "Rousing 1997 war classic still replayed every national holiday",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "action",
+        "classic"
+      ]
+    },
+    {
+      "id": "deshdrohi",
+      "name": "Deshdrohi",
+      "subtitle": "Unintentionally hilarious cult flop worshipped strictly for midnight roasts",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "adipurush",
+      "name": "Adipurush",
+      "subtitle": "Cringy VFX dialogue misfire uniting every critic in disbelief",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

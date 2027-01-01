@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "dream-travel-spots",
+  "slug": "dream-travel-spots",
+  "version": 1,
+  "title": "Dream Travel Spots",
+  "description": "Book five bucket-list trips blind—never visit the ones you cut.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "tokyo-japan",
+      "name": "Tokyo (Japan)",
+      "subtitle": "Neon-drenched metropolis pairing ramen alleys with serene ancient shrines",
+      "tier": 5,
+      "tags": [
+        "japan",
+        "city"
+      ]
+    },
+    {
+      "id": "kyoto-japan",
+      "name": "Kyoto (Japan)",
+      "subtitle": "Lantern-lit bamboo forests, torii gates, and timeless wooden teahouses",
+      "tier": 5,
+      "tags": [
+        "japan",
+        "culture"
+      ]
+    },
+    {
+      "id": "swiss-alps",
+      "name": "Swiss Alps (Interlaken & Zermatt)",
+      "subtitle": "Snow-dusted fairytale peaks mirrored across glassy emerald mountain lakes",
+      "tier": 5,
+      "tags": [
+        "europe",
+        "mountains"
+      ]
+    },
+    {
+      "id": "santorini-greece",
+      "name": "Santorini (Greece)",
+      "subtitle": "Cliffside whitewashed blue domes glowing against golden Aegean sunsets",
+      "tier": 5,
+      "tags": [
+        "europe",
+        "island"
+      ]
+    },
+    {
+      "id": "northern-lights-iceland",
+      "name": "Reykjavik & Northern Lights",
+      "subtitle": "Glaciers, volcanic black beaches, and swirling emerald aurora skies",
+      "tier": 5,
+      "tags": [
+        "europe",
+        "nature"
+      ]
+    },
+    {
+      "id": "bora-bora",
+      "name": "Bora Bora (French Polynesia)",
+      "subtitle": "Overwater wooden villas hovering above impossibly bright turquoise lagoons",
+      "tier": 5,
+      "tags": [
+        "island",
+        "luxury"
+      ]
+    },
+    {
+      "id": "maldives",
+      "name": "Maldives",
+      "subtitle": "Barefoot coral atolls glowing crystal-clear beneath quiet starry nights",
+      "tier": 5,
+      "tags": [
+        "island",
+        "beach"
+      ]
+    },
+    {
+      "id": "ladakh-india",
+      "name": "Ladakh (India)",
+      "subtitle": "High-altitude Pangong blues carved through stark Himalayan desert passes",
+      "tier": 5,
+      "tags": [
+        "india",
+        "mountains"
+      ]
+    },
+    {
+      "id": "amalfi-coast",
+      "name": "Amalfi Coast (Italy)",
+      "subtitle": "Pastel cliffside villages tumbling downward into sparkling lemon-scented seas",
+      "tier": 5,
+      "tags": [
+        "europe",
+        "coast"
+      ]
+    },
+    {
+      "id": "norwegian-fjords",
+      "name": "Norwegian Fjords",
+      "subtitle": "Towering mossy granite walls plummeting straight into tranquil fjords",
+      "tier": 5,
+      "tags": [
+        "europe",
+        "nature"
+      ]
+    },
+    {
+      "id": "rome-italy",
+      "name": "Rome (Italy)",
+      "subtitle": "Gelato strolls weaving around ancient gladiators and baroque fountains",
+      "tier": 4,
+      "tags": [
+        "europe",
+        "history"
+      ]
+    },
+    {
+      "id": "paris-france",
+      "name": "Paris (France)",
+      "subtitle": "Twilight Seine picnics framed beneath sparkling Eiffel ironwork",
+      "tier": 4,
+      "tags": [
+        "europe",
+        "city"
+      ]
+    },
+    {
+      "id": "new-york-city",
+      "name": "New York City (USA)",
+      "subtitle": "Sleepless skyline pulsing energy across Broadway, parks, and pizza",
+      "tier": 4,
+      "tags": [
+        "usa",
+        "city"
+      ]
+    },
+    {
+      "id": "banff-canada",
+      "name": "Banff National Park (Canada)",
+      "subtitle": "Mirror-clear glacier lakes framed by towering jagged Rockies pine",
+      "tier": 4,
+      "tags": [
+        "nature",
+        "mountains"
+      ]
+    },
+    {
+      "id": "bali-indonesia",
+      "name": "Bali (Indonesia)",
+      "subtitle": "Lush emerald rice terraces meeting moody volcanic surf beaches",
+      "tier": 4,
+      "tags": [
+        "asia",
+        "island"
+      ]
+    },
+    {
+      "id": "kashmir-valley",
+      "name": "Kashmir Valley (India)",
+      "subtitle": "Shikara glides across Dal Lake beneath snow-blanketed Gulmarg slopes",
+      "tier": 4,
+      "tags": [
+        "india",
+        "mountains"
+      ]
+    },
+    {
+      "id": "machu-picchu",
+      "name": "Machu Picchu (Peru)",
+      "subtitle": "Cloud-wrapped Inca stone citadel perched dramatically above emerald peaks",
+      "tier": 4,
+      "tags": [
+        "wonder",
+        "history"
+      ]
+    },
+    {
+      "id": "queenstown-nz",
+      "name": "Queenstown (New Zealand)",
+      "subtitle": "Adrenaline capital surrounded by crisp alpine peaks and fjords",
+      "tier": 4,
+      "tags": [
+        "nature",
+        "adventure"
+      ]
+    },
+    {
+      "id": "serengeti-safari",
+      "name": "Serengeti Safari (Tanzania)",
+      "subtitle": "Golden savanna sunrise witnessing the sweeping Great Wildlife Migration",
+      "tier": 4,
+      "tags": [
+        "africa",
+        "nature"
+      ]
+    },
+    {
+      "id": "istanbul-cappadocia",
+      "name": "Istanbul & Cappadocia (Turkey)",
+      "subtitle": "Hundreds of colorful hot-air balloons drifting past fairy chimneys",
+      "tier": 4,
+      "tags": [
+        "wonder",
+        "culture"
+      ]
+    },
+    {
+      "id": "london-uk",
+      "name": "London (UK)",
+      "subtitle": "Double-decker buses, historic pubs, and iconic riverside gothic towers",
+      "tier": 4,
+      "tags": [
+        "europe",
+        "city"
+      ]
+    },
+    {
+      "id": "patagonia",
+      "name": "Patagonia (Argentina & Chile)",
+      "subtitle": "Untamed wind-swept granite spires towering at Earth's southern edge",
+      "tier": 4,
+      "tags": [
+        "nature",
+        "mountains"
+      ]
+    },
+    {
+      "id": "venice-italy",
+      "name": "Venice (Italy)",
+      "subtitle": "Car-free lantern canals drifting softly beneath ornate marble bridges",
+      "tier": 3,
+      "tags": [
+        "europe",
+        "city"
+      ]
+    },
+    {
+      "id": "dubai-uae",
+      "name": "Dubai (UAE)",
+      "subtitle": "Futuristic desert skyscrapers glittering beside endless golden sand dunes",
+      "tier": 3,
+      "tags": [
+        "asia",
+        "luxury"
+      ]
+    },
+    {
+      "id": "singapore",
+      "name": "Singapore",
+      "subtitle": "Spotless futuristic garden-city lit by glowing giant Supertree groves",
+      "tier": 3,
+      "tags": [
+        "asia",
+        "city"
+      ]
+    },
+    {
+      "id": "seoul-south-korea",
+      "name": "Seoul (South Korea)",
+      "subtitle": "Vibrant K-culture nightlife blending street food with royal palaces",
+      "tier": 3,
+      "tags": [
+        "asia",
+        "city"
+      ]
+    },
+    {
+      "id": "ha-long-bay",
+      "name": "Ha Long Bay (Vietnam)",
+      "subtitle": "Misty limestone karst islands rising mysteriously from jade waters",
+      "tier": 3,
+      "tags": [
+        "asia",
+        "nature"
+      ]
+    },
+    {
+      "id": "goa-india",
+      "name": "Goa (India)",
+      "subtitle": "Golden beach shacks, coastal drives, and unforgettable friend trips",
+      "tier": 3,
+      "tags": [
+        "india",
+        "beach"
+      ]
+    },
+    {
+      "id": "udaipur-india",
+      "name": "Udaipur (India)",
+      "subtitle": "Floating white marble palaces reflecting peacefully across Lake Pichola",
+      "tier": 3,
+      "tags": [
+        "india",
+        "culture"
+      ]
+    },
+    {
+      "id": "kerala-backwaters",
+      "name": "Kerala Backwaters (India)",
+      "subtitle": "Tranquil wooden houseboats gliding beneath swaying tropical coconut palms",
+      "tier": 3,
+      "tags": [
+        "india",
+        "nature"
+      ]
+    },
+    {
+      "id": "manali-spiti-valley",
+      "name": "Manali & Spiti Valley",
+      "subtitle": "Rugged monastery cliffs hugging thrilling Himalayan river road trips",
+      "tier": 3,
+      "tags": [
+        "india",
+        "mountains"
+      ]
+    },
+    {
+      "id": "grand-canyon",
+      "name": "Grand Canyon (USA)",
+      "subtitle": "Staggering red-layered chasm carved deep across Arizona's ancient floor",
+      "tier": 3,
+      "tags": [
+        "usa",
+        "nature"
+      ]
+    },
+    {
+      "id": "barcelona-spain",
+      "name": "Barcelona (Spain)",
+      "subtitle": "Surreal Gaudi spires stretching effortlessly down sunny Mediterranean shores",
+      "tier": 3,
+      "tags": [
+        "europe",
+        "city"
+      ]
+    },
+    {
+      "id": "petra-jordan",
+      "name": "Petra (Jordan)",
+      "subtitle": "Rose-red sandstone treasury emerging magically from narrow desert canyons",
+      "tier": 3,
+      "tags": [
+        "wonder",
+        "history"
+      ]
+    },
+    {
+      "id": "bangkok-krabi",
+      "name": "Bangkok & Krabi (Thailand)",
+      "subtitle": "Electric street-food night markets meeting limestone emerald cliff coves",
+      "tier": 2,
+      "tags": [
+        "asia",
+        "beach"
+      ]
+    },
+    {
+      "id": "jaipur-india",
+      "name": "Jaipur (India)",
+      "subtitle": "Pink City forts glowing warmly above bustling spice bazaars",
+      "tier": 2,
+      "tags": [
+        "india",
+        "culture"
+      ]
+    },
+    {
+      "id": "varanasi-ghats",
+      "name": "Varanasi Ghats (India)",
+      "subtitle": "Timeless riverside Ganga aarti glowing softly across ancient stone",
+      "tier": 2,
+      "tags": [
+        "india",
+        "culture"
+      ]
+    },
+    {
+      "id": "andaman-islands",
+      "name": "Andaman & Nicobar Islands",
+      "subtitle": "Quiet glowing turquoise coves hiding pristine coral reef snorkeling",
+      "tier": 2,
+      "tags": [
+        "india",
+        "island"
+      ]
+    },
+    {
+      "id": "rio-de-janeiro",
+      "name": "Rio de Janeiro (Brazil)",
+      "subtitle": "Samba beaches curving beneath towering green jungle mountain peaks",
+      "tier": 2,
+      "tags": [
+        "america",
+        "beach"
+      ]
+    },
+    {
+      "id": "hawaii-maui",
+      "name": "Hawaii (Maui & Kauai)",
+      "subtitle": "Volcanic waterfall valleys plunging straight into turquoise surf breaks",
+      "tier": 2,
+      "tags": [
+        "island",
+        "nature"
+      ]
+    },
+    {
+      "id": "sydney-australia",
+      "name": "Sydney (Australia)",
+      "subtitle": "Sunlit harbor sails shining proudly alongside golden Bondi surf",
+      "tier": 2,
+      "tags": [
+        "ocean",
+        "city"
+      ]
+    },
+    {
+      "id": "cape-town",
+      "name": "Cape Town (South Africa)",
+      "subtitle": "Dramatic flat-topped Table Mountain towering over ocean penguin beaches",
+      "tier": 2,
+      "tags": [
+        "africa",
+        "coast"
+      ]
+    },
+    {
+      "id": "pyramids-of-giza",
+      "name": "Pyramids of Giza (Egypt)",
+      "subtitle": "Four-thousand-year-old desert wonders staring quietly toward bustling Cairo",
+      "tier": 2,
+      "tags": [
+        "wonder",
+        "history"
+      ]
+    },
+    {
+      "id": "prague-czech",
+      "name": "Prague (Czech Republic)",
+      "subtitle": "Cobblestone medieval bridges glowing peacefully beneath gothic castle spires",
+      "tier": 2,
+      "tags": [
+        "europe",
+        "city"
+      ]
+    },
+    {
+      "id": "amsterdam",
+      "name": "Amsterdam (Netherlands)",
+      "subtitle": "Breezy bicycle canals lined neatly by crooked brick townhouses",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "europe",
+        "city"
+      ]
+    },
+    {
+      "id": "scottish-highlands",
+      "name": "Scottish Highlands",
+      "subtitle": "Misty moody green valleys haunted by lonely stone castles",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "europe",
+        "nature"
+      ]
+    },
+    {
+      "id": "antarctica",
+      "name": "Antarctica Expedition",
+      "subtitle": "Breathtaking untouched ice continent costing literally one small house",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "nature",
+        "extreme"
+      ]
+    },
+    {
+      "id": "middle-seat-flight",
+      "name": "Middle Seat (14-Hour Flight)",
+      "subtitle": "Zero armrests flanked tightly between two aggressive window sleepers",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "airport-customs-line",
+      "name": "Stuck in Airport Customs",
+      "subtitle": "Three-hour fluorescent queue while your phone hits two percent",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "monsoon-traffic-jam",
+      "name": "Peak Monsoon Traffic Jam",
+      "subtitle": "Unmoving four-kilometer puddle gridlock listening to infinite car horns",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

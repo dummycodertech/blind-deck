@@ -4,51 +4,523 @@
   "slug": "anime-fighters",
   "version": 1,
   "title": "Anime Fighters",
-  "description": "Build a five-fighter squad blind with zero swaps allowed.",
+  "description": "Assemble a 5-fighter anime squad blind—zero swaps allowed.",
   "basis": "taste",
   "source": "curated",
   "modeType": "entity_pool",
-  "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
   "items": [
-    { "id": "goku", "name": "Goku", "subtitle": "Martial artist, Dragon Ball", "tier": 5, "tags": ["shonen", "brawler"] },
-    { "id": "saitama", "name": "Saitama", "subtitle": "Hero for fun, One-Punch Man", "tier": 5, "tags": ["hero", "parody"] },
-    { "id": "naruto-uzumaki", "name": "Naruto Uzumaki", "subtitle": "Ninja of Konoha, Naruto", "tier": 5, "tags": ["shonen", "ninja"] },
-    { "id": "monkey-d-luffy", "name": "Monkey D. Luffy", "subtitle": "Rubber captain, One Piece", "tier": 5, "tags": ["shonen", "pirate"] },
-    { "id": "ichigo-kurosaki", "name": "Ichigo Kurosaki", "subtitle": "Soul Reaper, Bleach", "tier": 5, "tags": ["shonen", "swordsman"] },
-    { "id": "satoru-gojo", "name": "Satoru Gojo", "subtitle": "Jujutsu sorcerer, Jujutsu Kaisen", "tier": 5, "tags": ["modern", "sorcerer"] },
-    { "id": "vegeta", "name": "Vegeta", "subtitle": "Saiyan prince, Dragon Ball", "tier": 5, "tags": ["shonen", "rival"] },
-
-    { "id": "sasuke-uchiha", "name": "Sasuke Uchiha", "subtitle": "Sharingan ninja, Naruto", "tier": 4, "tags": ["shonen", "rival"] },
-    { "id": "roronoa-zoro", "name": "Roronoa Zoro", "subtitle": "Three-sword pirate, One Piece", "tier": 4, "tags": ["shonen", "swordsman"] },
-    { "id": "levi-ackerman", "name": "Levi Ackerman", "subtitle": "Scout captain, Attack on Titan", "tier": 4, "tags": ["tactical", "blades"] },
-    { "id": "madara-uchiha", "name": "Madara Uchiha", "subtitle": "Clan founder, Naruto", "tier": 4, "tags": ["shonen", "villain"] },
-    { "id": "sosuke-aizen", "name": "Sosuke Aizen", "subtitle": "Illusion strategist, Bleach", "tier": 4, "tags": ["shonen", "villain"] },
-    { "id": "frieza", "name": "Frieza", "subtitle": "Galactic tyrant, Dragon Ball", "tier": 4, "tags": ["shonen", "villain"] },
-    { "id": "ryomen-sukuna", "name": "Ryomen Sukuna", "subtitle": "King of Curses, Jujutsu Kaisen", "tier": 4, "tags": ["modern", "villain"] },
-    { "id": "killua-zoldyck", "name": "Killua Zoldyck", "subtitle": "Lightning assassin, Hunter x Hunter", "tier": 4, "tags": ["shonen", "speed"] },
-    { "id": "mob", "name": "Shigeo Kageyama (Mob)", "subtitle": "Psychic student, Mob Psycho 100", "tier": 4, "tags": ["psychic", "modern"] },
-    { "id": "meruem", "name": "Meruem", "subtitle": "Chimera Ant king, Hunter x Hunter", "tier": 4, "tags": ["shonen", "villain"] },
-
-    { "id": "kakashi-hatake", "name": "Kakashi Hatake", "subtitle": "Copy ninja, Naruto", "tier": 3, "tags": ["shonen", "mentor"] },
-    { "id": "edward-elric", "name": "Edward Elric", "subtitle": "State alchemist, Fullmetal Alchemist", "tier": 3, "tags": ["alchemy", "tactical"] },
-    { "id": "roy-mustang", "name": "Roy Mustang", "subtitle": "Flame alchemist, Fullmetal Alchemist", "tier": 3, "tags": ["alchemy", "fire"] },
-    { "id": "tanjiro-kamado", "name": "Tanjiro Kamado", "subtitle": "Demon slayer, Kimetsu no Yaiba", "tier": 3, "tags": ["modern", "swordsman"] },
-    { "id": "izuku-midoriya", "name": "Izuku Midoriya", "subtitle": "UA student hero, My Hero Academia", "tier": 3, "tags": ["hero", "modern"] },
-    { "id": "katsuki-bakugo", "name": "Katsuki Bakugo", "subtitle": "Explosion hero, My Hero Academia", "tier": 3, "tags": ["hero", "rival"] },
-    { "id": "yuji-itadori", "name": "Yuji Itadori", "subtitle": "First-year sorcerer, Jujutsu Kaisen", "tier": 3, "tags": ["modern", "brawler"] },
-    { "id": "spike-spiegel", "name": "Spike Spiegel", "subtitle": "Bounty hunter, Cowboy Bebop", "tier": 3, "tags": ["classic", "martial-arts"] },
-    { "id": "sanji", "name": "Sanji", "subtitle": "Ship cook, One Piece", "tier": 3, "tags": ["shonen", "kicks"] },
-    { "id": "yusuke-urameshi", "name": "Yusuke Urameshi", "subtitle": "Spirit detective, Yu Yu Hakusho", "tier": 3, "tags": ["classic", "brawler"] },
-
-    { "id": "usopp", "name": "Usopp", "subtitle": "Slingshot sniper, One Piece", "tier": 2, "tags": ["shonen", "ranged"] },
-    { "id": "krillin", "name": "Krillin", "subtitle": "Earth martial artist, Dragon Ball", "tier": 2, "tags": ["shonen", "support"] },
-    { "id": "rock-lee", "name": "Rock Lee", "subtitle": "Taijutsu specialist, Naruto", "tier": 2, "tags": ["shonen", "speed"] },
-    { "id": "mumen-rider", "name": "Mumen Rider", "subtitle": "Class-C cyclist, One-Punch Man", "tier": 2, "tags": ["hero", "heart"] },
-    { "id": "armin-arlert", "name": "Armin Arlert", "subtitle": "Tactician, Attack on Titan", "tier": 2, "tags": ["tactical", "support"] },
-
-    { "id": "filler-episode-chef", "name": "Filler Episode Chef", "subtitle": "Halts every battle for a cooking arc", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "stuck-power-up-aura", "name": "Three-Episode Scream", "subtitle": "Still charging energy from last week", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "broken-subtitle-font", "name": "Lagging Subtitle Track", "subtitle": "Spoils the knockout six seconds early", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },
-    { "id": "background-cabbage", "name": "Runaway Cabbage", "subtitle": "Animated in two frames and rolls away", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] }
+    {
+      "id": "goku",
+      "name": "Goku",
+      "subtitle": "Limit-breaking Saiyan warrior built for endless brawls",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "brawler"
+      ]
+    },
+    {
+      "id": "saitama",
+      "name": "Saitama",
+      "subtitle": "Bored bald hero who wins in one punch",
+      "tier": 5,
+      "tags": [
+        "hero",
+        "parody"
+      ]
+    },
+    {
+      "id": "naruto-uzumaki",
+      "name": "Naruto Uzumaki",
+      "subtitle": "Seventh Hokage wielding Nine-Tails chakra and clones",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "ninja"
+      ]
+    },
+    {
+      "id": "monkey-d-luffy",
+      "name": "Monkey D. Luffy",
+      "subtitle": "Rubber pirate captain unleashing wild Gear Five",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "pirate"
+      ]
+    },
+    {
+      "id": "ichigo-kurosaki",
+      "name": "Ichigo Kurosaki",
+      "subtitle": "Hybrid Soul Reaper slicing skies with Getsuga",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "swordsman"
+      ]
+    },
+    {
+      "id": "satoru-gojo",
+      "name": "Satoru Gojo",
+      "subtitle": "Untouchable sorcerer bending space with Limitless eyes",
+      "tier": 5,
+      "tags": [
+        "modern",
+        "sorcerer"
+      ]
+    },
+    {
+      "id": "vegeta",
+      "name": "Vegeta",
+      "subtitle": "Proud Saiyan prince driven by relentless rivalry",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "rival"
+      ]
+    },
+    {
+      "id": "sung-jin-woo",
+      "name": "Sung Jin-Woo",
+      "subtitle": "Shadow Monarch summoning armies of fallen bosses",
+      "tier": 5,
+      "tags": [
+        "modern",
+        "overpowered"
+      ]
+    },
+    {
+      "id": "shanks",
+      "name": "Shanks",
+      "subtitle": "One-armed Emperor silencing wars with pure Haki",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "pirate"
+      ]
+    },
+    {
+      "id": "itachi-uchiha",
+      "name": "Itachi Uchiha",
+      "subtitle": "Silent prodigy trapping titans inside deadly illusions",
+      "tier": 5,
+      "tags": [
+        "shonen",
+        "ninja"
+      ]
+    },
+    {
+      "id": "sasuke-uchiha",
+      "name": "Sasuke Uchiha",
+      "subtitle": "Lightning-blade avenger mastering Rinnegan and Sharingan eyes",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "rival"
+      ]
+    },
+    {
+      "id": "roronoa-zoro",
+      "name": "Roronoa Zoro",
+      "subtitle": "Three-sword demon hunter cutting mountains in half",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "swordsman"
+      ]
+    },
+    {
+      "id": "levi-ackerman",
+      "name": "Levi Ackerman",
+      "subtitle": "Humanity's strongest soldier shredding colossal giants solo",
+      "tier": 4,
+      "tags": [
+        "tactical",
+        "blades"
+      ]
+    },
+    {
+      "id": "madara-uchiha",
+      "name": "Madara Uchiha",
+      "subtitle": "Legendary ninja boss dropping twin meteors casually",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "villain"
+      ]
+    },
+    {
+      "id": "sosuke-aizen",
+      "name": "Sosuke Aizen",
+      "subtitle": "Mastermind illusionist rewriting every battle plan beforehand",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "villain"
+      ]
+    },
+    {
+      "id": "frieza",
+      "name": "Frieza",
+      "subtitle": "Ruthless galactic emperor shattering planets for sport",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "villain"
+      ]
+    },
+    {
+      "id": "ryomen-sukuna",
+      "name": "Ryomen Sukuna",
+      "subtitle": "Ancient King of Curses slicing entire city blocks",
+      "tier": 4,
+      "tags": [
+        "modern",
+        "villain"
+      ]
+    },
+    {
+      "id": "killua-zoldyck",
+      "name": "Killua Zoldyck",
+      "subtitle": "Godspeed lightning assassin raised by elite killers",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "speed"
+      ]
+    },
+    {
+      "id": "mob",
+      "name": "Shigeo Kageyama (Mob)",
+      "subtitle": "Quiet student hiding cataclysmic psychic power outbursts",
+      "tier": 4,
+      "tags": [
+        "psychic",
+        "modern"
+      ]
+    },
+    {
+      "id": "meruem",
+      "name": "Meruem",
+      "subtitle": "Unbeaten Chimera Ant king with terrifying genius",
+      "tier": 4,
+      "tags": [
+        "shonen",
+        "villain"
+      ]
+    },
+    {
+      "id": "toji-fushiguro",
+      "name": "Toji Fushiguro",
+      "subtitle": "Zero-magic assassin hunting elite sorcerers for cash",
+      "tier": 4,
+      "tags": [
+        "modern",
+        "assassin"
+      ]
+    },
+    {
+      "id": "jotaro-kujo",
+      "name": "Jotaro Kujo",
+      "subtitle": "Stoic brawler stopping time with Star Platinum",
+      "tier": 4,
+      "tags": [
+        "classic",
+        "brawler"
+      ]
+    },
+    {
+      "id": "kakashi-hatake",
+      "name": "Kakashi Hatake",
+      "subtitle": "Laid-back mentor who copied a thousand jutsu",
+      "tier": 3,
+      "tags": [
+        "shonen",
+        "mentor"
+      ]
+    },
+    {
+      "id": "edward-elric",
+      "name": "Edward Elric",
+      "subtitle": "Fullmetal alchemist reshaping steel mid-combat effortlessly",
+      "tier": 3,
+      "tags": [
+        "alchemy",
+        "tactical"
+      ]
+    },
+    {
+      "id": "roy-mustang",
+      "name": "Roy Mustang",
+      "subtitle": "Flame alchemist incinerating targets with one snap",
+      "tier": 3,
+      "tags": [
+        "alchemy",
+        "fire"
+      ]
+    },
+    {
+      "id": "tanjiro-kamado",
+      "name": "Tanjiro Kamado",
+      "subtitle": "Kind-hearted swordsman channeling blazing Sun Breathing strikes",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "swordsman"
+      ]
+    },
+    {
+      "id": "izuku-midoriya",
+      "name": "Izuku Midoriya",
+      "subtitle": "Relentless hero stacking multiple inherited Quirks fast",
+      "tier": 3,
+      "tags": [
+        "hero",
+        "modern"
+      ]
+    },
+    {
+      "id": "katsuki-bakugo",
+      "name": "Katsuki Bakugo",
+      "subtitle": "Explosive prodigy flying through skies on nitro",
+      "tier": 3,
+      "tags": [
+        "hero",
+        "rival"
+      ]
+    },
+    {
+      "id": "yuji-itadori",
+      "name": "Yuji Itadori",
+      "subtitle": "Superhuman brawler chaining devastating Black Flash punches",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "brawler"
+      ]
+    },
+    {
+      "id": "spike-spiegel",
+      "name": "Spike Spiegel",
+      "subtitle": "Effortless space cowboy fighting like liquid water",
+      "tier": 3,
+      "tags": [
+        "classic",
+        "martial-arts"
+      ]
+    },
+    {
+      "id": "sanji",
+      "name": "Sanji",
+      "subtitle": "Chivalrous ship chef launching blazing sky kicks",
+      "tier": 3,
+      "tags": [
+        "shonen",
+        "kicks"
+      ]
+    },
+    {
+      "id": "yusuke-urameshi",
+      "name": "Yusuke Urameshi",
+      "subtitle": "Brash spirit detective firing finger-gun energy beams",
+      "tier": 3,
+      "tags": [
+        "classic",
+        "brawler"
+      ]
+    },
+    {
+      "id": "denji",
+      "name": "Denji",
+      "subtitle": "Reckless devil hunter revving triple chainsaw blades",
+      "tier": 3,
+      "tags": [
+        "modern",
+        "brawler"
+      ]
+    },
+    {
+      "id": "all-might",
+      "name": "All Might",
+      "subtitle": "Smiling Symbol of Peace smashing storms apart",
+      "tier": 3,
+      "tags": [
+        "hero",
+        "strength"
+      ]
+    },
+    {
+      "id": "usopp",
+      "name": "Usopp",
+      "subtitle": "Dramatic slingshot sniper landing absurd impossible shots",
+      "tier": 2,
+      "tags": [
+        "shonen",
+        "ranged"
+      ]
+    },
+    {
+      "id": "krillin",
+      "name": "Krillin",
+      "subtitle": "Brave Earthling throwing razor-sharp Destructo Discs",
+      "tier": 2,
+      "tags": [
+        "shonen",
+        "support"
+      ]
+    },
+    {
+      "id": "rock-lee",
+      "name": "Rock Lee",
+      "subtitle": "Pure taijutsu grinder unleashing forbidden Eight Gates",
+      "tier": 2,
+      "tags": [
+        "shonen",
+        "speed"
+      ]
+    },
+    {
+      "id": "mumen-rider",
+      "name": "Mumen Rider",
+      "subtitle": "Unbreakable Class-C cyclist refusing every easy surrender",
+      "tier": 2,
+      "tags": [
+        "hero",
+        "heart"
+      ]
+    },
+    {
+      "id": "armin-arlert",
+      "name": "Armin Arlert",
+      "subtitle": "Shrewd battlefield planner hiding colossal Titan power",
+      "tier": 2,
+      "tags": [
+        "tactical",
+        "support"
+      ]
+    },
+    {
+      "id": "gon-freecss",
+      "name": "Gon Freecss",
+      "subtitle": "Fierce rookie hunter gambling everything on Jajanken",
+      "tier": 2,
+      "tags": [
+        "shonen",
+        "brawler"
+      ]
+    },
+    {
+      "id": "shoto-todoroki",
+      "name": "Shoto Todoroki",
+      "subtitle": "Dual-element prodigy freezing arenas or torching shields",
+      "tier": 2,
+      "tags": [
+        "hero",
+        "elemental"
+      ]
+    },
+    {
+      "id": "hisoka-morow",
+      "name": "Hisoka Morow",
+      "subtitle": "Unpredictable battle magician weaponizing elastic Bungee Gum",
+      "tier": 2,
+      "tags": [
+        "shonen",
+        "wildcard"
+      ]
+    },
+    {
+      "id": "dio-brando",
+      "name": "Dio Brando",
+      "subtitle": "Theatrical vampire villain freezing time to taunt",
+      "tier": 2,
+      "tags": [
+        "classic",
+        "villain"
+      ]
+    },
+    {
+      "id": "guts",
+      "name": "Guts",
+      "subtitle": "Relentless mercenary swinging a slab-sized iron sword",
+      "tier": 2,
+      "tags": [
+        "classic",
+        "swordsman"
+      ]
+    },
+    {
+      "id": "yamcha",
+      "name": "Yamcha",
+      "subtitle": "Iconic crater pose guaranteed in round one",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "mr-satan",
+      "name": "Mr. Satan",
+      "subtitle": "Loud world champion faking stomach aches mid-fight",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "filler-episode-chef",
+      "name": "Filler Episode Chef",
+      "subtitle": "Halts the war for a noodle tournament",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "stuck-power-up-aura",
+      "name": "Three-Episode Scream",
+      "subtitle": "Still charging energy since last Sunday night",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "broken-subtitle-font",
+      "name": "Lagging Subtitle Track",
+      "subtitle": "Spoils the big knockout six seconds early",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "background-cabbage",
+      "name": "Runaway Cabbage",
+      "subtitle": "Animated in two frames and rolls away",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
   ]
 }

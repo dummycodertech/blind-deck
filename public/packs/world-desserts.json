@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "world-desserts",
+  "slug": "world-desserts",
+  "version": 1,
+  "title": "World Desserts & Sweets",
+  "description": "Pick five sweet treats blind before your sugar rush crashes.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "gulab-jamun",
+      "name": "Gulab Jamun",
+      "subtitle": "Warm syrup-soaked milk dumplings melting instantly at weddings",
+      "tier": 5,
+      "tags": [
+        "mithai",
+        "desi"
+      ]
+    },
+    {
+      "id": "rasmalai",
+      "name": "Rasmalai",
+      "subtitle": "Silky saffron-cardamom milk soaking pillowy paneer discs cold",
+      "tier": 5,
+      "tags": [
+        "mithai",
+        "desi"
+      ]
+    },
+    {
+      "id": "tiramisu",
+      "name": "Tiramisu",
+      "subtitle": "Espresso-drenched ladyfingers layered under airy mascarpone cocoa clouds",
+      "tier": 5,
+      "tags": [
+        "italian",
+        "coffee"
+      ]
+    },
+    {
+      "id": "kunafa",
+      "name": "Kunafa (Knafeh)",
+      "subtitle": "Golden shredded pastry stretching warm melted cheese under syrup",
+      "tier": 5,
+      "tags": [
+        "middle-eastern",
+        "crispy"
+      ]
+    },
+    {
+      "id": "new-york-cheesecake",
+      "name": "New York Cheesecake",
+      "subtitle": "Velvety dense cream-cheese wedge resting on buttery graham crust",
+      "tier": 5,
+      "tags": [
+        "cake",
+        "classic"
+      ]
+    },
+    {
+      "id": "jalebi-with-rabri",
+      "name": "Jalebi with Rabri",
+      "subtitle": "Hot crispy syrup spirals paired with chilled thick rabri",
+      "tier": 5,
+      "tags": [
+        "mithai",
+        "desi"
+      ]
+    },
+    {
+      "id": "kaju-katli",
+      "name": "Kaju Katli",
+      "subtitle": "Silver-leaf diamond cashew fudge ruling every Diwali gift box",
+      "tier": 5,
+      "tags": [
+        "mithai",
+        "desi"
+      ]
+    },
+    {
+      "id": "brownie-with-ice-cream",
+      "name": "Fudgy Brownie with Ice Cream",
+      "subtitle": "Gooey warm chocolate square crowned by melting vanilla scoop",
+      "tier": 5,
+      "tags": [
+        "chocolate",
+        "hot-cold"
+      ]
+    },
+    {
+      "id": "chocolate-lava-cake",
+      "name": "Chocolate Lava Cake",
+      "subtitle": "Fork-splitting cake unleashing molten dark fudge river instantly",
+      "tier": 5,
+      "tags": [
+        "chocolate",
+        "cake"
+      ]
+    },
+    {
+      "id": "italian-gelato",
+      "name": "Italian Gelato",
+      "subtitle": "Dense slow-churned silk bursting with pure pistachio or hazelnut",
+      "tier": 5,
+      "tags": [
+        "italian",
+        "cold"
+      ]
+    },
+    {
+      "id": "gajar-ka-halwa",
+      "name": "Gajar Ka Halwa",
+      "subtitle": "Slow-simmered winter carrot pudding loaded with ghee and khoya",
+      "tier": 4,
+      "tags": [
+        "mithai",
+        "winter"
+      ]
+    },
+    {
+      "id": "kulfi-falooda",
+      "name": "Kulfi Falooda",
+      "subtitle": "Chilled dense kulfi tangled with vermicelli, basil seeds, rose",
+      "tier": 4,
+      "tags": [
+        "desi",
+        "cold"
+      ]
+    },
+    {
+      "id": "basque-burnt-cheesecake",
+      "name": "Basque Burnt Cheesecake",
+      "subtitle": "Caramelized dark top shielding custard-like molten cheesecake core",
+      "tier": 4,
+      "tags": [
+        "cake",
+        "spanish"
+      ]
+    },
+    {
+      "id": "belgian-waffle",
+      "name": "Belgian Waffle",
+      "subtitle": "Deep-pocket crisp grid drowning joyfully under Nutella and berries",
+      "tier": 4,
+      "tags": [
+        "bakery",
+        "sweet"
+      ]
+    },
+    {
+      "id": "french-croissant",
+      "name": "French Croissant",
+      "subtitle": "Shatteringly flaky laminated butter pastry straight from morning ovens",
+      "tier": 4,
+      "tags": [
+        "french",
+        "pastry"
+      ]
+    },
+    {
+      "id": "creme-brulee",
+      "name": "Creme Brulee",
+      "subtitle": "Vanilla custard wearing a crackable caramelized sugar glass lid",
+      "tier": 4,
+      "tags": [
+        "french",
+        "custard"
+      ]
+    },
+    {
+      "id": "baklava",
+      "name": "Turkish Baklava",
+      "subtitle": "Forty wafer-thin phyllo sheets glistening with honey and pistachios",
+      "tier": 4,
+      "tags": [
+        "turkish",
+        "nutty"
+      ]
+    },
+    {
+      "id": "dubai-pistachio-kunafa",
+      "name": "Dubai Pistachio Kunafa Chocolate",
+      "subtitle": "Viral thick milk-chocolate bar stuffed with crunchy pistachio kunafa",
+      "tier": 4,
+      "tags": [
+        "chocolate",
+        "viral"
+      ]
+    },
+    {
+      "id": "tres-leches-cake",
+      "name": "Tres Leches Cake",
+      "subtitle": "Featherlight sponge drenched completely inside three silky sweet milks",
+      "tier": 4,
+      "tags": [
+        "cake",
+        "latin"
+      ]
+    },
+    {
+      "id": "spanish-churros",
+      "name": "Spanish Churros with Chocolate",
+      "subtitle": "Ridged golden fried sticks dunked into thick bitter cocoa",
+      "tier": 4,
+      "tags": [
+        "spanish",
+        "crispy"
+      ]
+    },
+    {
+      "id": "mango-sticky-rice",
+      "name": "Mango Sticky Rice",
+      "subtitle": "Sweet coconut glutinous rice paired with juicy ripe mango",
+      "tier": 4,
+      "tags": [
+        "thai",
+        "fruit"
+      ]
+    },
+    {
+      "id": "warm-chocolate-chip-cookie",
+      "name": "Warm Chocolate Chip Cookie",
+      "subtitle": "Crisp browned butter edges hugging gooey melty chocolate pools",
+      "tier": 4,
+      "tags": [
+        "bakery",
+        "chocolate"
+      ]
+    },
+    {
+      "id": "rasgulla",
+      "name": "Rasgulla",
+      "subtitle": "Spongy Bengali chhena balls bursting sweet clear sugar syrup",
+      "tier": 3,
+      "tags": [
+        "mithai",
+        "bengal"
+      ]
+    },
+    {
+      "id": "motichoor-ladoo",
+      "name": "Motichoor Ladoo",
+      "subtitle": "Tiny ghee-fried saffron pearls rolled soft into celebration spheres",
+      "tier": 3,
+      "tags": [
+        "mithai",
+        "desi"
+      ]
+    },
+    {
+      "id": "mysore-pak",
+      "name": "Mysore Pak",
+      "subtitle": "Ghee-rich Karnataka fudge crumbling effortlessly on your tongue",
+      "tier": 3,
+      "tags": [
+        "mithai",
+        "south-indian"
+      ]
+    },
+    {
+      "id": "pain-au-chocolat",
+      "name": "Pain au Chocolat",
+      "subtitle": "Flaky butter pastry concealing twin bars of dark chocolate",
+      "tier": 3,
+      "tags": [
+        "french",
+        "pastry"
+      ]
+    },
+    {
+      "id": "french-macarons",
+      "name": "French Macarons",
+      "subtitle": "Delicate pastel almond shells sandwiching silky ganache fillings",
+      "tier": 3,
+      "tags": [
+        "french",
+        "pastry"
+      ]
+    },
+    {
+      "id": "cinnamon-roll",
+      "name": "Cinnamon Roll",
+      "subtitle": "Swirled warm brioche smothered generously in cream-cheese glaze",
+      "tier": 3,
+      "tags": [
+        "bakery",
+        "spice"
+      ]
+    },
+    {
+      "id": "glazed-donut",
+      "name": "Glazed Donut",
+      "subtitle": "Feather-soft yeast ring wearing crackly transparent sugar coat",
+      "tier": 3,
+      "tags": [
+        "bakery",
+        "sweet"
+      ]
+    },
+    {
+      "id": "red-velvet-cake",
+      "name": "Red Velvet Cake",
+      "subtitle": "Crimson cocoa crumb layered under tangy cream-cheese frosting",
+      "tier": 3,
+      "tags": [
+        "cake",
+        "classic"
+      ]
+    },
+    {
+      "id": "black-forest-cake",
+      "name": "Black Forest Cake",
+      "subtitle": "Nostalgic birthday classic blending dark cherries and whipped cream",
+      "tier": 3,
+      "tags": [
+        "cake",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "japanese-cheesecake",
+      "name": "Japanese Cheesecake",
+      "subtitle": "Bouncy jiggly souffle cake melting airy like sweet cotton",
+      "tier": 3,
+      "tags": [
+        "japanese",
+        "cake"
+      ]
+    },
+    {
+      "id": "mochi-ice-cream",
+      "name": "Mochi Ice Cream",
+      "subtitle": "Chewy pounded rice skin hugging cold vibrant gelato centers",
+      "tier": 3,
+      "tags": [
+        "japanese",
+        "cold"
+      ]
+    },
+    {
+      "id": "banoffee-pie",
+      "name": "Banoffee Pie",
+      "subtitle": "Dulce de leche, bananas, and whipped cream piled dangerously",
+      "tier": 3,
+      "tags": [
+        "pie",
+        "caramel"
+      ]
+    },
+    {
+      "id": "ghewar",
+      "name": "Ghewar",
+      "subtitle": "Honeycomb Rajasthani monsoon disc layered thick under rabri",
+      "tier": 2,
+      "tags": [
+        "mithai",
+        "rajasthan"
+      ]
+    },
+    {
+      "id": "eclair",
+      "name": "Eclair",
+      "subtitle": "Choux pastry log filled creamy beneath glossy chocolate mirror",
+      "tier": 2,
+      "tags": [
+        "french",
+        "pastry"
+      ]
+    },
+    {
+      "id": "profiteroles",
+      "name": "Profiteroles",
+      "subtitle": "Bite-size cream puffs drowned generously under warm dark chocolate",
+      "tier": 2,
+      "tags": [
+        "french",
+        "pastry"
+      ]
+    },
+    {
+      "id": "cannoli",
+      "name": "Cannoli",
+      "subtitle": "Crisp Sicilian pastry tube piped full of sweet ricotta",
+      "tier": 2,
+      "tags": [
+        "italian",
+        "pastry"
+      ]
+    },
+    {
+      "id": "panna-cotta",
+      "name": "Panna Cotta",
+      "subtitle": "Silky wobbly cream pudding crowned by tart berry coulis",
+      "tier": 2,
+      "tags": [
+        "italian",
+        "custard"
+      ]
+    },
+    {
+      "id": "apple-pie",
+      "name": "Apple Pie",
+      "subtitle": "Lattice-crust classic bubbling softly with warm spiced cinnamon apples",
+      "tier": 2,
+      "tags": [
+        "pie",
+        "classic"
+      ]
+    },
+    {
+      "id": "key-lime-pie",
+      "name": "Key Lime Pie",
+      "subtitle": "Zesty citrus custard cutting sharply through sweet graham crust",
+      "tier": 2,
+      "tags": [
+        "pie",
+        "citrus"
+      ]
+    },
+    {
+      "id": "pastel-de-nata",
+      "name": "Pastel de Nata",
+      "subtitle": "Blistered Lisbon custard tart dusting cinnamon over flaky crust",
+      "tier": 2,
+      "tags": [
+        "portuguese",
+        "pastry"
+      ]
+    },
+    {
+      "id": "affogato",
+      "name": "Affogato",
+      "subtitle": "Hot bold espresso shot drowning one cold vanilla scoop",
+      "tier": 2,
+      "tags": [
+        "italian",
+        "coffee"
+      ]
+    },
+    {
+      "id": "matcha-parfait",
+      "name": "Matcha Parfait",
+      "subtitle": "Tall Kyoto glass layering green tea ice cream neatly",
+      "tier": 2,
+      "tags": [
+        "japanese",
+        "tea"
+      ]
+    },
+    {
+      "id": "banana-split",
+      "name": "Banana Split",
+      "subtitle": "Old-school diner boat overloaded with three melting scoops",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "retro",
+        "cold"
+      ]
+    },
+    {
+      "id": "pavlova",
+      "name": "Pavlova",
+      "subtitle": "Crisp meringue cloud piled high beneath kiwi and cream",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "meringue",
+        "fruit"
+      ]
+    },
+    {
+      "id": "sticky-toffee-pudding",
+      "name": "Sticky Toffee Pudding",
+      "subtitle": "Warm British date sponge drenched heavily under butterscotch sauce",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "british",
+        "caramel"
+      ]
+    },
+    {
+      "id": "smores",
+      "name": "S'mores",
+      "subtitle": "Campfire gooey marshmallow squished between chocolate and graham crackers",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "campfire",
+        "chocolate"
+      ]
+    },
+    {
+      "id": "dense-fruitcake",
+      "name": "Dense Fruitcake",
+      "subtitle": "Holiday brick regifted endlessly across three unsuspecting family generations",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "plain-dry-rice-cake",
+      "name": "Plain Dry Rice Cake",
+      "subtitle": "Cardboard-flavored diet disc masquerading horribly as dessert tonight",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

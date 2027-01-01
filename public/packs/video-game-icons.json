@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "video-game-icons",
+  "slug": "video-game-icons",
+  "version": 1,
+  "title": "Video Game Icons",
+  "description": "Draft five gaming protagonists blind to carry your co-op squad.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "mario",
+      "name": "Mario",
+      "subtitle": "Plumber jumping effortlessly into gaming's greatest throne forever",
+      "tier": 5,
+      "tags": [
+        "mascot",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "link",
+      "name": "Link",
+      "subtitle": "Silent green-clad hero saving Hyrule across every timeline",
+      "tier": 5,
+      "tags": [
+        "hero",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "sonic-the-hedgehog",
+      "name": "Sonic the Hedgehog",
+      "subtitle": "Blue speedster tearing through golden rings since 1991",
+      "tier": 5,
+      "tags": [
+        "mascot",
+        "sega"
+      ]
+    },
+    {
+      "id": "master-chief",
+      "name": "Master Chief",
+      "subtitle": "Green-visored Spartan finishing humanity's toughest galactic fights",
+      "tier": 5,
+      "tags": [
+        "fps",
+        "xbox"
+      ]
+    },
+    {
+      "id": "kratos",
+      "name": "Kratos",
+      "subtitle": "Spartan god-slayer swinging Blades of Chaos and Leviathan",
+      "tier": 5,
+      "tags": [
+        "action",
+        "playstation"
+      ]
+    },
+    {
+      "id": "arthur-morgan",
+      "name": "Arthur Morgan",
+      "subtitle": "Tragic frontier gunslinger redefining video game character depth",
+      "tier": 5,
+      "tags": [
+        "story",
+        "outlaw"
+      ]
+    },
+    {
+      "id": "geralt-of-rivia",
+      "name": "Geralt of Rivia",
+      "subtitle": "Dry-humored White Wolf slaying beasts with silver steel",
+      "tier": 5,
+      "tags": [
+        "rpg",
+        "hunter"
+      ]
+    },
+    {
+      "id": "solid-snake",
+      "name": "Solid Snake",
+      "subtitle": "Bandana stealth legend infiltrating fortresses inside cardboard boxes",
+      "tier": 5,
+      "tags": [
+        "stealth",
+        "classic"
+      ]
+    },
+    {
+      "id": "doom-slayer",
+      "name": "Doom Slayer",
+      "subtitle": "Silent armored nightmare ripping straight through demon legions",
+      "tier": 5,
+      "tags": [
+        "fps",
+        "powerhouse"
+      ]
+    },
+    {
+      "id": "cj-carl-johnson",
+      "name": "CJ (Carl Johnson)",
+      "subtitle": "Grove Street icon immortalized by Ah Here We Go",
+      "tier": 5,
+      "tags": [
+        "open-world",
+        "gta"
+      ]
+    },
+    {
+      "id": "cloud-strife",
+      "name": "Cloud Strife",
+      "subtitle": "Spiky Buster-Sword mercenary carrying JRPG's sharpest legacy",
+      "tier": 4,
+      "tags": [
+        "rpg",
+        "swordsman"
+      ]
+    },
+    {
+      "id": "lara-croft",
+      "name": "Lara Croft",
+      "subtitle": "Fearless tomb-raiding adventurer conquering impossible ancient ruins",
+      "tier": 4,
+      "tags": [
+        "adventure",
+        "icon"
+      ]
+    },
+    {
+      "id": "trevor-philips",
+      "name": "Trevor Philips",
+      "subtitle": "Unhinged desert wildcard turning every heist into madness",
+      "tier": 4,
+      "tags": [
+        "open-world",
+        "gta"
+      ]
+    },
+    {
+      "id": "leon-s-kennedy",
+      "name": "Leon S. Kennedy",
+      "subtitle": "Roundhouse-kicking rookie surviving Europe's wildest zombie village",
+      "tier": 4,
+      "tags": [
+        "horror",
+        "action"
+      ]
+    },
+    {
+      "id": "joel-miller",
+      "name": "Joel Miller",
+      "subtitle": "Hardened smuggler making gaming's most debated final choice",
+      "tier": 4,
+      "tags": [
+        "story",
+        "playstation"
+      ]
+    },
+    {
+      "id": "ellie-williams",
+      "name": "Ellie Williams",
+      "subtitle": "Immune survivor turning grief into fierce unflinching resolve",
+      "tier": 4,
+      "tags": [
+        "story",
+        "playstation"
+      ]
+    },
+    {
+      "id": "nathan-drake",
+      "name": "Nathan Drake",
+      "subtitle": "Wisecracking treasure hunter hanging off exploding cargo planes",
+      "tier": 4,
+      "tags": [
+        "adventure",
+        "playstation"
+      ]
+    },
+    {
+      "id": "ezio-auditore",
+      "name": "Ezio Auditore",
+      "subtitle": "Charismatic Renaissance assassin gliding gracefully across rooftops",
+      "tier": 4,
+      "tags": [
+        "stealth",
+        "assassin"
+      ]
+    },
+    {
+      "id": "ghost-simon-riley",
+      "name": "Ghost (Simon Riley)",
+      "subtitle": "Skull-masked operator winning Call of Duty hearts effortlessly",
+      "tier": 4,
+      "tags": [
+        "fps",
+        "soldier"
+      ]
+    },
+    {
+      "id": "captain-price",
+      "name": "Captain Price",
+      "subtitle": "Boonie-hatted SAS legend leading Task Force 141 fearlessly",
+      "tier": 4,
+      "tags": [
+        "fps",
+        "leader"
+      ]
+    },
+    {
+      "id": "steve-minecraft",
+      "name": "Steve (Minecraft)",
+      "subtitle": "Blocky legend effortlessly carrying tons of solid gold",
+      "tier": 4,
+      "tags": [
+        "sandbox",
+        "mascot"
+      ]
+    },
+    {
+      "id": "sephiroth",
+      "name": "Sephiroth",
+      "subtitle": "One-Winged Angel descending to haunting Latin choir chords",
+      "tier": 4,
+      "tags": [
+        "villain",
+        "swordsman"
+      ]
+    },
+    {
+      "id": "luigi",
+      "name": "Luigi",
+      "subtitle": "Green-capped ghostbuster winning Mario Party by doing nothing",
+      "tier": 3,
+      "tags": [
+        "nintendo",
+        "comedy"
+      ]
+    },
+    {
+      "id": "pac-man",
+      "name": "Pac-Man",
+      "subtitle": "Arcade maze legend munching ghosts since coin-op dawn",
+      "tier": 3,
+      "tags": [
+        "retro",
+        "mascot"
+      ]
+    },
+    {
+      "id": "kirby",
+      "name": "Kirby",
+      "subtitle": "Pink puffball inhaling eldritch gods before afternoon naps",
+      "tier": 3,
+      "tags": [
+        "nintendo",
+        "cute"
+      ]
+    },
+    {
+      "id": "donkey-kong",
+      "name": "Donkey Kong",
+      "subtitle": "Tie-wearing banana titan tossing barrels off steel girders",
+      "tier": 3,
+      "tags": [
+        "nintendo",
+        "heavy"
+      ]
+    },
+    {
+      "id": "bowser",
+      "name": "Bowser",
+      "subtitle": "Fire-breathing Koopa king kidnapping castles every single decade",
+      "tier": 3,
+      "tags": [
+        "villain",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "dante",
+      "name": "Dante",
+      "subtitle": "Pizza-loving devil hunter styling mid-air sword combos effortlessly",
+      "tier": 3,
+      "tags": [
+        "action",
+        "stylish"
+      ]
+    },
+    {
+      "id": "vergil",
+      "name": "Vergil",
+      "subtitle": "Plastic-chair-sitting storm splitting dimensions with pure motivation",
+      "tier": 3,
+      "tags": [
+        "villain",
+        "swordsman"
+      ]
+    },
+    {
+      "id": "ryu",
+      "name": "Ryu",
+      "subtitle": "Wandering karate purist throwing Hadoukens in every crossover",
+      "tier": 3,
+      "tags": [
+        "fighting",
+        "capcom"
+      ]
+    },
+    {
+      "id": "scorpion",
+      "name": "Scorpion",
+      "subtitle": "Hellfire ninja dragging rivals close with GET OVER HERE",
+      "tier": 3,
+      "tags": [
+        "fighting",
+        "ninja"
+      ]
+    },
+    {
+      "id": "sub-zero",
+      "name": "Sub-Zero",
+      "subtitle": "Lin Kuei grandmaster freezing opponents into instant shatters",
+      "tier": 3,
+      "tags": [
+        "fighting",
+        "ninja"
+      ]
+    },
+    {
+      "id": "chun-li",
+      "name": "Chun-Li",
+      "subtitle": "First lady of fighters chaining lightning spinning kicks",
+      "tier": 3,
+      "tags": [
+        "fighting",
+        "capcom"
+      ]
+    },
+    {
+      "id": "jin-sakai",
+      "name": "Jin Sakai",
+      "subtitle": "Honor-bound samurai transforming into Tsushima's feared Ghost",
+      "tier": 3,
+      "tags": [
+        "action",
+        "samurai"
+      ]
+    },
+    {
+      "id": "jin-kazama",
+      "name": "Jin Kazama",
+      "subtitle": "Devil-gene martial artist anchoring Tekken's wild family feud",
+      "tier": 2,
+      "tags": [
+        "fighting",
+        "bandai"
+      ]
+    },
+    {
+      "id": "commander-shepard",
+      "name": "Commander Shepard",
+      "subtitle": "Galaxy-rallying Spectre negotiating peace between alien empires",
+      "tier": 2,
+      "tags": [
+        "rpg",
+        "scifi"
+      ]
+    },
+    {
+      "id": "gordon-freeman",
+      "name": "Gordon Freeman",
+      "subtitle": "Silent crowbar physicist dismantling alien invasions after lunch",
+      "tier": 2,
+      "tags": [
+        "fps",
+        "pc"
+      ]
+    },
+    {
+      "id": "glados",
+      "name": "GLaDOS",
+      "subtitle": "Sarcastic test-chamber AI promising cake before dropping traps",
+      "tier": 2,
+      "tags": [
+        "villain",
+        "puzzle"
+      ]
+    },
+    {
+      "id": "samus-aran",
+      "name": "Samus Aran",
+      "subtitle": "Armored galactic bounty hunter hunting Metroids through space",
+      "tier": 2,
+      "tags": [
+        "scifi",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "mega-man",
+      "name": "Mega Man",
+      "subtitle": "Blue Bomber copying defeated robot master weapons cleanly",
+      "tier": 2,
+      "tags": [
+        "retro",
+        "capcom"
+      ]
+    },
+    {
+      "id": "crash-bandicoot",
+      "name": "Crash Bandicoot",
+      "subtitle": "Spinning orange marsupial smashing crates across PS1 islands",
+      "tier": 2,
+      "tags": [
+        "platformer",
+        "playstation"
+      ]
+    },
+    {
+      "id": "spyro",
+      "name": "Spyro",
+      "subtitle": "Cocky purple baby dragon gliding across retro realms",
+      "tier": 2,
+      "tags": [
+        "platformer",
+        "retro"
+      ]
+    },
+    {
+      "id": "agent-47",
+      "name": "Agent 47",
+      "subtitle": "Barcode assassin clearing targets via ridiculous rubber-duck accidents",
+      "tier": 2,
+      "tags": [
+        "stealth",
+        "assassin"
+      ]
+    },
+    {
+      "id": "2b",
+      "name": "2B",
+      "subtitle": "Blindfolded combat android slicing machines through melancholic ruins",
+      "tier": 2,
+      "tags": [
+        "action",
+        "scifi"
+      ]
+    },
+    {
+      "id": "hornet",
+      "name": "Hornet",
+      "subtitle": "Needle-wielding bug duelist keeping Silksong waiters endlessly hopeful",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "indie",
+        "hollow-knight"
+      ]
+    },
+    {
+      "id": "sans",
+      "name": "Sans",
+      "subtitle": "Lazy ketchup-sipping skeleton turning bad times brutally unforgettable",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "indie",
+        "meme"
+      ]
+    },
+    {
+      "id": "vault-boy",
+      "name": "Vault Boy",
+      "subtitle": "Thumbs-up mascot cheerfully ignoring massive nuclear fallout disasters",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "mascot",
+        "comedy"
+      ]
+    },
+    {
+      "id": "pikachu-trainer-mascot",
+      "name": "Pikachu (Trainer Mascot)",
+      "subtitle": "Pocket electric mascot popping out of every Nintendo trailer",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "mascot",
+        "nintendo"
+      ]
+    },
+    {
+      "id": "waluigi",
+      "name": "Waluigi",
+      "subtitle": "Tall lanky WAH icon permanently snubbed from Smash rosters",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "adoring-fan",
+      "name": "Adoring Fan",
+      "subtitle": "Clingy blonde superfan begging to carry torches off cliffs",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}

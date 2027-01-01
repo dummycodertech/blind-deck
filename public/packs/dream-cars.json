@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "id": "dream-cars",
+  "slug": "dream-cars",
+  "version": 1,
+  "title": "Dream Cars & Supercars",
+  "description": "Fill your 5-car blind dream garage—no trade-ins allowed.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "entity_pool",
+  "compatibleModes": [
+    "keep_cut",
+    "auction",
+    "attack_defend",
+    "blind_top",
+    "blind_tier"
+  ],
+  "items": [
+    {
+      "id": "bugatti-chiron-super-sport",
+      "name": "Bugatti Chiron Super Sport",
+      "subtitle": "Quad-turbo W16 monster effortlessly breaking three hundred miles hourly",
+      "tier": 5,
+      "tags": [
+        "hypercar",
+        "bugatti"
+      ]
+    },
+    {
+      "id": "bugatti-tourbillon",
+      "name": "Bugatti Tourbillon",
+      "subtitle": "Naturally aspirated V16 analog-gauge masterpiece succeeding Chiron legend",
+      "tier": 5,
+      "tags": [
+        "hypercar",
+        "bugatti"
+      ]
+    },
+    {
+      "id": "koenigsegg-jesko-absolut",
+      "name": "Koenigsegg Jesko Absolut",
+      "subtitle": "Swedish engineering rocket chasing uncharted top-speed records cleanly",
+      "tier": 5,
+      "tags": [
+        "hypercar",
+        "speed"
+      ]
+    },
+    {
+      "id": "mclaren-f1",
+      "name": "McLaren F1",
+      "subtitle": "Gold-lined center-seat V12 crown jewel of automotive history",
+      "tier": 5,
+      "tags": [
+        "classic",
+        "hypercar"
+      ]
+    },
+    {
+      "id": "ferrari-f40",
+      "name": "Ferrari F40",
+      "subtitle": "Raw twin-turbo poster king blessed by Enzo himself",
+      "tier": 5,
+      "tags": [
+        "ferrari",
+        "classic"
+      ]
+    },
+    {
+      "id": "ferrari-laferrari",
+      "name": "Ferrari LaFerrari",
+      "subtitle": "Screaming hybrid V12 sculpture crowning Maranello's holy trinity",
+      "tier": 5,
+      "tags": [
+        "ferrari",
+        "hypercar"
+      ]
+    },
+    {
+      "id": "porsche-911-gt3-rs",
+      "name": "Porsche 911 GT3 RS (992)",
+      "subtitle": "Track-focused aero weapon hugging corners like literal glue",
+      "tier": 5,
+      "tags": [
+        "porsche",
+        "track"
+      ]
+    },
+    {
+      "id": "porsche-carrera-gt",
+      "name": "Porsche Carrera GT",
+      "subtitle": "Howling F1-derived V10 legend demanding fearless manual skill",
+      "tier": 5,
+      "tags": [
+        "porsche",
+        "classic"
+      ]
+    },
+    {
+      "id": "lamborghini-aventador-svj",
+      "name": "Lamborghini Aventador SVJ",
+      "subtitle": "Fire-spitting V12 wedge shattering Nurburgring drama records loudly",
+      "tier": 5,
+      "tags": [
+        "lamborghini",
+        "v12"
+      ]
+    },
+    {
+      "id": "pagani-zonda-cinque",
+      "name": "Pagani Zonda Cinque",
+      "subtitle": "Five-of-a-kind carbon artwork singing symphonic Mercedes V12 notes",
+      "tier": 5,
+      "tags": [
+        "hypercar",
+        "pagani"
+      ]
+    },
+    {
+      "id": "koenigsegg-agera-rs",
+      "name": "Koenigsegg Agera RS",
+      "subtitle": "Former world-record beast humiliating straight desert highways effortlessly",
+      "tier": 4,
+      "tags": [
+        "hypercar",
+        "speed"
+      ]
+    },
+    {
+      "id": "pagani-utopia",
+      "name": "Pagani Utopia",
+      "subtitle": "Exposed gated-manual jewelry celebrating pure mechanical romance",
+      "tier": 4,
+      "tags": [
+        "hypercar",
+        "pagani"
+      ]
+    },
+    {
+      "id": "ferrari-f80",
+      "name": "Ferrari F80",
+      "subtitle": "Le Mans hybrid bloodline blasting twelve hundred horsepower smoothly",
+      "tier": 4,
+      "tags": [
+        "ferrari",
+        "hypercar"
+      ]
+    },
+    {
+      "id": "lamborghini-revuelto",
+      "name": "Lamborghini Revuelto",
+      "subtitle": "Triple-motor hybrid flagship pairing instant torque with V12 screams",
+      "tier": 4,
+      "tags": [
+        "lamborghini",
+        "hybrid"
+      ]
+    },
+    {
+      "id": "mclaren-p1",
+      "name": "McLaren P1",
+      "subtitle": "Curvy alien-aerodynamic hybrid rewriting modern hypercar performance limits",
+      "tier": 4,
+      "tags": [
+        "mclaren",
+        "hypercar"
+      ]
+    },
+    {
+      "id": "porsche-918-spyder",
+      "name": "Porsche 918 Spyder",
+      "subtitle": "Precision German hybrid completing the immortal hypercar trinity",
+      "tier": 4,
+      "tags": [
+        "porsche",
+        "hypercar"
+      ]
+    },
+    {
+      "id": "aston-martin-valkyrie",
+      "name": "Aston Martin Valkyrie",
+      "subtitle": "Street-legal Formula 1 racer howling past eleven thousand RPM",
+      "tier": 4,
+      "tags": [
+        "hypercar",
+        "track"
+      ]
+    },
+    {
+      "id": "rolls-royce-phantom",
+      "name": "Rolls-Royce Phantom",
+      "subtitle": "Starlight-roof rolling palace redefining whisper-quiet billionaire serenity",
+      "tier": 4,
+      "tags": [
+        "luxury",
+        "rolls"
+      ]
+    },
+    {
+      "id": "nissan-gtr-r34",
+      "name": "Nissan GT-R R34 Skyline",
+      "subtitle": "Midnight-blue JDM icon starring across every street-racing dream",
+      "tier": 4,
+      "tags": [
+        "jdm",
+        "classic"
+      ]
+    },
+    {
+      "id": "toyota-supra-mk4",
+      "name": "Toyota Supra MK4",
+      "subtitle": "Legendary 2JZ tuner darling dominating endless highway roll-race reels",
+      "tier": 4,
+      "tags": [
+        "jdm",
+        "classic"
+      ]
+    },
+    {
+      "id": "lexus-lfa",
+      "name": "Lexus LFA",
+      "subtitle": "Yamaha-tuned screaming V10 delivering automotive audio perfection",
+      "tier": 4,
+      "tags": [
+        "jdm",
+        "v10"
+      ]
+    },
+    {
+      "id": "mercedes-300-sl",
+      "name": "Mercedes-Benz 300 SL Gullwing",
+      "subtitle": "Timeless silver gullwing coupe worth millions inside classic auctions",
+      "tier": 4,
+      "tags": [
+        "classic",
+        "luxury"
+      ]
+    },
+    {
+      "id": "ferrari-458-italia",
+      "name": "Ferrari 458 Italia",
+      "subtitle": "Last naturally aspirated V8 stallion still aging effortlessly timeless",
+      "tier": 3,
+      "tags": [
+        "ferrari",
+        "v8"
+      ]
+    },
+    {
+      "id": "ferrari-12cilindri",
+      "name": "Ferrari 12Cilindri",
+      "subtitle": "Front-engine Daytona homage keeping screaming V12 purity alive",
+      "tier": 3,
+      "tags": [
+        "ferrari",
+        "v12"
+      ]
+    },
+    {
+      "id": "lamborghini-huracan-performante",
+      "name": "Lamborghini Huracan Performante",
+      "subtitle": "Forged-carbon active-aero bull roaring raw ten-cylinder music",
+      "tier": 3,
+      "tags": [
+        "lamborghini",
+        "v10"
+      ]
+    },
+    {
+      "id": "lamborghini-countach",
+      "name": "Lamborghini Countach",
+      "subtitle": "Sharp-angled scissor-door icon defining eighties bedroom wall posters",
+      "tier": 3,
+      "tags": [
+        "lamborghini",
+        "classic"
+      ]
+    },
+    {
+      "id": "mclaren-w1",
+      "name": "McLaren W1",
+      "subtitle": "Rear-wheel-drive flagship carrying F1 and P1 torch cleanly forward",
+      "tier": 3,
+      "tags": [
+        "mclaren",
+        "hypercar"
+      ]
+    },
+    {
+      "id": "mclaren-765lt",
+      "name": "McLaren 765LT",
+      "subtitle": "Quad-exhaust featherweight scalpel terrorizing straight-line drag strips",
+      "tier": 3,
+      "tags": [
+        "mclaren",
+        "track"
+      ]
+    },
+    {
+      "id": "aston-martin-db5",
+      "name": "Aston Martin DB5",
+      "subtitle": "Timeless silver James Bond cruiser dripping effortless British class",
+      "tier": 3,
+      "tags": [
+        "classic",
+        "luxury"
+      ]
+    },
+    {
+      "id": "mercedes-amg-one",
+      "name": "Mercedes-AMG ONE",
+      "subtitle": "Actual hybrid Formula 1 engine squeezed beneath street doors",
+      "tier": 3,
+      "tags": [
+        "hypercar",
+        "mercedes"
+      ]
+    },
+    {
+      "id": "mercedes-amg-g63",
+      "name": "Mercedes-AMG G 63 (G-Wagon)",
+      "subtitle": "Boxy bank-vault SUV flexing unmistakable street-king presence",
+      "tier": 3,
+      "tags": [
+        "suv",
+        "luxury"
+      ]
+    },
+    {
+      "id": "bmw-m3-gtr",
+      "name": "BMW M3 GTR (E46)",
+      "subtitle": "Silver-blue Most Wanted legend echoing straight-cut gears nostalgically",
+      "tier": 3,
+      "tags": [
+        "jdm",
+        "gaming"
+      ]
+    },
+    {
+      "id": "nissan-gtr-r35-nismo",
+      "name": "Nissan GT-R R35 Nismo",
+      "subtitle": "Twin-turbo supercar giant-slayer dominating launch-control videos worldwide",
+      "tier": 3,
+      "tags": [
+        "jdm",
+        "track"
+      ]
+    },
+    {
+      "id": "ford-gt-2017",
+      "name": "Ford GT (2017)",
+      "subtitle": "Flying-buttress Le Mans winner sculpted like jet-age origami",
+      "tier": 3,
+      "tags": [
+        "supercar",
+        "american"
+      ]
+    },
+    {
+      "id": "rolls-royce-cullinan",
+      "name": "Rolls-Royce Cullinan",
+      "subtitle": "Ultra-plush diamond-named SUV floating above every broken road",
+      "tier": 2,
+      "tags": [
+        "suv",
+        "luxury"
+      ]
+    },
+    {
+      "id": "bentley-continental-gt",
+      "name": "Bentley Continental GT",
+      "subtitle": "Cross-continent leather grand tourer blending brute speed and comfort",
+      "tier": 2,
+      "tags": [
+        "luxury",
+        "gt"
+      ]
+    },
+    {
+      "id": "mazda-rx7-fd",
+      "name": "Mazda RX-7 FD",
+      "subtitle": "Curvaceous rotary drift icon singing loud twin-turbo buzzes",
+      "tier": 2,
+      "tags": [
+        "jdm",
+        "classic"
+      ]
+    },
+    {
+      "id": "honda-nsx-1990",
+      "name": "Honda NSX (1990)",
+      "subtitle": "Senna-tuned everyday Ferrari beater redefining Japanese exotic reliability",
+      "tier": 2,
+      "tags": [
+        "jdm",
+        "classic"
+      ]
+    },
+    {
+      "id": "bmw-m5-cs",
+      "name": "BMW M5 CS",
+      "subtitle": "Gold-trimmed sleeper sedan outrunning proper supercars carrying four adults",
+      "tier": 2,
+      "tags": [
+        "sedan",
+        "german"
+      ]
+    },
+    {
+      "id": "audi-r8-v10",
+      "name": "Audi R8 V10 Performance",
+      "subtitle": "Daily-friendly Tony Stark exotic howling raw ten-cylinder glory",
+      "tier": 2,
+      "tags": [
+        "supercar",
+        "v10"
+      ]
+    },
+    {
+      "id": "ford-mustang-gt500",
+      "name": "Ford Mustang Shelby GT500",
+      "subtitle": "Supercharged American muscle snake shredding tires with thunder",
+      "tier": 2,
+      "tags": [
+        "muscle",
+        "american"
+      ]
+    },
+    {
+      "id": "dodge-demon-170",
+      "name": "Dodge Challenger SRT Demon 170",
+      "subtitle": "Wheelie-popping thousand-horsepower drag-strip lunatic running on E85",
+      "tier": 2,
+      "tags": [
+        "muscle",
+        "american"
+      ]
+    },
+    {
+      "id": "corvette-z06-c8",
+      "name": "Chevrolet Corvette Z06 (C8)",
+      "subtitle": "Flat-plane V8 American bargain screaming like Italian royalty",
+      "tier": 2,
+      "tags": [
+        "supercar",
+        "american"
+      ]
+    },
+    {
+      "id": "rimac-nevera",
+      "name": "Rimac Nevera",
+      "subtitle": "Silent Croatian electric missile obliterating every zero-to-sixty record",
+      "tier": 2,
+      "tags": [
+        "hypercar",
+        "ev"
+      ]
+    },
+    {
+      "id": "hennessey-venom-f5",
+      "name": "Hennessey Venom F5",
+      "subtitle": "Texas twin-turbo bullet promising elusive three-hundred-plus speed runs",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "hypercar",
+        "american"
+      ]
+    },
+    {
+      "id": "mahindra-thar-roxx",
+      "name": "Mahindra Thar Roxx",
+      "subtitle": "Desi off-road status flex conquering potholes and highway dividers",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "suv",
+        "desi"
+      ]
+    },
+    {
+      "id": "tata-nano",
+      "name": "Tata Nano",
+      "subtitle": "Plucky budget egg immortalized by endless parking-spot jokes",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "desi"
+      ]
+    },
+    {
+      "id": "maruti-800",
+      "name": "Maruti 800",
+      "subtitle": "Unkillable family legend running forever on prayers and spare change",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "nostalgia",
+        "desi"
+      ]
+    },
+    {
+      "id": "fiat-multipla",
+      "name": "Fiat Multipla",
+      "subtitle": "Unanimously voted automotive design jumpscare sporting bizarre frog forehead",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    },
+    {
+      "id": "peel-p50",
+      "name": "Peel P50",
+      "subtitle": "Single-seat suitcase microcar literally draggable straight into offices",
+      "tier": 1,
+      "sabotage": true,
+      "tags": [
+        "trap",
+        "comedy"
+      ]
+    }
+  ]
+}
