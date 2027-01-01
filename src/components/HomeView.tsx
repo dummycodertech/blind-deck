@@ -4,7 +4,8 @@ import { loadSavedCustomPacks } from "../lib/customPackStorage.ts";
 import { getModeDef, type GameModeKey } from "../lib/modes.ts";
 import type { ServerWarmupStatus } from "../lib/serverWarmup.ts";
 import type { Pack, PackIndexEntry } from "../schemas/pack.ts";
-import { MODE_VISUAL_META, MODE_VISUAL_ORDER } from "../styles/palette.ts";
+import { useGameStore } from "../store/gameStore.ts";
+import { MODE_VISUAL_META } from "../styles/palette.ts";
 import type { PackCategory, PackManifest } from "../types/pack.ts";
 import { QuickLaunchModal } from "./QuickLaunchModal.tsx";
 import {
@@ -13,9 +14,7 @@ import {
   PackSearchCommandModal,
   useHybridPackSearch,
 } from "./search/GlobalPackSearch.tsx";
-import { SoundToggle } from "./SoundToggle.tsx";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
-import { ModeBoardPreview } from "./ui/ModeBoardPreview.tsx";
 
 // >>> TYPES
 interface HomeViewProps {
@@ -44,13 +43,81 @@ interface LaunchState {
   packSlug: string | null;
 }
 
+// >>> EDITORIAL HUB CONSTANTS
+const FLAGSHIP_MODES: readonly {
+  key: GameModeKey;
+  meta: string;
+}[] = [
+  { key: "tier_list_classic", meta: "12–15 cards" },
+  { key: "top_10", meta: "1–10 ladder" },
+  { key: "keep_cut", meta: "5 keep · 5 cut" },
+];
+
+const SECONDARY_MODES: readonly {
+  key: GameModeKey;
+  meta: string;
+  accent: string;
+  tint: string;
+}[] = [
+  {
+    key: "tier_list_capped",
+    meta: "Fixed S–F slots",
+    accent: "#FF6B6B",
+    tint: "rgba(255, 107, 107, 0.12)",
+  },
+  {
+    key: "top_5",
+    meta: "5 blind flips",
+    accent: "#F5C438",
+    tint: "rgba(245, 196, 56, 0.12)",
+  },
+  {
+    key: "attack_defend",
+    meta: "5 defending · 5 attacking",
+    accent: "#EF4444",
+    tint: "rgba(239, 68, 68, 0.12)",
+  },
+  {
+    key: "auction",
+    meta: "$20 open or sealed",
+    accent: "#F59E0B",
+    tint: "rgba(245, 158, 11, 0.12)",
+  },
+  {
+    key: "briefcase",
+    meta: "6 cases · 1 swap",
+    accent: "#38BDF8",
+    tint: "rgba(56, 189, 248, 0.12)",
+  },
+  {
+    key: "budget",
+    meta: "4 tiers · $15 wallet",
+    accent: "#A78BFA",
+    tint: "rgba(167, 139, 250, 0.12)",
+  },
+];
+
+function formatShortToday(): string {
+  return new Date().toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function getSearchShortcutLabel(): string {
+  if (typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform)) {
+    return "⌘K";
+  }
+  return "Ctrl K";
+}
+
 // >>> BRAND MARK
 function BlindDeckLogo() {
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-2">
       <svg
-        width="30"
-        height="30"
+        width="24"
+        height="24"
         viewBox="0 0 32 32"
         fill="none"
         aria-hidden="true"
@@ -65,7 +132,7 @@ function BlindDeckLogo() {
           transform="rotate(-11 3 5)"
           fill="#24211E"
           stroke="#F5C438"
-          strokeWidth="1.8"
+          strokeWidth="2"
         />
         <rect
           x="12"
@@ -76,7 +143,7 @@ function BlindDeckLogo() {
           transform="rotate(9 12 4)"
           fill="#F4EFE6"
           stroke="#161412"
-          strokeWidth="1.8"
+          strokeWidth="2"
         />
         <rect
           x="15.5"
@@ -87,15 +154,237 @@ function BlindDeckLogo() {
           transform="rotate(9 15.5 9.5)"
           fill="#FF5A1F"
         />
-        <circle cx="19" cy="18.5" r="2.2" fill="#161412" />
+        <circle cx="19" cy="18.5" r="2.1" fill="#161412" />
       </svg>
-      <span className="font-display text-xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] sm:text-2xl">
+      <span className="font-display text-[17px] font-extrabold leading-none tracking-[-0.02em] text-[var(--ink-primary)]">
         BLIND DECK
       </span>
-      <span className="hidden rounded-md border border-[var(--accent-brand)]/40 bg-[var(--accent-brand)]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--accent-brand)] sm:inline-block">
-        NO UNDO
-      </span>
     </span>
+  );
+}
+
+// >>> QUIET NAVBAR SOUND BUTTON
+function HeaderSoundButton() {
+  const soundEnabled = useGameStore((s) => s.soundEnabled);
+  const toggleSound = useGameStore((s) => s.toggleSound);
+  const label = soundEnabled ? "Mute sound effects" : "Unmute sound effects";
+
+  return (
+    <button
+      type="button"
+      onClick={toggleSound}
+      aria-pressed={soundEnabled}
+      aria-label={label}
+      title={label}
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-[#A8A095] transition-colors hover:bg-white/5 hover:text-[#F5F0E6]"
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        {soundEnabled ? (
+          <>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M19 5a10 10 0 0 1 0 14" />
+          </>
+        ) : (
+          <>
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </>
+        )}
+      </svg>
+    </button>
+  );
+}
+
+// >>> FLAGSHIP MODE POSTERS
+function FlagshipPosterArt({ mode }: { mode: GameModeKey }) {
+  if (mode === "tier_list_classic") {
+    const tiers = [
+      { letter: "S", color: "#FF5D5D" },
+      { letter: "A", color: "#FF9A3D" },
+      { letter: "B", color: "#FFD23D" },
+      { letter: "C", color: "#5FD66B" },
+    ];
+    return (
+      <div className="flex h-full w-full flex-col bg-[#141210]">
+        {tiers.map((tier, idx) => (
+          <div
+            key={tier.letter}
+            className={`flex flex-1 items-center ${idx > 0 ? "border-t border-white/[0.06]" : ""}`}
+          >
+            <div
+              className="flex h-full w-11 shrink-0 items-center justify-center font-display text-[13px] font-extrabold text-[#141210]"
+              style={{ backgroundColor: tier.color }}
+            >
+              {tier.letter}
+            </div>
+            <div className="flex flex-1 items-center px-3">
+              <div className="h-px w-full bg-white/[0.04]" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (mode === "top_10") {
+    return (
+      <div className="relative flex h-full w-full items-stretch bg-[#141210] px-5 pt-3">
+        <div className="flex flex-1 flex-col justify-between overflow-hidden">
+          <div className="flex items-baseline gap-4 border-b border-white/[0.07] pb-0.5">
+            <span className="font-display text-[40px] font-extrabold leading-[0.86] tracking-[-0.04em] text-[#F5C438]">
+              1
+            </span>
+            <span className="h-px flex-1 self-center bg-[#F5C438]/25" />
+          </div>
+          <div className="flex items-baseline gap-4 border-b border-white/[0.06] pb-0.5">
+            <span className="font-display text-[32px] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#CBD5E1]">
+              2
+            </span>
+            <span className="h-px flex-1 self-center bg-white/[0.12]" />
+          </div>
+          <div className="-mb-2 flex items-baseline gap-4">
+            <span className="font-display text-[28px] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#D97706]">
+              3
+            </span>
+            <span className="h-px flex-1 self-center bg-[#D97706]/25" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // keep_cut
+  return (
+    <div className="grid h-full w-full grid-cols-2">
+      <div className="flex items-center justify-center border-r border-white/[0.08] bg-[#16221A]">
+        <svg
+          width="34"
+          height="34"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#4ADE80"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="transition-transform duration-150 group-hover:scale-105"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <div className="flex items-center justify-center bg-[#231515]">
+        <svg
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#F87171"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="transition-transform duration-150 group-hover:scale-105"
+        >
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// >>> SECONDARY MODE GEOMETRIC EMBLEMS
+function SecondaryModeEmblem({ mode }: { mode: GameModeKey }) {
+  if (mode === "tier_list_capped") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="4" width="6" height="4" rx="1" fill="currentColor" />
+        <rect x="11" y="4" width="4" height="4" rx="1" fill="currentColor" fillOpacity="0.4" />
+        <rect x="17" y="4" width="4" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.5" />
+        <rect x="3" y="10" width="6" height="4" rx="1" fill="currentColor" />
+        <rect x="11" y="10" width="4" height="4" rx="1" fill="currentColor" fillOpacity="0.4" />
+        <rect x="3" y="16" width="6" height="4" rx="1" fill="currentColor" />
+        <rect x="11" y="16" width="4" height="4" rx="1" fill="currentColor" fillOpacity="0.4" />
+        <rect x="17" y="16" width="4" height="4" rx="1" fill="currentColor" fillOpacity="0.4" />
+      </svg>
+    );
+  }
+  if (mode === "top_5") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="13" width="5" height="7" rx="1.2" fill="currentColor" fillOpacity="0.45" />
+        <rect x="9.5" y="6" width="5" height="14" rx="1.2" fill="currentColor" />
+        <rect x="16" y="10" width="5" height="10" rx="1.2" fill="currentColor" fillOpacity="0.7" />
+      </svg>
+    );
+  }
+  if (mode === "attack_defend") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 3L5 6v5.5c0 4.2 3 7.9 7 9.5 4-1.6 7-5.3 7-9.5V6l-7-3z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <line x1="9" y1="15" x2="15.5" y2="8.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M12.5 8.5h3v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (mode === "auction") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.9" />
+        <circle cx="12" cy="12" r="5.5" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.35" />
+        <text
+          x="12"
+          y="15.6"
+          textAnchor="middle"
+          fill="currentColor"
+          fontSize="10"
+          fontWeight="800"
+          fontFamily="var(--font-mono-stack)"
+        >
+          $
+        </text>
+      </svg>
+    );
+  }
+  if (mode === "briefcase") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+        <rect x="3.5" y="7" width="17" height="12.5" rx="2.5" stroke="currentColor" strokeWidth="1.9" />
+        <line x1="3.5" y1="12.5" x2="20.5" y2="12.5" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.45" />
+        <rect x="10.2" y="11.2" width="3.6" height="2.6" rx="0.8" fill="currentColor" />
+      </svg>
+    );
+  }
+  // budget
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="16.5" width="18" height="3.5" rx="1" fill="currentColor" />
+      <rect x="3" y="12" width="13.5" height="3.5" rx="1" fill="currentColor" fillOpacity="0.72" />
+      <rect x="3" y="7.5" width="9" height="3.5" rx="1" fill="currentColor" fillOpacity="0.5" />
+      <rect x="3" y="3.5" width="4.5" height="3" rx="1" fill="currentColor" fillOpacity="0.32" />
+    </svg>
   );
 }
 
@@ -235,275 +524,244 @@ export function HomeView({
     onOpenMode(url);
   }
 
-  const serverStatusDot =
-    serverWakeStatus === "ready"
-      ? { color: "#22C55E", label: "Live", pulse: true }
-      : serverWakeStatus === "waking"
-        ? { color: "#F5C438", label: "Waking", pulse: true }
-        : serverWakeStatus === "error"
-          ? { color: "#6E685F", label: "Offline", pulse: false }
-          : null;
+  const shortToday = useMemo(() => formatShortToday(), []);
+  const shortcutLabel = useMemo(() => getSearchShortcutLabel(), []);
+  const totalBuiltInPacks = packs.length > 0 ? packs.length : searchableManifests.length;
 
   return (
     <div className="min-h-dvh w-full">
-      {/* >>> STICKY BRAND HEADER */}
-      <header className="sticky top-0 z-30 h-[60px] w-full border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
-        <div className="mx-auto flex h-full w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
+      {/* >>> QUIET EDITORIAL NAVBAR */}
+      <header className="sticky top-0 z-30 h-[60px] w-full border-b border-[rgba(244,239,230,0.07)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
+        <div className="mx-auto flex h-full w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <BlindDeckLogo />
-          <div className="flex items-center gap-2">
+          <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-5">
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              aria-label="Search packs (Cmd+K)"
-              className="btn-tactile-sm flex h-10 items-center gap-1.5 rounded-xl bg-[var(--bg-surface)] px-2.5 font-mono text-[11px] font-bold uppercase text-[var(--ink-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--ink-primary)]"
+              aria-label={`Search packs (${shortcutLabel})`}
+              className="inline-flex items-center gap-1.5 text-sm text-[#A8A095] transition-colors hover:text-[#F5F0E6]"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
-              <span className="hidden md:inline">Search</span>
+              <span className="hidden sm:inline">Search</span>
+              <span className="hidden font-mono text-[11px] opacity-50 md:inline">
+                {shortcutLabel}
+              </span>
             </button>
-            <SoundToggle />
-            <button
-              type="button"
-              onClick={onOpenCreate}
-              className="btn-tactile-sm flex h-10 items-center gap-1.5 rounded-xl bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)] hover:border-[var(--accent-gold)]"
+
+            <a
+              href="/create"
+              onClick={(event) => {
+                event.preventDefault();
+                onOpenCreate();
+              }}
+              className="text-sm font-medium text-[#A8A095] transition-colors hover:text-[#F5F0E6]"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <span className="hidden sm:inline">Create Pack</span>
-              <span className="sm:hidden">Create</span>
-            </button>
-          </div>
+              Create Pack
+            </a>
+
+            <HeaderSoundButton />
+          </nav>
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-7 px-4 pb-12 pt-5 sm:px-6">
-        {/* >>> COMPACT ACTION STRIP */}
+      <div className="mx-auto flex w-full max-w-5xl flex-col px-4 pb-12 sm:px-6">
+        {/* >>> EDITORIAL HERO + QUIET PLAY STRIP */}
         <section
-          aria-label="Quick start actions"
-          className={`grid grid-cols-1 gap-3 ${
-            roomsEnabled ? "sm:grid-cols-2 lg:grid-cols-12" : "sm:grid-cols-2"
+          aria-label="Quick start"
+          className={`grid grid-cols-1 items-end gap-8 border-b border-white/[0.07] pb-8 pt-10 sm:pb-10 sm:pt-12 ${
+            roomsEnabled ? "lg:grid-cols-[1.25fr_0.95fr]" : ""
           }`}
         >
-          {/* Daily Deck */}
-          <button
-            type="button"
-            onClick={onOpenDaily}
-            className={`btn-tactile group flex min-h-[88px] items-center justify-between gap-3 rounded-2xl bg-[var(--bg-surface)] p-4 text-left ${
-              roomsEnabled ? "lg:col-span-3" : ""
-            }`}
-            style={{
-              backgroundImage:
-                "linear-gradient(135deg, rgba(245, 196, 56, 0.14) 0%, rgba(27, 25, 23, 0.96) 62%)",
-            }}
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-gold)]/50 bg-[var(--accent-gold)]/15 text-[var(--accent-gold)]">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-              </span>
-              <div className="min-w-0">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-gold)]">
-                  Daily Deck
-                </div>
-                <div className="truncate font-display text-lg font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink-primary)]">
-                  Global Seed
-                </div>
-                <div className="truncate font-sans text-xs text-[var(--ink-secondary)]">
-                  One deck per day
-                </div>
-              </div>
-            </div>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="shrink-0 text-[var(--accent-gold)] transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-
-          {/* Private Room (env-gated) */}
-          {roomsEnabled && (
-            <div className="order-last flex min-h-[88px] flex-col justify-between gap-2.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3.5 shadow-[0_4px_0_#090807] sm:col-span-2 lg:order-none lg:col-span-6">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ink-primary)]">
-                  Private Room
-                  <span className="text-[var(--ink-muted)]">Up to 8</span>
+          {/* Left Column — Typographic Hero & Instant Play Actions */}
+          <div className="min-w-0">
+            <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--ink-primary)] sm:text-[42px]">
+              Draft blind. Live with it.
+            </h1>
+            <p className="mt-2.5 max-w-md font-sans text-[15px] leading-relaxed text-[#A8A095]">
+              Nine blind-pick party games across {totalBuiltInPacks} packs. Lock every card before seeing what comes next.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onOpenDaily}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F5F0E6] px-4 py-2.5 text-sm font-semibold text-[#141210] transition-all hover:bg-white active:translate-y-[1px]"
+              >
+                <span>Play Daily Deck</span>
+                <span aria-hidden="true" className="h-3.5 w-px bg-[#141210]/20" />
+                <span className="font-mono text-xs font-medium text-[#57524A]">
+                  {shortToday}
                 </span>
-                {serverStatusDot !== null && (
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenPassAndPlay}
+                className="inline-flex items-center gap-2 rounded-xl bg-white/[0.05] px-4 py-2.5 text-sm font-medium text-[#E6DFD3] transition-colors hover:bg-white/[0.09]"
+              >
+                <span>Pass &amp; Play</span>
+                <span className="text-xs text-[#78716C]">(2–4)</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column — Understated Play With Friends Dock */}
+          {roomsEnabled && (
+            <div className="rounded-2xl border border-white/[0.08] bg-[#191715] p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-[#F5F0E6]">
+                  Play with friends
+                </span>
+                {serverWakeStatus === "ready" ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[#6E685F]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Up to 8 players
+                  </span>
+                ) : serverWakeStatus === "error" ? (
                   <span
-                    aria-live="polite"
-                    className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-secondary)]"
+                    title="Room server unreachable right now. Solo and local play are ready."
+                    className="inline-flex items-center gap-1.5 text-xs text-[#78716C]"
                   >
-                    <span
-                      className={`h-2 w-2 rounded-full ${serverStatusDot.pulse ? "pulse-dot" : ""}`}
-                      style={{ backgroundColor: serverStatusDot.color }}
-                    />
-                    {serverStatusDot.label}
+                    <span className="h-1.5 w-1.5 rounded-full bg-stone-500" />
+                    Solo &amp; local ready
+                  </span>
+                ) : serverWakeStatus === "waking" ? (
+                  <span
+                    title="Waking free room server"
+                    className="inline-flex items-center gap-1.5 text-xs text-[#6E685F]"
+                  >
+                    <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-amber-400/80" />
+                    Up to 8 players
+                  </span>
+                ) : (
+                  <span className="text-xs text-[#6E685F]">
+                    Up to 8 players
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <button
-                  type="button"
-                  disabled={creatingRoom}
-                  onClick={onCreateRoom}
-                  className="btn-tactile-sm flex h-11 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-brand)] px-4 font-display text-sm font-extrabold uppercase tracking-wide text-[#161412] disabled:opacity-50"
-                >
-                  {creatingRoom ? "Creating..." : "Create Room"}
-                </button>
-                <form onSubmit={handleJoinSubmit} className="flex min-w-0 flex-1 gap-2">
+              <div className="flex items-center gap-2">
+                <form onSubmit={handleJoinSubmit} className="flex min-w-0 flex-1 items-center gap-2">
                   <input
                     type="text"
                     maxLength={6}
                     aria-label="Room code"
-                    placeholder="CODE"
+                    placeholder="Room code"
                     value={joinCode}
                     onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
-                    className="font-tabular h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono text-sm font-bold uppercase tracking-[0.2em] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                    className="min-w-0 flex-1 rounded-xl border border-white/[0.09] bg-[#121110] px-3 py-2 font-mono text-sm uppercase tracking-widest text-[#F5F0E6] outline-none transition-colors placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[#5E5850] focus:border-white/25"
                   />
                   <button
                     type="submit"
                     disabled={joinCode.trim().length < 4}
-                    className="btn-tactile-sm h-11 shrink-0 rounded-xl bg-[var(--bg-surface-2)] px-4 font-display text-sm font-extrabold uppercase tracking-wide text-[var(--accent-case)] disabled:opacity-40"
+                    className="shrink-0 whitespace-nowrap rounded-xl bg-white/[0.06] px-3.5 py-2 text-sm font-medium text-[#E6DFD3] transition-colors hover:bg-white/[0.11] disabled:opacity-40"
                   >
                     Join
                   </button>
                 </form>
+
+                <button
+                  type="button"
+                  disabled={creatingRoom}
+                  onClick={onCreateRoom}
+                  className="shrink-0 whitespace-nowrap rounded-xl bg-[#FF5A1F] px-4 py-2 text-sm font-semibold text-[#121110] transition-colors hover:bg-[#FF6A33] disabled:opacity-45"
+                >
+                  {creatingRoom ? "Creating..." : "Create"}
+                </button>
               </div>
 
               {roomError !== null && (
-                <p role="alert" className="font-mono text-[11px] text-[var(--accent-cut)]">
+                <p role="alert" className="mt-2.5 text-xs text-[#A8A095]">
                   {roomError}
-                </p>
-              )}
-              {serverWakeStatus === "waking" && (
-                <p aria-live="polite" className="font-mono text-[10px] text-[var(--accent-gold)]">
-                  Waking server... free hosting can take up to 50 s on first load.
-                </p>
-              )}
-              {serverWakeStatus === "error" && (
-                <p aria-live="polite" className="font-mono text-[10px] text-[var(--ink-muted)]">
-                  Room server unreachable right now. Solo play still works.
                 </p>
               )}
             </div>
           )}
-
-          {/* Pass & Play */}
-          <button
-            type="button"
-            onClick={onOpenPassAndPlay}
-            className={`btn-tactile group flex min-h-[88px] items-center justify-between gap-3 rounded-2xl bg-[var(--bg-surface)] p-4 text-left ${
-              roomsEnabled ? "lg:col-span-3" : ""
-            }`}
-            style={{
-              backgroundImage:
-                "linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(27, 25, 23, 0.96) 62%)",
-            }}
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-keep)]/50 bg-[var(--accent-keep)]/15 text-[var(--accent-keep)]">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="7" y="2" width="10" height="20" rx="2" />
-                  <line x1="12" y1="18" x2="12.01" y2="18" />
-                </svg>
-              </span>
-              <div className="min-w-0">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-keep)]">
-                  Pass &amp; Play
-                </div>
-                <div className="truncate font-display text-lg font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink-primary)]">
-                  1 Phone (2-4)
-                </div>
-                <div className="truncate font-sans text-xs text-[var(--ink-secondary)]">
-                  Couch play handoff
-                </div>
-              </div>
-            </div>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="shrink-0 text-[var(--accent-keep)] transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
         </section>
 
-        {/* >>> MAIN STAGE: VISUAL MODE GALLERY */}
-        <section aria-label="Choose your game" className="flex flex-col gap-3.5">
-          <div className="flex items-end justify-between gap-2">
-            <div>
-              <h1 className="font-display text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] sm:text-3xl">
-                Choose Your Game
-              </h1>
-              <p className="mt-1 font-sans text-sm text-[var(--ink-secondary)]">
-                Every card lands blind. Commit first, argue later.
-              </p>
-            </div>
-            <span className="font-tabular hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] sm:inline-block">
-              {MODE_VISUAL_ORDER.length} Modes
-            </span>
+        {/* >>> CHOOSE A GAME: 2-TIER EDITORIAL HIERARCHY */}
+        <section aria-label="Choose a game" className="py-8 sm:py-10">
+          <div className="mb-5 flex items-baseline justify-between gap-2">
+            <h2 className="font-display text-[22px] font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
+              Choose a game
+            </h2>
+            <p className="hidden text-xs text-[#6E685F] sm:block sm:text-sm">
+              Commit first, argue later.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-            {MODE_VISUAL_ORDER.map((modeKey) => {
-              const def = getModeDef(modeKey);
-              const meta = MODE_VISUAL_META[modeKey];
+          {/* Tier 1 — 3 Flagship Signature Poster Cards */}
+          <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {FLAGSHIP_MODES.map(({ key, meta }) => {
+              const def = getModeDef(key);
+              const visual = MODE_VISUAL_META[key];
               return (
                 <button
-                  key={modeKey}
+                  key={key}
                   type="button"
-                  onClick={() => setLaunchState({ mode: modeKey, packSlug: null })}
-                  className="btn-tactile group flex flex-col gap-3 rounded-2xl bg-[var(--bg-surface)] p-3.5 text-left hover:bg-[var(--bg-surface-2)]"
+                  onClick={() => setLaunchState({ mode: key, packSlug: null })}
+                  className="group overflow-hidden rounded-2xl border border-white/[0.07] bg-[#191715] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-[#1E1C19]"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="rounded-md px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-[#161412]"
-                      style={{ backgroundColor: meta.accent }}
-                    >
-                      {meta.badge}
-                    </span>
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--bg-surface-2)] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink-primary)]">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
-                    </span>
+                  <div className="relative h-[112px] w-full overflow-hidden border-b border-white/[0.06]">
+                    <FlagshipPosterArt mode={key} />
                   </div>
+                  <div className="p-4">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-display text-[17px] font-bold leading-tight text-[var(--ink-primary)] group-hover:text-white">
+                        {def.label}
+                      </h3>
+                      <span className="shrink-0 font-mono text-[11px] text-[#6E685F]">
+                        {meta}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-sans text-[13px] leading-snug text-[#A8A095]">
+                      {visual.hook}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-                  <ModeBoardPreview mode={modeKey} />
-
-                  <div className="min-w-0">
-                    <h2 className="font-display text-xl font-extrabold leading-tight tracking-[-0.025em] text-[var(--ink-primary)] group-hover:text-[var(--accent-gold)]">
+          {/* Tier 2 — Remaining 6 Modes as Clean Horizontal Game Tiles */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {SECONDARY_MODES.map(({ key, meta, accent, tint }) => {
+              const def = getModeDef(key);
+              const visual = MODE_VISUAL_META[key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setLaunchState({ mode: key, packSlug: null })}
+                  className="group flex items-start gap-3.5 rounded-2xl border border-white/[0.06] bg-[#171513] p-4 text-left transition-all duration-150 hover:border-white/[0.15] hover:bg-[#1D1A17]"
+                >
+                  <span
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: tint, color: accent }}
+                  >
+                    <SecondaryModeEmblem mode={key} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display text-[15.5px] font-bold leading-tight text-[var(--ink-primary)] group-hover:text-white">
                       {def.label}
-                    </h2>
-                    <p className="mt-1 font-sans text-xs font-medium text-[var(--ink-secondary)]">
-                      {meta.hook}
+                    </h3>
+                    <p className="mt-0.5 font-sans text-[12.5px] leading-snug text-[#9C9489]">
+                      {visual.hook}
+                    </p>
+                    <p className="mt-1.5 font-mono text-[11px] text-[#666058]">
+                      {meta}
                     </p>
                   </div>
                 </button>
@@ -513,7 +771,7 @@ export function HomeView({
         </section>
 
         {/* >>> BOTTOM SHELF: PACK GALLERY + HYBRID SEARCH */}
-        <section aria-label="Featured packs" className="flex flex-col gap-3.5">
+        <section aria-label="Featured packs" className="flex flex-col gap-3.5 pt-2">
           <div className="flex items-end justify-between gap-2">
             <div>
               <h2 className="font-display text-xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] sm:text-2xl">
@@ -523,8 +781,8 @@ export function HomeView({
                 Pick a deck first, or search by card name, vibe, or category.
               </p>
             </div>
-            <span className="font-tabular hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] sm:inline-block">
-              {visibleSearchResults.length} shown
+            <span className="hidden font-mono text-xs text-[#6E685F] sm:inline">
+              {visibleSearchResults.length} packs
             </span>
           </div>
 
@@ -655,7 +913,7 @@ export function HomeView({
           )}
         </section>
 
-        <footer className="border-t border-[var(--border-subtle)] pt-4 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+        <footer className="mt-10 border-t border-[var(--border-subtle)] pt-4 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
           Blind Deck — Commit blind. No undo.
         </footer>
       </div>
