@@ -51,6 +51,13 @@ describe("lexical, concept, and hybrid RRF pack search", () => {
     expect(index.search("Morbius")[0]?.packId).toBe("movies");
     expect(index.search("Wasabi Paste")[0]?.packId).toBe("dream-milkshake");
     expect(index.search("Quokka")[0]?.packId).toBe("animals");
+    expect(index.search("Kimi Antonelli")[0]?.packId).toBe("f1-drivers");
+    expect(index.search("Hera Pheri")[0]?.packId).toBe("bollywood-classics");
+    expect(index.search("Charizard")[0]?.packId).toBe("iconic-pokemon");
+    expect(index.search("Mirzapur")[0]?.packId).toBe("binge-tv-shows");
+    expect(index.search("Undertaker")[0]?.packId).toBe("wwe-superstars");
+    expect(index.search("desi movies").map((h) => h.packId)).toContain("bollywood-classics");
+    expect(index.search("racing speed").map((h) => h.packId)).toContain("f1-drivers");
   });
 
   it("expands casual vibe queries into instant concept hits", () => {
