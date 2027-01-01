@@ -58,6 +58,16 @@ describe("lexical, concept, and hybrid RRF pack search", () => {
     expect(index.search("Undertaker")[0]?.packId).toBe("wwe-superstars");
     expect(index.search("desi movies").map((h) => h.packId)).toContain("bollywood-classics");
     expect(index.search("racing speed").map((h) => h.packId)).toContain("f1-drivers");
+    expect(index.search("Pani Puri")[0]?.packId).toBe("indian-street-food");
+    expect(index.search("Bugatti Tourbillon")[0]?.packId).toBe("dream-cars");
+    expect(index.search("Arijit Singh")[0]?.packId).toBe("global-music-icons");
+    expect(index.search("Sun Wukong")[0]?.packId).toBe("mythology-legends");
+    expect(index.search("Katana")[0]?.packId).toBe("zombie-apocalypse-kit");
+    expect(index.search("Kunafa")[0]?.packId).toBe("world-desserts");
+    expect(index.search("spicy desi snacks").map((h) => h.packId)).toContain("indian-street-food");
+    expect(index.search("survive end of the world").map((h) => h.packId)).toContain("zombie-apocalypse-kit");
+    expect(index.search("fast luxury cars").map((h) => h.packId)).toContain("dream-cars");
+    expect(index.search("mythical gods").map((h) => h.packId)).toContain("mythology-legends");
   });
 
   it("expands casual vibe queries into instant concept hits", () => {

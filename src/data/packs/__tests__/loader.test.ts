@@ -13,8 +13,9 @@ import { getPackManifest, PACK_MANIFESTS } from "../registry.ts";
 
 // >>> PACK REGISTRY & LAZY LOADER TESTS
 describe("pack registry and lazy loader", () => {
-  it("exposes all 22 built-in packs with complete search metadata", () => {
-    expect(PACK_MANIFESTS.length).toBe(22);
+  it("exposes all 32 built-in packs with complete search metadata", () => {
+    expect(PACK_MANIFESTS.length).toBe(32);
+    const categoryCounts: Record<string, number> = {};
     for (const manifest of PACK_MANIFESTS) {
       expect(manifest.id.length).toBeGreaterThan(0);
       expect(manifest.name.length).toBeGreaterThan(0);
@@ -22,11 +23,21 @@ describe("pack registry and lazy loader", () => {
       expect(manifest.semanticSummary.length).toBeGreaterThan(20);
       expect(manifest.sampleCardNames.length).toBeGreaterThan(10);
       expect(["portrait", "center", "contain"]).toContain(manifest.imageFit);
+      if (manifest.modeType === "entity_pool") {
+        categoryCounts[manifest.category] = (categoryCounts[manifest.category] ?? 0) + 1;
+      }
     }
+    expect(categoryCounts).toEqual({
+      sports: 6,
+      "anime-gaming": 6,
+      "screen-sound": 5,
+      "food-drinks": 5,
+      "chaos-culture": 6,
+    });
     expect(getPackManifest("ipl-legends")?.imageFit).toBe("portrait");
     expect(getPackManifest("fast-food")?.imageFit).toBe("center");
     expect(getPackManifest("iconic-pokemon")?.imageFit).toBe("contain");
-    expect(getAllSearchableManifests().length).toBeGreaterThanOrEqual(22);
+    expect(getAllSearchableManifests().length).toBeGreaterThanOrEqual(32);
   });
 
   it("loads entity_pool and slot_blueprint packs lazily and caches results", async () => {
@@ -50,10 +61,10 @@ describe("pack registry and lazy loader", () => {
     expect(missing).toBeNull();
   });
 
-  it("upgrades all 18 entity_pool packs to exactly 50 unique cards with balanced tiers", async () => {
+  it("upgrades all 28 entity_pool packs to exactly 50 unique cards with balanced tiers", async () => {
     clearPackCache();
     const entityManifests = PACK_MANIFESTS.filter((m) => m.modeType === "entity_pool");
-    expect(entityManifests.length).toBe(18);
+    expect(entityManifests.length).toBe(28);
 
     for (const manifest of entityManifests) {
       expect(manifest.cardCount).toBe(50);
