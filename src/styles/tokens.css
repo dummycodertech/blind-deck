@@ -1,0 +1,205 @@
+/* >>> GLOBAL DESIGN TOKENS */
+:root {
+  /* Warm studio charcoal surfaces */
+  --bg-canvas: #121110;
+  --bg-surface: #1b1917;
+  --bg-surface-2: #24211e;
+  --bg-card-paper: #f4efe6;
+
+  /* Physical borders */
+  --border-subtle: rgba(244, 239, 230, 0.1);
+  --border-strong: rgba(244, 239, 230, 0.22);
+
+  /* Typography inks */
+  --ink-primary: #f5f0e6;
+  --ink-secondary: #a8a095;
+  --ink-muted: #6e685f;
+  --ink-dark: #161412;
+
+  /* Brand & mode semantic accents */
+  --accent-brand: #ff5a1f;
+  --accent-gold: #f5c438;
+  --accent-keep: #22c55e;
+  --accent-cut: #ef4444;
+  --accent-case: #38bdf8;
+  --accent-budget: #a855f7;
+
+  /* Authentic social-media tier list palette */
+  --tier-s: #ff5d5d;
+  --tier-a: #ff9a3d;
+  --tier-b: #ffd23d;
+  --tier-c: #5fd66b;
+  --tier-d: #43c5e0;
+  --tier-f: #8b7bff;
+
+  /* Font stacks */
+  --font-display-stack: "Bricolage Grotesque", sans-serif;
+  --font-ui-stack: "DM Sans", sans-serif;
+  --font-mono-stack: "JetBrains Mono", monospace;
+}
+
+/* >>> STUDIO CANVAS TEXTURE */
+.studio-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -6%, rgba(244, 239, 230, 0.045), transparent 72%),
+    radial-gradient(rgba(244, 239, 230, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+/* >>> TACTILE PRESSABLE KEYCAP */
+.btn-tactile {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 0 #090807;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #090807;
+}
+
+.btn-tactile-sm {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 3px 0 #090807;
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.btn-tactile-sm:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090807;
+}
+
+/* >>> ARCHIVAL PAPER CARD STOCK */
+.card-paper {
+  background-color: var(--bg-card-paper);
+  color: var(--ink-dark);
+  border: 1px solid rgba(22, 20, 18, 0.18);
+  box-shadow:
+    0 5px 0 rgba(9, 8, 7, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* >>> CARD DEAL ENTRANCE */
+@keyframes card-deal-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(-8px) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+.card-deal-in {
+  animation: card-deal-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modal-sheet-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-sheet-in {
+  animation: modal-sheet-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* >>> NO-SCROLLBAR SHELF */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* >>> PART 2 BOARD ANIMATIONS */
+@keyframes tile-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tile-pop-in {
+  animation: tile-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rung-slam-in {
+  0% {
+    transform: scale(1.03);
+    border-color: rgba(245, 196, 56, 0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rung-slam-in {
+  animation: rung-slam-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes final-slot-pulse {
+  0%, 100% {
+    border-color: rgba(255, 90, 31, 0.95);
+    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.35);
+  }
+  50% {
+    border-color: rgba(245, 196, 56, 0.98);
+    box-shadow: 0 0 0 4px rgba(245, 196, 56, 0.14);
+  }
+}
+
+.final-slot-pulse {
+  animation: final-slot-pulse 1.25s ease-in-out infinite;
+}
+
+/* Tier row hover wash using per-row CSS custom property */
+.tier-row-btn:hover:not(:disabled) .tier-row-lane,
+.tier-row-btn:focus-visible .tier-row-lane {
+  background-color: color-mix(in srgb, var(--tier-color) 12%, #1e1c1a);
+  box-shadow: inset 3px 0 0 var(--tier-color);
+}
+
+.tier-row-btn:hover:not(:disabled) .tier-place-hint,
+.tier-row-btn:focus-visible .tier-place-hint {
+  opacity: 1;
+}

@@ -11,11 +11,15 @@ export function SoundToggle() {
       onClick={toggleSound}
       aria-pressed={soundEnabled}
       aria-label={soundEnabled ? "Sound effects on" : "Sound effects off"}
-      className="flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-card transition-colors hover:border-gold active:scale-[0.98]"
+      className={`btn-tactile-sm flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 font-mono text-[11px] font-bold uppercase tracking-wider ${
+        soundEnabled
+          ? "bg-[var(--bg-surface-2)] text-[var(--accent-gold)]"
+          : "bg-[var(--bg-surface-2)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+      }`}
     >
       <svg
-        width="16"
-        height="16"
+        width="15"
+        height="15"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -37,7 +41,7 @@ export function SoundToggle() {
           </>
         )}
       </svg>
-      <span>{soundEnabled ? "SFX ON" : "SFX OFF"}</span>
+      <span>{soundEnabled ? "SFX ON" : "SFX"}</span>
     </button>
   );
 }

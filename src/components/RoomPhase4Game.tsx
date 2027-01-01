@@ -1,12 +1,17 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { getModeDef } from "../lib/modes.ts";
 import type {
   CollectingRoomView,
   Phase4ClientAction,
   RevealRoomView,
 } from "../room-core/types.ts";
-import { MonogramCard } from "./MonogramCard.tsx";
+import { MODE_VISUAL_META } from "../styles/palette.ts";
+import { GameTopBar } from "./game/GameTopBar.tsx";
+import { BlindRankingBoard } from "./modes/BlindRankingBoard.tsx";
+import { TierListBoard } from "./modes/TierListBoard.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
+import { EntityBadge } from "./ui/EntityBadge.tsx";
 
 // >>> TYPES
 interface RoomPhase4GameProps {
@@ -38,6 +43,75 @@ export function RoomPhase4Game({
 
   // >>> REVEAL PHASE
   if (view.phase === "reveal") {
+    const modeDef = getModeDef(view.config.mode);
+    const modeMeta = MODE_VISUAL_META[view.config.mode];
+    if (view.placementReveals !== undefined) {
+      return (
+        <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+          <GameTopBar
+            modeLabel={modeDef.label}
+            modeColor={modeMeta.accent}
+            packTitle={view.config.packTitle}
+            currentIndex={view.turn + 1}
+            totalCount={view.totalItems}
+            exitLabel="LEAVE"
+            onExit={onLeave}
+            secondsLeft={secondsLeft}
+            progressLabel="ROUND"
+          />
+
+          <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-3 overflow-hidden px-3 py-3 sm:px-5">
+            <div className="card-paper flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5">
+              <EntityBadge
+                name={view.item.name}
+                packId={view.config.packSlug}
+                accentColor={modeMeta.accent}
+                size="sm"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E685F]">
+                  Synchronized Reveal
+                </div>
+                <p className="truncate font-display text-lg font-extrabold text-[#161412]">
+                  {view.item.name}
+                </p>
+              </div>
+            </div>
+
+            <main className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto py-0.5">
+              {view.placementReveals.map((entry, idx) => (
+                <motion.div
+                  key={entry.playerId}
+                  initial={{ opacity: 0, rotateX: -65 }}
+                  animate={{ opacity: 1, rotateX: 0 }}
+                  transition={{ delay: idx * 0.12, duration: 0.25 }}
+                  className="flex min-h-12 items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 shadow-[0_3px_0_#090807]"
+                >
+                  <span className="truncate font-display text-sm font-bold text-[var(--ink-primary)]">
+                    {entry.name}
+                    {entry.forced ? " [FORCED]" : ""}
+                  </span>
+                  <span
+                    className="rounded-lg px-2.5 py-1 font-mono text-xs font-bold text-[#161412]"
+                    style={{ backgroundColor: modeMeta.accent }}
+                  >
+                    {entry.slotLabel}
+                  </span>
+                </motion.div>
+              ))}
+            </main>
+
+            <div className="shrink-0 text-center font-mono text-xs text-[var(--ink-secondary)]">
+              Next round in{" "}
+              <span className="font-tabular font-bold text-[var(--accent-gold)]">
+                {secondsLeft ?? 0} s
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
         <header className="flex shrink-0 items-center justify-between gap-2">
@@ -60,24 +134,6 @@ export function RoomPhase4Game({
         </div>
 
         <main className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto py-1">
-          {view.placementReveals?.map((entry, idx) => (
-            <motion.div
-              key={entry.playerId}
-              initial={{ opacity: 0, rotateX: -65 }}
-              animate={{ opacity: 1, rotateX: 0 }}
-              transition={{ delay: idx * 0.12, duration: 0.25 }}
-              className="flex min-h-12 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3 py-2"
-            >
-              <span className="truncate font-display text-sm font-bold text-card">
-                {entry.name}
-                {entry.forced ? " [FORCED]" : ""}
-              </span>
-              <span className="rounded-lg bg-gold px-2.5 py-1 font-mono text-xs font-bold text-canvas">
-                {entry.slotLabel}
-              </span>
-            </motion.div>
-          ))}
-
           {view.briefcaseReveals?.map((entry, idx) => {
             const locked = entry.round.cases.find((c) => c.caseIndex === entry.round.lockedCaseIndex);
             return (
@@ -134,9 +190,101 @@ export function RoomPhase4Game({
     );
   }
 
-  // >>> COLLECTING PHASE (NO-SCROLL 360x640)
+  // >>> COLLECTING PHASE
   const lockedCount = view.players.filter((p) => p.lockedIn).length;
   const isPlayer = view.viewerRole === "player";
+
+  // Board-first placement modes (Tier List, Capped Tier List, Blind Top 5, Blind Top 10)
+  if (view.placement !== undefined) {
+    const modeDef = getModeDef(view.config.mode);
+    const modeMeta = MODE_VISUAL_META[view.config.mode];
+    const isTierMode = !view.placement.config.isRankMode;
+    const isCapped = view.placement.config.mode === "tier_list_capped";
+    const isTop10 = view.placement.config.mode === "top_10";
+    const boardDisabled = !isPlayer || view.paused || view.viewerLocked;
+    const lockedMessage = !isPlayer
+      ? "Spectating"
+      : view.viewerLocked
+        ? "Locked In — Waiting for Room"
+        : null;
+
+    const roomStrip = (
+      <div className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5">
+        <span className="font-tabular shrink-0 font-mono text-[10px] font-bold uppercase text-[var(--ink-secondary)]">
+          Locked {lockedCount}/{view.players.length}
+        </span>
+        {view.players.map((p) => (
+          <span
+            key={p.playerId}
+            className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
+              p.lockedIn
+                ? "bg-[var(--accent-gold)] text-[#161412]"
+                : !p.connected
+                  ? "border border-[var(--accent-cut)] text-[var(--accent-cut)]"
+                  : "border border-white/12 text-[var(--ink-secondary)]"
+            }`}
+          >
+            {p.name}
+          </span>
+        ))}
+      </div>
+    );
+
+    return (
+      <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+        <GameTopBar
+          modeLabel={modeDef.label}
+          modeColor={modeMeta.accent}
+          packTitle={view.config.packTitle}
+          currentIndex={view.turn + 1}
+          totalCount={view.totalItems}
+          exitLabel="LEAVE"
+          onExit={onLeave}
+          roomLockedCount={lockedCount}
+          roomTotalPlayers={view.players.length}
+          roomDots={view.players}
+          secondsLeft={view.paused ? null : secondsLeft}
+        />
+
+        {view.paused && (
+          <div
+            role="status"
+            className="shrink-0 border-b border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/12 px-3 py-1 text-center font-mono text-[10px] font-bold uppercase text-[var(--accent-gold)]"
+          >
+            Paused: waiting for players to reconnect
+          </div>
+        )}
+
+        {isTierMode ? (
+          <TierListBoard
+            packId={view.config.packSlug}
+            currentItem={view.placement.currentItem}
+            currentIndex={view.turn}
+            totalItems={view.totalItems}
+            slots={view.placement.slots}
+            isCapped={isCapped}
+            disabled={boardDisabled}
+            lockedMessage={lockedMessage}
+            roomStrip={roomStrip}
+            onPlace={(slotId) => onAction(view.turn, { type: "placeSlot", slotId })}
+          />
+        ) : (
+          <BlindRankingBoard
+            packId={view.config.packSlug}
+            isTop10={isTop10}
+            currentItem={view.placement.currentItem}
+            currentIndex={view.turn}
+            totalItems={view.totalItems}
+            slots={view.placement.slots}
+            disabled={boardDisabled}
+            lockedMessage={lockedMessage}
+            roomStrip={roomStrip}
+            onPlace={(slotId) => onAction(view.turn, { type: "placeSlot", slotId })}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
@@ -179,58 +327,6 @@ export function RoomPhase4Game({
           </span>
         ))}
       </div>
-
-      {/* >>> PLACEMENT MODE */}
-      {view.placement !== undefined && (
-        <>
-          <main className="relative flex min-h-0 flex-1 items-center justify-center py-0.5">
-            {view.placement.currentItem !== null && (
-              <MonogramCard
-                id={view.placement.currentItem.id}
-                name={view.placement.currentItem.name}
-                subtitle={view.placement.currentItem.subtitle}
-                tags={view.placement.currentItem.tags}
-              />
-            )}
-          </main>
-          {!isPlayer ? (
-            <div className="shrink-0 rounded-xl border border-zinc-800 bg-surface px-4 py-3 text-center font-mono text-xs uppercase text-zinc-400">
-              Spectating
-            </div>
-          ) : view.viewerLocked ? (
-            <div className="flex min-h-14 shrink-0 items-center justify-center rounded-xl border border-gold bg-surface font-mono text-xs font-bold uppercase text-gold">
-              Locked In — Waiting for Room
-            </div>
-          ) : (
-            <div
-              className={`grid shrink-0 gap-1.5 ${
-                view.placement.config.isRankMode ? "grid-cols-5" : "grid-cols-3"
-              }`}
-            >
-              {view.placement.slots.map((slot) => (
-                <button
-                  key={slot.id}
-                  type="button"
-                  disabled={view.paused || slot.isFull}
-                  onClick={() => onAction(view.turn, { type: "placeSlot", slotId: slot.id })}
-                  className={`font-tabular flex min-h-12 flex-col items-center justify-center rounded-xl border px-1 font-mono text-xs font-bold ${
-                    slot.isFull
-                      ? "border-zinc-800 bg-canvas text-zinc-600"
-                      : slot.isOnlyRemainingSlot
-                        ? "border-gold bg-gold text-canvas"
-                        : "border-zinc-700 bg-surface text-card"
-                  }`}
-                >
-                  <span>{slot.label}</span>
-                  <span className="text-[10px]">
-                    {slot.isFull ? "FULL" : `${slot.items.length}${slot.capacity !== null ? `/${slot.capacity}` : ""}`}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </>
-      )}
 
       {/* >>> BRIEFCASE MODE */}
       {view.briefcase !== undefined && (

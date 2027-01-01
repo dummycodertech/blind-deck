@@ -1,27 +1,30 @@
 @import "@fontsource/bricolage-grotesque/600.css";
 @import "@fontsource/bricolage-grotesque/700.css";
 @import "@fontsource/bricolage-grotesque/800.css";
-@import "@fontsource/instrument-sans/400.css";
-@import "@fontsource/instrument-sans/500.css";
-@import "@fontsource/instrument-sans/600.css";
-@import "@fontsource/instrument-sans/700.css";
 @import "@fontsource/jetbrains-mono/500.css";
 @import "@fontsource/jetbrains-mono/700.css";
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
 /* >>> THEME TOKENS */
 @theme {
-  --color-canvas: #121214;
-  --color-surface: #1d1d21;
-  --color-card: #f4f1ea;
-  --color-card-ink: #151515;
-  --color-accent: #ff6b1a;
-  --color-gold: #f2b705;
-  --color-crimson: #d7263d;
-  --color-emerald: #14a66b;
+  --color-canvas: #121110;
+  --color-surface: #1b1917;
+  --color-surface-2: #24211e;
+  --color-card: #f5f0e6;
+  --color-paper: #f4efe6;
+  --color-card-ink: #161412;
+  --color-ink-secondary: #a8a095;
+  --color-ink-muted: #6e685f;
+  --color-accent: #ff5a1f;
+  --color-gold: #f5c438;
+  --color-crimson: #ef4444;
+  --color-emerald: #22c55e;
+  --color-case: #38bdf8;
+  --color-budget: #a855f7;
 
   --font-display: "Bricolage Grotesque", sans-serif;
-  --font-sans: "Instrument Sans", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 }
 
@@ -31,9 +34,17 @@
   body,
   #root {
     min-height: 100%;
-    background-color: var(--color-canvas);
-    color: var(--color-card);
+    color: var(--ink-primary);
     font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(ellipse 80% 48% at 50% -6%, rgba(244, 239, 230, 0.045), transparent 72%),
+      radial-gradient(rgba(244, 239, 230, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px;
+    background-attachment: fixed;
   }
 
   button,
@@ -42,7 +53,7 @@
   select,
   textarea {
     &:focus-visible {
-      outline: 2px solid var(--color-gold);
+      outline: 2px solid var(--accent-gold);
       outline-offset: 2px;
     }
   }

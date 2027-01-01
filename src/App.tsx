@@ -248,6 +248,11 @@ export function App() {
         onOpenAuction={() => navigate("/play/auction")}
         onOpenMode={(routePath) => navigate(routePath)}
         onOpenCreate={() => navigate("/create")}
+        onLaunchSoloUrl={(url) => navigate(url)}
+        onPlayCustomPack={(pack) => {
+          setCustomSoloPack(pack);
+          navigate("/create");
+        }}
       />
     );
   } else if (route.name === "create") {
