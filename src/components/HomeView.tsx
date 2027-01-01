@@ -19,6 +19,7 @@ interface HomeViewProps {
   onOpenPassAndPlay: () => void;
   onOpenAuction: () => void;
   onOpenMode: (routePath: string) => void;
+  onOpenCreate: () => void;
 }
 
 // >>> COMPONENT
@@ -37,6 +38,7 @@ export function HomeView({
   onOpenPassAndPlay,
   onOpenAuction,
   onOpenMode,
+  onOpenCreate,
 }: HomeViewProps) {
   const [joinCode, setJoinCode] = useState("");
 
@@ -111,6 +113,18 @@ export function HomeView({
           </div>
           <span className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
             Play &gt;
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenCreate}
+          className="col-span-2 flex min-h-12 items-center justify-between rounded-xl border border-gold/60 bg-surface px-4 py-2 text-left hover:border-gold active:scale-[0.99]"
+        >
+          <span className="font-display text-sm font-extrabold text-card">
+            Create Custom Pack
+          </span>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+            /create &gt;
           </span>
         </button>
       </div>

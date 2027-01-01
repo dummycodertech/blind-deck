@@ -34,6 +34,7 @@ export function RoomView({ code, packs, onHome }: RoomViewProps) {
   const joinWithName = useRoomStore((s) => s.joinWithName);
   const toggleReady = useRoomStore((s) => s.toggleReady);
   const configure = useRoomStore((s) => s.configure);
+  const uploadCustomPack = useRoomStore((s) => s.uploadCustomPack);
   const startGame = useRoomStore((s) => s.startGame);
   const submitChoice = useRoomStore((s) => s.submitChoice);
   const submitAuctionAction = useRoomStore((s) => s.submitAuctionAction);
@@ -200,6 +201,7 @@ export function RoomView({ code, packs, onHome }: RoomViewProps) {
           packs={packs}
           onToggleReady={toggleReady}
           onConfigure={configure}
+          onUploadPack={uploadCustomPack}
           onStart={startGame}
           onLeave={handleLeave}
         />

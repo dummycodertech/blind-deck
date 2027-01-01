@@ -1,8 +1,10 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import type { AuctionBidding, AuctionRosterSize } from "../engine/types.ts";
+import { importPackJson } from "../lib/customPacks.ts";
+import { loadSavedCustomPacks } from "../lib/customPackStorage.ts";
 import { getModeDef, isPackCompatibleWithMode, MODE_REGISTRY } from "../lib/modes.ts";
 import type { LobbyRoomView, RoomMode, TurnTimerSec } from "../room-core/types.ts";
-import type { PackIndexEntry } from "../schemas/pack.ts";
+import type { Pack, PackIndexEntry } from "../schemas/pack.ts";
 import { SoundToggle } from "./SoundToggle.tsx";
 
 // >>> TYPES
@@ -20,6 +22,7 @@ interface RoomLobbyProps {
     tierDeckSize?: 12 | 15;
     budgetLimit?: number;
   }) => void;
+  onUploadPack: (pack: Pack) => void;
   onStart: () => void;
   onLeave: () => void;
 }
@@ -37,11 +40,33 @@ export function RoomLobby({
   packs,
   onToggleReady,
   onConfigure,
+  onUploadPack,
   onStart,
   onLeave,
 }: RoomLobbyProps) {
   const linkRef = useRef<HTMLInputElement | null>(null);
+  const customFileRef = useRef<HTMLInputElement | null>(null);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const [savedCustomPacks] = useState<Pack[]>(() => loadSavedCustomPacks());
+
+  async function handleCustomFileUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file === undefined) return;
+    try {
+      const text = await file.text();
+      const imported = importPackJson(text);
+      if (!imported.ok) {
+        setUploadStatus(imported.errors[0] ?? "Invalid custom pack JSON.");
+        return;
+      }
+      onUploadPack(imported.pack);
+      setUploadStatus(`Uploaded "${imported.pack.title}".`);
+    } catch {
+      setUploadStatus("Could not read custom pack file.");
+    }
+  }
 
   const isHost = view.viewerId === view.hostId;
   const me = view.participants.find((p) => p.id === view.viewerId);
@@ -270,6 +295,58 @@ export function RoomLobby({
               <p className="mt-1 font-display text-lg font-extrabold text-card">
                 {view.config.packTitle}
               </p>
+            )}
+
+            {view.config.isCustomPack === true && (
+              <p className="mt-2 inline-block rounded-md border border-gold bg-canvas px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-gold">
+                Private Custom Pack (Untrusted): {view.config.packTitle}
+              </p>
+            )}
+
+            {isHost && (
+              <div className="mt-3 flex flex-col gap-1.5 rounded-xl border border-zinc-800 bg-canvas p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                    Upload Private Pack (max 60 KB)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => customFileRef.current?.click()}
+                    className="min-h-9 rounded-lg border border-gold px-2.5 font-mono text-[10px] font-bold uppercase text-gold"
+                  >
+                    Upload JSON
+                  </button>
+                </div>
+                <input
+                  ref={customFileRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  onChange={(e) => void handleCustomFileUpload(e)}
+                />
+                {savedCustomPacks.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {savedCustomPacks.map((cp) => (
+                      <button
+                        key={cp.slug}
+                        type="button"
+                        onClick={() => {
+                          onUploadPack(cp);
+                          setUploadStatus(`Uploaded "${cp.title}".`);
+                        }}
+                        className="min-h-9 rounded-lg border border-zinc-700 bg-surface px-2.5 font-mono text-[10px] font-bold text-card hover:border-accent"
+                      >
+                        Use: {cp.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {uploadStatus !== null && (
+                  <p aria-live="polite" className="font-mono text-[10px] text-gold">
+                    {uploadStatus}
+                  </p>
+                )}
+              </div>
             )}
           </div>
 

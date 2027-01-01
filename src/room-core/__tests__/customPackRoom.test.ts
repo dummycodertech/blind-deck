@@ -76,6 +76,27 @@ describe("RoomCore uploadPack", () => {
     expect(state.config.mode).toBe("budget");
     expect(state.config.budgetLimit).toBe(12);
 
+    // Switching between briefcase-only and budget-only blueprints updates mode cleanly.
+    const caseOnlyBp: SlotBlueprintPack = { ...blueprintPack, compatibleModes: ["briefcase"] };
+    state = roomReduce(state, { type: "uploadPack", playerId: "p1", pack: caseOnlyBp }, now).state;
+    expect(state.config.mode).toBe("briefcase");
+    state = roomReduce(state, { type: "uploadPack", playerId: "p1", pack: blueprintPack }, now).state;
+    expect(state.config.mode).toBe("budget");
+
+    // Uploading entity pack with non-keep_cut mode picks first compatible mode.
+    const aucOnlyPack: EntityPoolPack = { ...entityPack, compatibleModes: ["auction"] };
+    const topOnlyPack: EntityPoolPack = { ...entityPack, compatibleModes: ["blind_top"] };
+    const tierOnlyPack: EntityPoolPack = { ...entityPack, compatibleModes: ["blind_tier"] };
+    const atkOnlyPack: EntityPoolPack = { ...entityPack, compatibleModes: ["attack_defend"] };
+    state = roomReduce(state, { type: "uploadPack", playerId: "p1", pack: aucOnlyPack }, now).state;
+    expect(state.config.mode).toBe("auction");
+    state = roomReduce(state, { type: "uploadPack", playerId: "p1", pack: topOnlyPack }, now).state;
+    expect(state.config.mode).toBe("top_5");
+    state = roomReduce(state, { type: "uploadPack", playerId: "p1", pack: tierOnlyPack }, now).state;
+    expect(state.config.mode).toBe("tier_list_classic");
+    state = roomReduce(state, { type: "uploadPack", playerId: "p1", pack: atkOnlyPack }, now).state;
+    expect(state.config.mode).toBe("attack_defend");
+
     // Host uploads entity pack supporting only keep_cut -> switches mode back to keep_cut.
     state = roomReduce(state, { type: "uploadPack", playerId: "p1", pack: entityPack }, now).state;
     expect(state.customPack?.slug).toBe("priv-ent");

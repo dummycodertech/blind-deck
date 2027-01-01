@@ -4,6 +4,8 @@ import { AttackDefendSoloView } from "./components/AttackDefendSoloView.tsx";
 import { AuctionSoloView } from "./components/AuctionSoloView.tsx";
 import { BriefcaseSoloView } from "./components/BriefcaseSoloView.tsx";
 import { BudgetSoloView } from "./components/BudgetSoloView.tsx";
+import { CreatePackView } from "./components/CreatePackView.tsx";
+import { CustomPackSoloRunner } from "./components/CustomPackSoloRunner.tsx";
 import { DailyDeckView } from "./components/DailyDeckView.tsx";
 import { KeepCutGame } from "./components/KeepCutGame.tsx";
 import { KeepCutResults } from "./components/KeepCutResults.tsx";
@@ -15,6 +17,7 @@ import { twoBucketEngine } from "./engine/twoBucket.ts";
 import { areRoomsEnabled } from "./lib/roomConfig.ts";
 import { navigate, parseRoute, type AppRoute } from "./lib/router.ts";
 import { buildKeepCutUrl, generateSeed } from "./lib/seed.ts";
+import type { Pack } from "./schemas/pack.ts";
 import { useGameStore } from "./store/gameStore.ts";
 import { useRoomStore } from "./store/roomStore.ts";
 
@@ -26,6 +29,7 @@ function readCurrentRoute(): AppRoute {
 // >>> COMPONENT
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() => readCurrentRoute());
+  const [customSoloPack, setCustomSoloPack] = useState<Pack | null>(null);
   const lastHydratedKeyRef = useRef<string | null>(null);
 
   const packIndex = useGameStore((s) => s.packIndex);
@@ -124,6 +128,7 @@ export function App() {
   }
 
   function handleGoHome() {
+    setCustomSoloPack(null);
     clearGame();
     navigate("/");
   }
@@ -179,8 +184,22 @@ export function App() {
         onOpenPassAndPlay={() => navigate("/pass-and-play")}
         onOpenAuction={() => navigate("/play/auction")}
         onOpenMode={(routePath) => navigate(routePath)}
+        onOpenCreate={() => navigate("/create")}
       />
     );
+  } else if (route.name === "create") {
+    content =
+      customSoloPack !== null ? (
+        <CustomPackSoloRunner
+          pack={customSoloPack}
+          onBack={() => setCustomSoloPack(null)}
+        />
+      ) : (
+        <CreatePackView
+          onPlaySolo={(pack) => setCustomSoloPack(pack)}
+          onHome={handleGoHome}
+        />
+      );
   } else if (route.name === "auction") {
     content = (
       <AuctionSoloView

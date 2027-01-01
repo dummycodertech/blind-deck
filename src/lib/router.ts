@@ -27,6 +27,7 @@ export type AppRoute =
   | { name: "room"; code: string }
   | { name: "daily" }
   | { name: "pass_and_play" }
+  | { name: "create" }
   | { name: "not_found"; pathname: string };
 
 // >>> ROUTE PARSING
@@ -74,6 +75,9 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   }
   if (normalized === "/pass-and-play") {
     return { name: "pass_and_play" };
+  }
+  if (normalized === "/create") {
+    return { name: "create" };
   }
   if (normalized.startsWith("/room/")) {
     const rawCode = normalized.slice("/room/".length).toUpperCase();

@@ -30,6 +30,7 @@ import type {
   RoomView,
   TurnTimerSec,
 } from "../room-core/types.ts";
+import type { Pack } from "../schemas/pack.ts";
 import { useGameStore } from "./gameStore.ts";
 
 // >>> STORE TYPES
@@ -59,6 +60,7 @@ interface RoomStoreState {
     tierDeckSize?: 12 | 15;
     budgetLimit?: number;
   }) => void;
+  uploadCustomPack: (pack: Pack) => void;
   startGame: () => void;
   submitChoice: (bucket: TwoBucketId) => void;
   submitAuctionAction: (turn: number, action: AuctionClientAction) => void;
@@ -280,6 +282,10 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
       ...(config.tierDeckSize !== undefined ? { tierDeckSize: config.tierDeckSize } : {}),
       ...(config.budgetLimit !== undefined ? { budgetLimit: config.budgetLimit } : {}),
     });
+  },
+
+  uploadCustomPack: (pack) => {
+    sendClientMessage({ type: "uploadPack", pack });
   },
 
   startGame: () => {

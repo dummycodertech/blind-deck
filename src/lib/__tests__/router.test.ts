@@ -41,9 +41,11 @@ describe("parseRoute", () => {
     });
   });
 
-  it("parses /daily and /pass-and-play routes", () => {
+  it("parses /daily, /pass-and-play, and /create routes", () => {
     expect(parseRoute("/daily", "")).toEqual({ name: "daily" });
     expect(parseRoute("/pass-and-play/", "")).toEqual({ name: "pass_and_play" });
+    expect(parseRoute("/create", "")).toEqual({ name: "create" });
+    expect(parseRoute("/create/", "")).toEqual({ name: "create" });
   });
 
   it("parses /play/auction with bidding and fast flags", () => {
