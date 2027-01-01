@@ -1,0 +1,909 @@
+import { createSeededRng } from "../engine/rng.ts";
+import { twoBucketEngine } from "../engine/twoBucket.ts";
+import { KEEP_CUT_CONFIG, type TwoBucketId } from "../engine/types.ts";
+import { getActivePlayerIds } from "./rating.ts";
+import {
+  DISCONNECT_GRACE_MS,
+  EMPTY_ROOM_DELETE_MS,
+  HOST_MIGRATE_MS,
+  MAX_NAME_LENGTH,
+  MAX_PLAYERS,
+  MAX_SPECTATORS,
+  MIN_PLAYERS_TO_START,
+  ROOM_COUNTDOWN_MS,
+  ROOM_REVEAL_MS,
+  ROOM_SHOWDOWN_MS,
+  ROOM_VOTING_MS,
+  type RoomConfig,
+  type RoomEvent,
+  type RoomOutbound,
+  type RoomParticipant,
+  type RoomPhase,
+  type RoomReduceResult,
+  type RoomState,
+} from "./types.ts";
+import { getEligibleVoterIds } from "./view.ts";
+
+// >>> HELPERS
+function cloneState(state: RoomState): RoomState {
+  const participants: Record<string, RoomParticipant> = {};
+  for (const [id, participant] of Object.entries(state.participants)) {
+    participants[id] = { ...participant };
+  }
+  return {
+    ...state,
+    config: { ...state.config },
+    participants,
+    playerStates: { ...state.playerStates },
+    pendingChoices: { ...state.pendingChoices },
+    pendingForced: { ...state.pendingForced },
+    roundHistory: state.roundHistory.slice(),
+    votes: { ...state.votes },
+  };
+}
+
+function isActiveGamePhase(phase: RoomPhase): boolean {
+  return (
+    phase === "countdown" ||
+    phase === "collecting" ||
+    phase === "reveal" ||
+    phase === "showdown" ||
+    phase === "voting"
+  );
+}
+
+function getConnectedActivePlayers(state: RoomState): RoomParticipant[] {
+  return Object.values(state.participants)
+    .filter((p) => p.role === "player" && !p.leftMidGame && p.connected)
+    .sort((a, b) => a.joinedAt - b.joinedAt || a.orderSeq - b.orderSeq);
+}
+
+function getConnectedCount(state: RoomState): number {
+  let count = 0;
+  for (const p of Object.values(state.participants)) {
+    if (p.connected && !p.leftMidGame) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+function getSpectatorCount(state: RoomState): number {
+  let count = 0;
+  for (const p of Object.values(state.participants)) {
+    if (p.role === "spectator" && !p.leftMidGame) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+function errorResult(
+  state: RoomState,
+  code: string,
+  message: string,
+  target?: { playerId?: string; connectionId?: string },
+): RoomReduceResult {
+  const out: RoomOutbound = { type: "error", code, message };
+  if (target?.playerId !== undefined) {
+    out.playerId = target.playerId;
+  }
+  if (target?.connectionId !== undefined) {
+    out.connectionId = target.connectionId;
+  }
+  return {
+    state,
+    outbox: [out],
+    alarmAt: computeAlarmAt(state),
+  };
+}
+
+function normalizeName(raw: string | undefined): string {
+  if (raw === undefined) {
+    return "";
+  }
+  return raw.trim();
+}
+
+function isNameTaken(state: RoomState, name: string): boolean {
+  const lower = name.toLowerCase();
+  for (const p of Object.values(state.participants)) {
+    if (!p.leftMidGame && p.name.toLowerCase() === lower) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function seededAutoBucket(state: RoomState, playerId: string): TwoBucketId {
+  const pState = state.playerStates[playerId];
+  if (pState === undefined) {
+    return "keep";
+  }
+  const rng = createSeededRng(`${state.seed ?? ""}:auto:${state.turn}:${playerId}`);
+  return twoBucketEngine.autoAction(pState, playerId, rng).bucket;
+}
+
+// >>> ALARM AND PAUSE MANAGEMENT
+export function computeAlarmAt(state: RoomState): number | null {
+  if (state.deleted) {
+    return null;
+  }
+
+  let earliest: number | null = state.emptyDeleteAt;
+  const consider = (deadline: number | null) => {
+    if (deadline === null) return;
+    if (earliest === null || deadline < earliest) {
+      earliest = deadline;
+    }
+  };
+
+  if (!state.paused) {
+    consider(state.phaseEndsAt);
+    consider(state.hostMigrateAt);
+    for (const p of Object.values(state.participants)) {
+      if (p.role === "player" && !p.leftMidGame && !p.connected && !p.autoPlay) {
+        consider(p.graceUntil);
+      }
+    }
+  }
+
+  return earliest;
+}
+
+function syncEmptyDelete(state: RoomState, now: number): void {
+  if (getConnectedCount(state) > 0) {
+    state.emptyDeleteAt = null;
+  } else if (state.emptyDeleteAt === null) {
+    state.emptyDeleteAt = now + EMPTY_ROOM_DELETE_MS;
+  }
+}
+
+function syncPauseState(state: RoomState, now: number): void {
+  if (!isActiveGamePhase(state.phase)) {
+    state.paused = false;
+    state.pausedAt = null;
+    return;
+  }
+
+  const seatedConnected = getConnectedActivePlayers(state).length;
+  if (seatedConnected === 0 && !state.paused) {
+    state.paused = true;
+    state.pausedAt = now;
+  } else if (seatedConnected > 0 && state.paused) {
+    const delta = state.pausedAt !== null ? Math.max(0, now - state.pausedAt) : 0;
+    if (state.phaseEndsAt !== null) {
+      state.phaseEndsAt += delta;
+    }
+    if (state.hostMigrateAt !== null) {
+      state.hostMigrateAt += delta;
+    }
+    for (const p of Object.values(state.participants)) {
+      if (p.graceUntil !== null) {
+        p.graceUntil += delta;
+      }
+    }
+    state.paused = false;
+    state.pausedAt = null;
+  }
+}
+
+// >>> PHASE TRANSITIONS
+function allActivePlayersLocked(state: RoomState): boolean {
+  const activeIds = getActivePlayerIds(state);
+  if (activeIds.length === 0) {
+    return false;
+  }
+  return activeIds.every((id) => state.pendingChoices[id] !== undefined);
+}
+
+function commitTurnAndEnterReveal(state: RoomState, now: number): void {
+  const activeIds = getActivePlayerIds(state);
+  const choices: Record<string, TwoBucketId> = {};
+  const forcedByPlayer: Record<string, boolean> = {};
+
+  for (const playerId of activeIds) {
+    const pState = state.playerStates[playerId];
+    if (pState === undefined) {
+      continue;
+    }
+    const chosen = state.pendingChoices[playerId] ?? seededAutoBucket(state, playerId);
+    const forced = state.pendingForced[playerId] === true;
+    const reduced = twoBucketEngine.reduce(pState, { type: "place", bucket: chosen });
+    if (reduced.ok) {
+      state.playerStates[playerId] = reduced.state;
+    }
+    choices[playerId] = chosen;
+    forcedByPlayer[playerId] = forced;
+  }
+
+  const currentItem = state.deck[state.turn];
+  state.roundHistory.push({
+    itemId: currentItem?.id ?? `turn-${state.turn}`,
+    choices,
+    forcedByPlayer,
+  });
+
+  state.pendingChoices = {};
+  state.pendingForced = {};
+  state.phase = "reveal";
+  state.phaseEndsAt = now + ROOM_REVEAL_MS;
+}
+
+function enterCollecting(state: RoomState, now: number): void {
+  state.phase = "collecting";
+  state.pendingChoices = {};
+  state.pendingForced = {};
+
+  const activeIds = getActivePlayerIds(state);
+  for (const playerId of activeIds) {
+    const p = state.participants[playerId];
+    const pState = state.playerStates[playerId];
+    if (p === undefined || pState === undefined) {
+      continue;
+    }
+    const forced = twoBucketEngine.view(pState, playerId).forced;
+    if (forced !== null) {
+      state.pendingChoices[playerId] = forced.bucket;
+      state.pendingForced[playerId] = true;
+    } else if (p.autoPlay && !p.connected) {
+      state.pendingChoices[playerId] = seededAutoBucket(state, playerId);
+      state.pendingForced[playerId] = false;
+    }
+  }
+
+  if (allActivePlayersLocked(state)) {
+    commitTurnAndEnterReveal(state, now);
+    return;
+  }
+
+  state.phaseEndsAt =
+    state.config.turnTimerSec === null
+      ? null
+      : now + state.config.turnTimerSec * 1_000;
+}
+
+function advanceFromShowdown(state: RoomState, now: number): void {
+  const activeIds = getActivePlayerIds(state);
+  const voterIds = getEligibleVoterIds(state);
+
+  if (activeIds.length <= 1 || voterIds.length < 3) {
+    state.phase = "results";
+    state.phaseEndsAt = null;
+    return;
+  }
+
+  state.phase = "voting";
+  state.votes = {};
+  state.phaseEndsAt = now + ROOM_VOTING_MS;
+}
+
+function pickLongestPresentConnectedPlayer(state: RoomState): string | null {
+  const connectedPlayers = getConnectedActivePlayers(state);
+  if (connectedPlayers.length > 0) {
+    return connectedPlayers[0]!.id; // length > 0
+  }
+  return null;
+}
+
+function finishResult(
+  state: RoomState,
+  outbox: RoomOutbound[] = [{ type: "broadcastSnapshots" }],
+): RoomReduceResult {
+  state.seq += 1;
+  return {
+    state,
+    outbox,
+    alarmAt: computeAlarmAt(state),
+  };
+}
+
+// >>> FACTORY
+export function createRoomState(params: {
+  code: string;
+  config: RoomConfig;
+  now: number;
+}): RoomState {
+  return {
+    code: params.code,
+    deleted: false,
+    phase: "lobby",
+    seq: 0,
+    config: { ...params.config },
+    hostId: null,
+    nextOrderSeq: 1,
+    participants: {},
+    seed: null,
+    deck: [],
+    playerStates: {},
+    turn: 0,
+    pendingChoices: {},
+    pendingForced: {},
+    roundHistory: [],
+    votes: {},
+    phaseEndsAt: null,
+    hostMigrateAt: null,
+    emptyDeleteAt: params.now + EMPTY_ROOM_DELETE_MS,
+    paused: false,
+    pausedAt: null,
+  };
+}
+
+// >>> REDUCER
+export function roomReduce(
+  currentState: RoomState,
+  event: RoomEvent,
+  now: number,
+): RoomReduceResult {
+  if (currentState.deleted) {
+    return errorResult(currentState, "ROOM_DELETED", "This room has expired");
+  }
+
+  // >>> JOIN / REJOIN
+  if (event.type === "join") {
+    const existingByToken =
+      event.rejoinToken !== undefined
+        ? Object.values(currentState.participants).find(
+            (p) => p.rejoinToken === event.rejoinToken,
+          )
+        : undefined;
+
+    if (existingByToken !== undefined) {
+      const next = cloneState(currentState);
+      const participant = next.participants[existingByToken.id]!; // found above
+      participant.connected = true;
+      participant.connectionId = event.connectionId;
+      if (!participant.leftMidGame) {
+        participant.graceUntil = null;
+        participant.autoPlay = false;
+      }
+      if (next.hostId === participant.id) {
+        next.hostMigrateAt = null;
+      } else if (
+        next.hostId === null &&
+        participant.role === "player" &&
+        !participant.leftMidGame
+      ) {
+        next.hostId = participant.id;
+        next.hostMigrateAt = null;
+      }
+      syncPauseState(next, now);
+      syncEmptyDelete(next, now);
+
+      return finishResult(next, [
+        {
+          type: "welcome",
+          connectionId: event.connectionId,
+          playerId: participant.id,
+          rejoinToken: participant.rejoinToken,
+        },
+        { type: "broadcastSnapshots" },
+      ]);
+    }
+
+    const name = normalizeName(event.name);
+    if (name.length < 1 || name.length > MAX_NAME_LENGTH) {
+      return errorResult(
+        currentState,
+        "INVALID_NAME",
+        `Name must be 1-${MAX_NAME_LENGTH} characters`,
+        { connectionId: event.connectionId },
+      );
+    }
+
+    if (isNameTaken(currentState, name)) {
+      return errorResult(
+        currentState,
+        "NAME_TAKEN",
+        `Name "${name}" is already in this room`,
+        { connectionId: event.connectionId },
+      );
+    }
+
+    const activePlayerCount = getActivePlayerIds(currentState).length;
+    const spectatorCount = getSpectatorCount(currentState);
+
+    let role: RoomParticipant["role"];
+    if (currentState.phase === "lobby" && activePlayerCount < MAX_PLAYERS) {
+      role = "player";
+    } else if (spectatorCount < MAX_SPECTATORS) {
+      role = "spectator";
+    } else {
+      return errorResult(
+        currentState,
+        "ROOM_FULL",
+        "This room is full",
+        { connectionId: event.connectionId },
+      );
+    }
+
+    const next = cloneState(currentState);
+    const participant: RoomParticipant = {
+      id: event.playerId,
+      name,
+      role,
+      rejoinToken: event.newRejoinToken,
+      joinedAt: now,
+      orderSeq: next.nextOrderSeq,
+      connected: true,
+      connectionId: event.connectionId,
+      ready: false,
+      leftMidGame: false,
+      autoPlay: false,
+      graceUntil: null,
+    };
+    next.nextOrderSeq += 1;
+    next.participants[participant.id] = participant;
+
+    if (next.hostId === null && role === "player") {
+      next.hostId = participant.id;
+      next.hostMigrateAt = null;
+    }
+
+    syncPauseState(next, now);
+    syncEmptyDelete(next, now);
+
+    return finishResult(next, [
+      {
+        type: "welcome",
+        connectionId: event.connectionId,
+        playerId: participant.id,
+        rejoinToken: participant.rejoinToken,
+      },
+      { type: "broadcastSnapshots" },
+    ]);
+  }
+
+  // >>> DISCONNECT (CONNECTION-ID GUARDED)
+  if (event.type === "disconnect") {
+    const existing = currentState.participants[event.playerId];
+    if (existing === undefined || existing.connectionId !== event.connectionId) {
+      // Ignore stale socket closes after replacement connection rejoined.
+      return {
+        state: currentState,
+        outbox: [],
+        alarmAt: computeAlarmAt(currentState),
+      };
+    }
+
+    const next = cloneState(currentState);
+    const participant = next.participants[event.playerId]!; // verified above
+    participant.connected = false;
+    participant.connectionId = null;
+
+    if (
+      participant.role === "player" &&
+      !participant.leftMidGame &&
+      isActiveGamePhase(next.phase) &&
+      !participant.autoPlay
+    ) {
+      participant.graceUntil = now + DISCONNECT_GRACE_MS;
+    }
+
+    if (participant.id === next.hostId && next.hostMigrateAt === null) {
+      next.hostMigrateAt = now + HOST_MIGRATE_MS;
+    }
+
+    syncPauseState(next, now);
+    syncEmptyDelete(next, now);
+
+    return finishResult(next);
+  }
+
+  // >>> EXPLICIT LEAVE
+  if (event.type === "leave") {
+    const existing = currentState.participants[event.playerId];
+    if (existing === undefined) {
+      return errorResult(currentState, "NOT_IN_ROOM", "Player is not in this room", {
+        playerId: event.playerId,
+      });
+    }
+
+    const next = cloneState(currentState);
+    const target = next.participants[event.playerId]!; // verified above
+
+    if (next.phase === "lobby" || target.role === "spectator") {
+      delete next.participants[event.playerId];
+      delete next.votes[event.playerId];
+    } else {
+      target.leftMidGame = true;
+      target.connected = false;
+      target.connectionId = null;
+      target.graceUntil = null;
+      target.autoPlay = false;
+      delete next.pendingChoices[event.playerId];
+      delete next.pendingForced[event.playerId];
+      delete next.votes[event.playerId];
+      for (const [voterId, votedFor] of Object.entries(next.votes)) {
+        if (votedFor === event.playerId) {
+          delete next.votes[voterId];
+        }
+      }
+    }
+
+    if (next.hostId === event.playerId) {
+      next.hostId = pickLongestPresentConnectedPlayer(next);
+      next.hostMigrateAt = null;
+    }
+
+    if (isActiveGamePhase(next.phase)) {
+      const activeIds = getActivePlayerIds(next);
+      if (activeIds.length <= 1) {
+        next.phase = "results";
+        next.phaseEndsAt = null;
+      } else if (next.phase === "collecting" && allActivePlayersLocked(next)) {
+        commitTurnAndEnterReveal(next, now);
+      } else if (next.phase === "voting") {
+        const eligibleVoterIds = getEligibleVoterIds(next);
+        if (eligibleVoterIds.length < 3) {
+          next.phase = "results";
+          next.phaseEndsAt = null;
+        } else if (eligibleVoterIds.every((id) => next.votes[id] !== undefined)) {
+          next.phase = "results";
+          next.phaseEndsAt = null;
+        }
+      }
+    }
+
+    syncPauseState(next, now);
+    syncEmptyDelete(next, now);
+
+    return finishResult(next);
+  }
+
+  // >>> READY
+  if (event.type === "ready") {
+    const participant = currentState.participants[event.playerId];
+    if (participant === undefined || participant.role !== "player") {
+      return errorResult(currentState, "NOT_A_PLAYER", "Only seated players can ready up", {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.phase !== "lobby") {
+      return errorResult(currentState, "WRONG_PHASE", "Cannot toggle ready outside lobby", {
+        playerId: event.playerId,
+      });
+    }
+
+    const next = cloneState(currentState);
+    next.participants[event.playerId]!.ready = event.ready; // verified above
+    return finishResult(next);
+  }
+
+  // >>> CONFIGURE
+  if (event.type === "configure") {
+    if (event.playerId !== currentState.hostId) {
+      return errorResult(currentState, "NOT_HOST", "Only the host can configure the room", {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.phase !== "lobby") {
+      return errorResult(currentState, "WRONG_PHASE", "Cannot configure during an active game", {
+        playerId: event.playerId,
+      });
+    }
+
+    const next = cloneState(currentState);
+    if (event.mode !== undefined) next.config.mode = event.mode;
+    if (event.packSlug !== undefined) next.config.packSlug = event.packSlug;
+    if (event.packTitle !== undefined) next.config.packTitle = event.packTitle;
+    if (event.packVersion !== undefined) next.config.packVersion = event.packVersion;
+    if (event.packBasis !== undefined) next.config.packBasis = event.packBasis;
+    if (event.turnTimerSec !== undefined) next.config.turnTimerSec = event.turnTimerSec;
+    return finishResult(next);
+  }
+
+  // >>> START
+  if (event.type === "start") {
+    if (event.playerId !== currentState.hostId) {
+      return errorResult(currentState, "NOT_HOST", "Only the host can start the game", {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.phase !== "lobby") {
+      return errorResult(currentState, "WRONG_PHASE", "Game has already started", {
+        playerId: event.playerId,
+      });
+    }
+
+    const activeIds = getActivePlayerIds(currentState);
+    if (activeIds.length < MIN_PLAYERS_TO_START) {
+      return errorResult(
+        currentState,
+        "NOT_ENOUGH_PLAYERS",
+        `At least ${MIN_PLAYERS_TO_START} players are required to start`,
+        { playerId: event.playerId },
+      );
+    }
+
+    const next = cloneState(currentState);
+    next.seed = event.seed;
+    next.deck = event.deck.slice();
+    next.turn = 0;
+    next.pendingChoices = {};
+    next.pendingForced = {};
+    next.roundHistory = [];
+    next.votes = {};
+    next.playerStates = {};
+
+    const engineConfig = {
+      ...KEEP_CUT_CONFIG,
+      basis: next.config.packBasis,
+    };
+    for (const playerId of activeIds) {
+      next.playerStates[playerId] = twoBucketEngine.init(event.deck, engineConfig);
+      const p = next.participants[playerId];
+      if (p !== undefined && !p.connected) {
+        p.graceUntil = now + DISCONNECT_GRACE_MS;
+      }
+    }
+
+    next.phase = "countdown";
+    next.phaseEndsAt = now + ROOM_COUNTDOWN_MS;
+    syncPauseState(next, now);
+    return finishResult(next);
+  }
+
+  // >>> ACTION
+  if (event.type === "action") {
+    if (currentState.phase !== "collecting") {
+      return errorResult(currentState, "WRONG_PHASE", "Actions are only accepted during collecting", {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.paused) {
+      return errorResult(currentState, "GAME_PAUSED", "Game is paused until a player reconnects", {
+        playerId: event.playerId,
+      });
+    }
+    const participant = currentState.participants[event.playerId];
+    if (participant === undefined || participant.role !== "player" || participant.leftMidGame) {
+      return errorResult(currentState, "NOT_ACTIVE_PLAYER", "Only active players can act", {
+        playerId: event.playerId,
+      });
+    }
+    if (event.turn !== currentState.turn) {
+      return errorResult(currentState, "STALE_TURN", `Expected turn ${currentState.turn}, got ${event.turn}`, {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.pendingChoices[event.playerId] !== undefined) {
+      return errorResult(currentState, "ALREADY_LOCKED", "Choice is already locked for this card", {
+        playerId: event.playerId,
+      });
+    }
+
+    const pState = currentState.playerStates[event.playerId];
+    if (pState === undefined) {
+      return errorResult(currentState, "MISSING_PLAYER_STATE", "Player state not found", {
+        playerId: event.playerId,
+      });
+    }
+
+    const check = twoBucketEngine.reduce(pState, event.action);
+    if (!check.ok) {
+      return errorResult(currentState, check.error.code, check.error.message, {
+        playerId: event.playerId,
+      });
+    }
+
+    const next = cloneState(currentState);
+    next.pendingChoices[event.playerId] = event.action.bucket;
+    next.pendingForced[event.playerId] = false;
+
+    if (allActivePlayersLocked(next)) {
+      commitTurnAndEnterReveal(next, now);
+    }
+
+    return finishResult(next);
+  }
+
+  // >>> ADVANCE (HOST ENDS SHOWDOWN)
+  if (event.type === "advance") {
+    if (event.playerId !== currentState.hostId) {
+      return errorResult(currentState, "NOT_HOST", "Only the host can advance from showdown", {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.phase !== "showdown") {
+      return errorResult(currentState, "WRONG_PHASE", "Advance is only valid during showdown", {
+        playerId: event.playerId,
+      });
+    }
+
+    const next = cloneState(currentState);
+    advanceFromShowdown(next, now);
+    return finishResult(next);
+  }
+
+  // >>> VOTE
+  if (event.type === "vote") {
+    if (currentState.phase !== "voting") {
+      return errorResult(currentState, "WRONG_PHASE", "Votes are only accepted during voting", {
+        playerId: event.playerId,
+      });
+    }
+    const eligibleVoterIds = getEligibleVoterIds(currentState);
+    if (!eligibleVoterIds.includes(event.playerId)) {
+      return errorResult(currentState, "NOT_ELIGIBLE_VOTER", "You cannot vote in this round", {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.votes[event.playerId] !== undefined) {
+      return errorResult(currentState, "DUPLICATE_VOTE", "You have already voted", {
+        playerId: event.playerId,
+      });
+    }
+    if (event.targetPlayerId === event.playerId) {
+      return errorResult(currentState, "SELF_VOTE", "You cannot vote for yourself", {
+        playerId: event.playerId,
+      });
+    }
+    const activeIds = getActivePlayerIds(currentState);
+    if (!activeIds.includes(event.targetPlayerId)) {
+      return errorResult(currentState, "INVALID_TARGET", "Vote target must be an active player", {
+        playerId: event.playerId,
+      });
+    }
+
+    const next = cloneState(currentState);
+    next.votes[event.playerId] = event.targetPlayerId;
+
+    if (eligibleVoterIds.every((id) => next.votes[id] !== undefined)) {
+      next.phase = "results";
+      next.phaseEndsAt = null;
+    }
+
+    return finishResult(next);
+  }
+
+  // >>> REMATCH
+  if (event.type === "rematch") {
+    if (event.playerId !== currentState.hostId) {
+      return errorResult(currentState, "NOT_HOST", "Only the host can start a rematch", {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.phase !== "results") {
+      return errorResult(currentState, "WRONG_PHASE", "Rematch is only valid on results screen", {
+        playerId: event.playerId,
+      });
+    }
+
+    const next = cloneState(currentState);
+    for (const [id, p] of Object.entries(next.participants)) {
+      if (p.leftMidGame) {
+        delete next.participants[id];
+      } else {
+        p.ready = false;
+        p.graceUntil = null;
+        p.autoPlay = false;
+      }
+    }
+
+    // Promote waiting spectators FIFO into open player seats up to MAX_PLAYERS.
+    let currentPlayers = getActivePlayerIds(next).length;
+    const spectators = Object.values(next.participants)
+      .filter((p) => p.role === "spectator")
+      .sort((a, b) => a.orderSeq - b.orderSeq);
+    for (const spec of spectators) {
+      if (currentPlayers >= MAX_PLAYERS) break;
+      spec.role = "player";
+      spec.ready = false;
+      currentPlayers += 1;
+    }
+
+    if (next.hostId === null || next.participants[next.hostId] === undefined) {
+      next.hostId = pickLongestPresentConnectedPlayer(next);
+    }
+
+    next.phase = "lobby";
+    next.seed = null;
+    next.deck = [];
+    next.playerStates = {};
+    next.turn = 0;
+    next.pendingChoices = {};
+    next.pendingForced = {};
+    next.roundHistory = [];
+    next.votes = {};
+    next.phaseEndsAt = null;
+    next.paused = false;
+    next.pausedAt = null;
+    syncEmptyDelete(next, now);
+
+    return finishResult(next);
+  }
+
+  // >>> ALARM
+  const next = cloneState(currentState);
+  let changed = false;
+
+  if (next.emptyDeleteAt !== null && now >= next.emptyDeleteAt) {
+    next.deleted = true;
+    next.emptyDeleteAt = null;
+    next.phaseEndsAt = null;
+    next.hostMigrateAt = null;
+    next.seq += 1;
+    return {
+      state: next,
+      outbox: [{ type: "deleteRoom" }],
+      alarmAt: null,
+    };
+  }
+
+  if (next.paused) {
+    return {
+      state: currentState,
+      outbox: [],
+      alarmAt: computeAlarmAt(currentState),
+    };
+  }
+
+  if (next.hostMigrateAt !== null && now >= next.hostMigrateAt) {
+    const candidate = pickLongestPresentConnectedPlayer(next);
+    next.hostId = candidate;
+    next.hostMigrateAt = null;
+    changed = true;
+  }
+
+  for (const playerId of getActivePlayerIds(next)) {
+    const p = next.participants[playerId];
+    if (
+      p !== undefined &&
+      !p.connected &&
+      !p.autoPlay &&
+      p.graceUntil !== null &&
+      now >= p.graceUntil
+    ) {
+      p.autoPlay = true;
+      p.graceUntil = null;
+      changed = true;
+
+      if (next.phase === "collecting" && next.pendingChoices[playerId] === undefined) {
+        next.pendingChoices[playerId] = seededAutoBucket(next, playerId);
+        next.pendingForced[playerId] = false;
+        if (allActivePlayersLocked(next)) {
+          commitTurnAndEnterReveal(next, now);
+        }
+      }
+    }
+  }
+
+  if (next.phaseEndsAt !== null && now >= next.phaseEndsAt) {
+    changed = true;
+    if (next.phase === "countdown") {
+      enterCollecting(next, now);
+    } else if (next.phase === "collecting") {
+      for (const playerId of getActivePlayerIds(next)) {
+        if (next.pendingChoices[playerId] === undefined) {
+          next.pendingChoices[playerId] = seededAutoBucket(next, playerId);
+          next.pendingForced[playerId] = false;
+        }
+      }
+      commitTurnAndEnterReveal(next, now);
+    } else if (next.phase === "reveal") {
+      if (next.turn + 1 < next.deck.length) {
+        next.turn += 1;
+        enterCollecting(next, now);
+      } else {
+        next.phase = "showdown";
+        next.phaseEndsAt = now + ROOM_SHOWDOWN_MS;
+      }
+    } else if (next.phase === "showdown") {
+      advanceFromShowdown(next, now);
+    } else if (next.phase === "voting") {
+      next.phase = "results";
+      next.phaseEndsAt = null;
+    }
+  }
+
+  if (!changed) {
+    return {
+      state: currentState,
+      outbox: [],
+      alarmAt: computeAlarmAt(currentState),
+    };
+  }
+
+  return finishResult(next);
+}
