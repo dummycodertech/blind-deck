@@ -422,4 +422,34 @@ describe("createRoomHost", () => {
     await host.handleRawMessage("c1", JSON.stringify({ type: "ready", ready: false }));
     expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "ROOM_DELETED" });
   });
+
+  it("samples an 8-card uniform deck for fast auction rooms and routes bids", async () => {
+    const clock = makeFakeTimers(0);
+    const sent: Array<{ conn: string; msg: ServerMessage }> = [];
+
+    const host = createRoomHost(
+      { code: "AU888", config: DEFAULT_CONFIG },
+      {
+        timers: clock.timers,
+        loadPack: async (slug) => ({ ...makePack(slug), compatibleModes: ["keep_cut", "auction"] }),
+        send: (c, m) => sent.push({ conn: c, msg: m }),
+        generateSeed: () => "AUCHOST1",
+      },
+    );
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+    await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+    await host.handleRawMessage(
+      "c1",
+      JSON.stringify({ type: "configure", mode: "auction", packSlug: "ipl-legends", bidding: "open", rosterSize: 4 }),
+    );
+    await host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+    expect(host.getState().deck).toHaveLength(8);
+    expect(host.getState().config.mode).toBe("auction");
+
+    clock.advanceTo(ROOM_COUNTDOWN_MS);
+    await host.handleRawMessage("c1", JSON.stringify({ type: "action", turn: 0, action: { type: "bid", amount: 3 } }));
+    expect(host.getState().auctionState?.currentBid).toBe(3);
+    host.dispose();
+  });
 });

@@ -22,6 +22,18 @@ export const TwoBucketActionSchema = z.object({
   bucket: z.enum(["keep", "cut"]),
 });
 
+export const AuctionClientActionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("bid"), amount: z.number().int().min(1).max(20) }),
+  z.object({ type: z.literal("fold") }),
+  z.object({ type: z.literal("sealedBid"), amount: z.number().int().min(0).max(20) }),
+  z.object({ type: z.literal("claimAutoFill") }),
+]);
+
+export const RoomActionPayloadSchema = z.union([
+  TwoBucketActionSchema,
+  AuctionClientActionSchema,
+]);
+
 // >>> CLIENT MESSAGES
 export const JoinMessageSchema = z
   .object({
@@ -46,9 +58,12 @@ export const ReadyMessageSchema = z.object({
 
 export const ConfigureMessageSchema = z.object({
   type: z.literal("configure"),
-  mode: z.literal("keep_cut").optional(),
+  mode: z.enum(["keep_cut", "auction"]).optional(),
   packSlug: IdentifierSchema.optional(),
   turnTimerSec: TurnTimerSecSchema.optional(),
+  bidding: z.enum(["open", "sealed"]).optional(),
+  rosterSize: z.union([z.literal(4), z.literal(5)]).optional(),
+  auctionSeatIds: z.tuple([z.string().min(1).max(64), z.string().min(1).max(64)]).nullable().optional(),
 });
 
 export const UploadPackMessageSchema = z.object({
@@ -63,7 +78,7 @@ export const StartMessageSchema = z.object({
 export const ActionMessageSchema = z.object({
   type: z.literal("action"),
   turn: z.number().int().min(0),
-  action: TwoBucketActionSchema,
+  action: RoomActionPayloadSchema,
 });
 
 export const AdvanceMessageSchema = z.object({

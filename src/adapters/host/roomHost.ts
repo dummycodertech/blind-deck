@@ -269,8 +269,9 @@ export function createRoomHost<THandle = unknown>(
           if (disposed || state.deleted || state.phase !== "lobby" || requestId !== configureRequestId) {
             return;
           }
-          if (!pack.compatibleModes.includes("keep_cut")) {
-            sendError(connectionId, "INCOMPATIBLE_PACK", "Pack does not support Keep 5 / Cut 5");
+          const targetMode = message.mode ?? state.config.mode;
+          if (!pack.compatibleModes.includes(targetMode)) {
+            sendError(connectionId, "INCOMPATIBLE_PACK", `Pack does not support ${targetMode}`);
             return;
           }
           applyResult(
@@ -285,6 +286,9 @@ export function createRoomHost<THandle = unknown>(
                 packBasis: pack.basis,
                 ...(message.mode !== undefined ? { mode: message.mode } : {}),
                 ...(message.turnTimerSec !== undefined ? { turnTimerSec: message.turnTimerSec } : {}),
+                ...(message.bidding !== undefined ? { bidding: message.bidding } : {}),
+                ...(message.rosterSize !== undefined ? { rosterSize: message.rosterSize } : {}),
+                ...(message.auctionSeatIds !== undefined ? { auctionSeatIds: message.auctionSeatIds } : {}),
               },
               deps.timers.now(),
             ),
@@ -305,6 +309,9 @@ export function createRoomHost<THandle = unknown>(
             playerId,
             ...(message.mode !== undefined ? { mode: message.mode } : {}),
             ...(message.turnTimerSec !== undefined ? { turnTimerSec: message.turnTimerSec } : {}),
+            ...(message.bidding !== undefined ? { bidding: message.bidding } : {}),
+            ...(message.rosterSize !== undefined ? { rosterSize: message.rosterSize } : {}),
+            ...(message.auctionSeatIds !== undefined ? { auctionSeatIds: message.auctionSeatIds } : {}),
           },
           deps.timers.now(),
         ),
@@ -340,7 +347,14 @@ export function createRoomHost<THandle = unknown>(
           return;
         }
         const seed = deps.generateSeed();
-        const sampled = sampleEntityDeck(pack, 10, "keep_cut", seed);
+        const isAuction = state.config.mode === "auction";
+        const deckSize = isAuction ? (state.config.rosterSize ?? 5) * 2 : 10;
+        const sampled = sampleEntityDeck(
+          pack,
+          deckSize,
+          isAuction ? "auction" : "keep_cut",
+          seed,
+        );
         if (!sampled.ok) {
           sendError(connectionId, sampled.error.code, sampled.error.message);
           return;
