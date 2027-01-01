@@ -158,7 +158,7 @@ describe("Node ws room server", () => {
     const baseHttp = `http://127.0.0.1:${server.port}`;
     const healthRes = await fetch(`${baseHttp}/health`);
     expect(healthRes.status).toBe(200);
-    expect(await healthRes.json()).toEqual({ ok: true, rooms: 0 });
+    expect(await healthRes.json()).toEqual({ ok: true, rooms: 0, persistentStore: false });
 
     const createRes = await fetch(`${baseHttp}/api/rooms`, {
       method: "POST",
@@ -403,5 +403,31 @@ describe("Node ws room server", () => {
       body: JSON.stringify({ topic: "Tea", modeType: "entity_pool" }),
     });
     expect(res503.status).toBe(503);
+
+    // Store outage returns 503 cleanly instead of an unhandled rejection.
+    const failingStoreServer = await createRoomServer({
+      port: 0,
+      host: "127.0.0.1",
+      nodeEnv: "development",
+      allowedOrigins: [],
+      generatePackService: {
+        generate: async () => {
+          throw new Error("Upstash down");
+        },
+        report: () => ({ ok: true, slug: "x", count: 1 }),
+        getReportCount: () => 0,
+      },
+    });
+    servers.push(failingStoreServer);
+    const storeErrRes = await fetch(
+      `http://127.0.0.1:${failingStoreServer.port}/api/generate-pack`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: "Tea", modeType: "entity_pool" }),
+      },
+    );
+    expect(storeErrRes.status).toBe(503);
+    expect(((await storeErrRes.json()) as { code: string }).code).toBe("STORE_UNAVAILABLE");
   });
 });

@@ -20,6 +20,7 @@ import { createLlmClientFromEnv } from "./llmClient.ts";
 import { createServerPackStore } from "./packStore.ts";
 import { createRateLimiter } from "./rateLimit.ts";
 import { createRoomManager } from "./roomManager.ts";
+import { createPackStoresFromEnv } from "./upstashStore.ts";
 
 // >>> SERVER OPTIONS
 export interface RoomServerOptions {
@@ -219,12 +220,24 @@ export async function createRoomServer(
     Number.isInteger(rawGlobalCap) && rawGlobalCap >= 1
       ? rawGlobalCap
       : DEFAULT_GLOBAL_DAILY_CAP;
-  const generatePackService =
-    options.generatePackService ??
-    createGeneratePackService({
-      llmClient: createLlmClientFromEnv(),
+  let persistentStore = false;
+  let generatePackService: GeneratePackService;
+  if (options.generatePackService !== undefined) {
+    generatePackService = options.generatePackService;
+  } else {
+    const llmClient = createLlmClientFromEnv();
+    const stores = createPackStoresFromEnv(process.env, {
+      nodeEnv,
+      hasLlmKey: llmClient !== null,
+    });
+    persistentStore = stores.persistent;
+    generatePackService = createGeneratePackService({
+      llmClient,
+      cache: stores.cache,
+      counters: stores.counters,
       globalDailyCap,
     });
+  }
 
   const aliveSockets = new WeakMap<WebSocket, boolean>();
 
@@ -261,7 +274,7 @@ export async function createRoomServer(
       sendJson(
         res,
         200,
-        { ok: true, rooms: manager.getRoomCount() },
+        { ok: true, rooms: manager.getRoomCount(), persistentStore },
         originHeader,
         allowedOrigins,
         isProduction,
@@ -319,7 +332,23 @@ export async function createRoomServer(
           sendJson(res, body.status, { code: "INVALID_BODY", message: body.message }, originHeader, allowedOrigins, isProduction);
           return;
         }
-        const outcome = await generatePackService.generate(body.data, clientIp);
+        let outcome: Awaited<ReturnType<GeneratePackService["generate"]>>;
+        try {
+          outcome = await generatePackService.generate(body.data, clientIp);
+        } catch {
+          sendJson(
+            res,
+            503,
+            {
+              code: "STORE_UNAVAILABLE",
+              message: "AI pack store is temporarily unavailable.",
+            },
+            originHeader,
+            allowedOrigins,
+            isProduction,
+          );
+          return;
+        }
         if (!outcome.ok) {
           sendJson(
             res,
