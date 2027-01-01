@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import type { LobbyRoomView, TurnTimerSec } from "../room-core/types.ts";
+import type { AuctionBidding, AuctionRosterSize } from "../engine/types.ts";
+import type { LobbyRoomView, RoomMode, TurnTimerSec } from "../room-core/types.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { SoundToggle } from "./SoundToggle.tsx";
 
@@ -8,7 +9,14 @@ interface RoomLobbyProps {
   view: LobbyRoomView;
   packs: readonly PackIndexEntry[];
   onToggleReady: () => void;
-  onConfigure: (config: { packSlug?: string; turnTimerSec?: TurnTimerSec }) => void;
+  onConfigure: (config: {
+    mode?: RoomMode;
+    packSlug?: string;
+    turnTimerSec?: TurnTimerSec;
+    bidding?: AuctionBidding;
+    rosterSize?: AuctionRosterSize;
+    auctionSeatIds?: [string, string] | null;
+  }) => void;
   onStart: () => void;
   onLeave: () => void;
 }
@@ -118,42 +126,80 @@ export function RoomLobby({
 
       {/* >>> ROOM CONFIG */}
       <section className="rounded-2xl border border-zinc-800 bg-surface p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">
             Round Setup
           </h2>
           <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-accent">
-            Keep 5 / Cut 5
+            {view.config.mode === "auction" ? "Blind $20 Auction" : "Keep 5 / Cut 5"}
           </span>
         </div>
 
         <div className="mt-3 flex flex-col gap-3">
+          {isHost && (
+            <div>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                Mode
+              </span>
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { value: "keep_cut" as const, label: "Keep 5 / Cut 5" },
+                    { value: "auction" as const, label: "Blind $20 Auction" },
+                  ]
+                ).map((opt) => {
+                  const active = view.config.mode === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => onConfigure({ mode: opt.value })}
+                      className={`min-h-12 rounded-xl border px-2 font-display text-xs font-extrabold uppercase ${
+                        active
+                          ? "border-accent bg-accent text-canvas"
+                          : "border-zinc-700 bg-canvas text-card hover:border-accent"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div>
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
               Pack
             </span>
             {isHost && packs.length > 0 ? (
               <div className="mt-1.5 grid grid-cols-1 gap-2">
-                {packs.map((pack) => {
-                  const active = pack.slug === view.config.packSlug;
-                  return (
-                    <button
-                      key={pack.slug}
-                      type="button"
-                      onClick={() => onConfigure({ packSlug: pack.slug })}
-                      className={`flex min-h-12 items-center justify-between rounded-xl border px-3 text-left font-display text-sm font-bold ${
-                        active
-                          ? "border-accent bg-canvas text-accent"
-                          : "border-zinc-700 bg-canvas text-card hover:border-zinc-500"
-                      }`}
-                    >
-                      <span>{pack.title}</span>
-                      <span className="font-mono text-[10px] uppercase tracking-wider">
-                        {active ? "Selected" : "Choose"}
-                      </span>
-                    </button>
-                  );
-                })}
+                {packs
+                  .filter(
+                    (p) =>
+                      p.modeType === "entity_pool" &&
+                      p.compatibleModes.includes(view.config.mode),
+                  )
+                  .map((pack) => {
+                    const active = pack.slug === view.config.packSlug;
+                    return (
+                      <button
+                        key={pack.slug}
+                        type="button"
+                        onClick={() => onConfigure({ packSlug: pack.slug })}
+                        className={`flex min-h-12 items-center justify-between rounded-xl border px-3 text-left font-display text-sm font-bold ${
+                          active
+                            ? "border-accent bg-canvas text-accent"
+                            : "border-zinc-700 bg-canvas text-card hover:border-zinc-500"
+                        }`}
+                      >
+                        <span>{pack.title}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-wider">
+                          {active ? "Selected" : "Choose"}
+                        </span>
+                      </button>
+                    );
+                  })}
               </div>
             ) : (
               <p className="mt-1 font-display text-lg font-extrabold text-card">
@@ -162,38 +208,166 @@ export function RoomLobby({
             )}
           </div>
 
-          <div>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-              Turn Timer
-            </span>
-            {isHost ? (
-              <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-                {TIMER_OPTIONS.map((opt) => {
-                  const active = view.config.turnTimerSec === opt.value;
-                  return (
-                    <button
-                      key={opt.label}
-                      type="button"
-                      onClick={() => onConfigure({ turnTimerSec: opt.value })}
-                      className={`font-tabular min-h-12 rounded-xl border font-mono text-xs font-bold ${
-                        active
-                          ? "border-gold bg-gold text-canvas"
-                          : "border-zinc-700 bg-canvas text-card hover:border-gold"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
+          {view.config.mode === "auction" ? (
+            <>
+              <div>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  Bidding Format
+                </span>
+                {isHost ? (
+                  <div className="mt-1.5 grid grid-cols-2 gap-2">
+                    {(["open", "sealed"] as const).map((fmt) => {
+                      const active = (view.config.bidding ?? "open") === fmt;
+                      return (
+                        <button
+                          key={fmt}
+                          type="button"
+                          onClick={() => onConfigure({ bidding: fmt })}
+                          className={`min-h-12 rounded-xl border font-mono text-xs font-bold uppercase ${
+                            active
+                              ? "border-gold bg-gold text-canvas"
+                              : "border-zinc-700 bg-canvas text-card"
+                          }`}
+                        >
+                          {fmt === "open" ? "Open Raising" : "Sealed Secret"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-1 font-mono text-sm font-bold uppercase text-card">
+                    {(view.config.bidding ?? "open") === "open"
+                      ? "Open Raising (12 s / 7 s)"
+                      : "Sealed Secret (12 s)"}
+                  </p>
+                )}
               </div>
-            ) : (
-              <p className="font-tabular mt-1 font-mono text-sm font-bold text-card">
-                {view.config.turnTimerSec === null
-                  ? "Off"
-                  : `${view.config.turnTimerSec} s per card`}
+
+              <div>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  Roster Size
+                </span>
+                {isHost ? (
+                  <div className="mt-1.5 grid grid-cols-2 gap-2">
+                    {([5, 4] as const).map((size) => {
+                      const active = (view.config.rosterSize ?? 5) === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => onConfigure({ rosterSize: size })}
+                          className={`font-tabular min-h-12 rounded-xl border font-mono text-xs font-bold uppercase ${
+                            active
+                              ? "border-accent bg-accent text-canvas"
+                              : "border-zinc-700 bg-canvas text-card"
+                          }`}
+                        >
+                          {size === 5 ? "Standard (5)" : "Fast Mode (4)"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="font-tabular mt-1 font-mono text-sm font-bold text-card">
+                    {view.config.rosterSize ?? 5} cards per squad
+                  </p>
+                )}
+              </div>
+
+              {players.length >= 3 && (
+                <div>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                    Auction Seats (2 Bidders; Others Watch &amp; Vote)
+                  </span>
+                  {(() => {
+                    const readyIds = players.filter((p) => p.ready).map((p) => p.id);
+                    const fallbackIds = [...readyIds, ...players.map((p) => p.id).filter((id) => !readyIds.includes(id))];
+                    const activeSeats: [string, string] =
+                      view.config.auctionSeatIds != null &&
+                      view.config.auctionSeatIds[0] !== view.config.auctionSeatIds[1] &&
+                      players.some((p) => p.id === view.config.auctionSeatIds?.[0]) &&
+                      players.some((p) => p.id === view.config.auctionSeatIds?.[1])
+                        ? view.config.auctionSeatIds
+                        : [fallbackIds[0] ?? "", fallbackIds[1] ?? ""];
+
+                    if (!isHost) {
+                      const seatNames = activeSeats
+                        .map((id) => players.find((p) => p.id === id)?.name)
+                        .filter((n): n is string => n !== undefined);
+                      return (
+                        <p className="mt-1 font-mono text-xs text-gold">
+                          Bidding: {seatNames.join(" vs ")}
+                        </p>
+                      );
+                    }
+
+                    return (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {players.map((p) => {
+                          const seated = activeSeats.includes(p.id);
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => {
+                                if (seated) return;
+                                const nextSeats: [string, string] = [activeSeats[1], p.id];
+                                onConfigure({ auctionSeatIds: nextSeats });
+                              }}
+                              className={`min-h-10 rounded-lg border px-2.5 font-mono text-xs font-bold ${
+                                seated
+                                  ? "border-emerald bg-emerald text-canvas"
+                                  : "border-zinc-700 bg-canvas text-zinc-300"
+                              }`}
+                            >
+                              {p.name} {seated ? "[SEAT]" : "[WATCH]"}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              <p className="font-mono text-[10px] text-zinc-500">
+                Auction timers are fixed: 12 s opening/sealed, 7 s raise/fold.
               </p>
-            )}
-          </div>
+            </>
+          ) : (
+            <div>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                Turn Timer
+              </span>
+              {isHost ? (
+                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                  {TIMER_OPTIONS.map((opt) => {
+                    const active = view.config.turnTimerSec === opt.value;
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => onConfigure({ turnTimerSec: opt.value })}
+                        className={`font-tabular min-h-12 rounded-xl border font-mono text-xs font-bold ${
+                          active
+                            ? "border-gold bg-gold text-canvas"
+                            : "border-zinc-700 bg-canvas text-card hover:border-gold"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="font-tabular mt-1 font-mono text-sm font-bold text-card">
+                  {view.config.turnTimerSec === null
+                    ? "Off"
+                    : `${view.config.turnTimerSec} s per card`}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

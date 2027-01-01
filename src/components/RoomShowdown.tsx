@@ -59,7 +59,9 @@ export function RoomShowdown({
         {isVoting ? (
           <>
             <p className="font-display text-base font-extrabold text-card">
-              Pick the best 5-card build (not your own).
+              {view.auctionSummary !== undefined
+                ? "Pick the best auction roster (not your own)."
+                : "Pick the best 5-card build (not your own)."}
             </p>
             <p className="font-tabular mt-1 font-mono text-xs text-gold">
               Votes in: {view.votedVoterIds.length} / {view.eligibleVoterIds.length}
@@ -68,7 +70,9 @@ export function RoomShowdown({
         ) : (
           <>
             <p className="font-display text-base font-extrabold text-card">
-              Compare every squad before moving on.
+              {view.auctionSummary !== undefined
+                ? "Compare both auction rosters and prices."
+                : "Compare every squad before moving on."}
             </p>
             <p className="mt-1 font-mono text-[11px] text-zinc-400">
               {view.willVote
@@ -84,6 +88,9 @@ export function RoomShowdown({
           const isSelf = build.playerId === view.viewerId;
           const canVoteThis =
             isVoting && view.viewerCanVote && !isSelf;
+          const aPlayerSummary = view.auctionSummary?.summary?.players.find(
+            (ps) => ps.playerId === build.playerId,
+          );
 
           return (
             <section
@@ -96,9 +103,15 @@ export function RoomShowdown({
                     {build.name}
                     {isSelf ? " (You)" : ""}
                   </h2>
-                  <p className="font-tabular font-mono text-[11px] text-zinc-400">
-                    {build.sequence.join(" ")}  |  Match {build.matchPercent}%
-                  </p>
+                  {aPlayerSummary !== undefined ? (
+                    <p className="font-tabular font-mono text-[11px] text-gold">
+                      Spent ${aPlayerSummary.totalSpend}  |  Left ${aPlayerSummary.remainingBudget}  |  Rating {aPlayerSummary.deckRating}
+                    </p>
+                  ) : (
+                    <p className="font-tabular font-mono text-[11px] text-zinc-400">
+                      {build.sequence.join(" ")}  |  Match {build.matchPercent}%
+                    </p>
+                  )}
                 </div>
                 {isVoting && build.hasVoted && (
                   <span className="rounded-md bg-gold px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-canvas">
@@ -107,31 +120,64 @@ export function RoomShowdown({
                 )}
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald">
-                  Kept (5)
-                </p>
-                {build.kept.map((item) => (
-                  <MonogramCard
-                    key={item.id}
-                    id={item.id}
-                    name={item.name}
-                    subtitle={item.subtitle}
-                    tags={item.tags}
-                    compact
-                    highlight={item.sabotage === true ? "trap" : "keep"}
-                  />
-                ))}
-              </div>
+              {aPlayerSummary !== undefined ? (
+                <div className="flex flex-col gap-1.5">
+                  {aPlayerSummary.biggestSteal !== null && (
+                    <p className="font-mono text-[11px] text-emerald">
+                      Biggest steal ({view.auctionSummary?.summary?.basis === "taste" ? "opinion" : "value"}):{" "}
+                      {aPlayerSummary.biggestSteal.itemName} (${aPlayerSummary.biggestSteal.price})
+                    </p>
+                  )}
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald">
+                    Roster ({aPlayerSummary.roster.length})
+                  </p>
+                  {aPlayerSummary.roster.map((entry) => (
+                    <div key={entry.item.id} className="flex items-center gap-2">
+                      <div className="min-w-0 flex-1">
+                        <MonogramCard
+                          id={entry.item.id}
+                          name={entry.item.name}
+                          subtitle={entry.item.subtitle}
+                          tags={entry.item.tags}
+                          compact
+                          highlight={entry.item.sabotage === true ? "trap" : "keep"}
+                        />
+                      </div>
+                      <span className="font-tabular shrink-0 rounded-lg bg-canvas px-2.5 py-2 font-mono text-xs font-bold text-gold">
+                        ${entry.price}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-1.5">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald">
+                      Kept (5)
+                    </p>
+                    {build.kept.map((item) => (
+                      <MonogramCard
+                        key={item.id}
+                        id={item.id}
+                        name={item.name}
+                        subtitle={item.subtitle}
+                        tags={item.tags}
+                        compact
+                        highlight={item.sabotage === true ? "trap" : "keep"}
+                      />
+                    ))}
+                  </div>
 
-              <div className="flex flex-col gap-1.5 pt-1">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-crimson">
-                  Missed (5)
-                </p>
-                <p className="text-xs leading-relaxed text-zinc-400">
-                  {build.cut.map((item) => item.name).join(", ")}
-                </p>
-              </div>
+                  <div className="flex flex-col gap-1.5 pt-1">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-crimson">
+                      Missed (5)
+                    </p>
+                    <p className="text-xs leading-relaxed text-zinc-400">
+                      {build.cut.map((item) => item.name).join(", ")}
+                    </p>
+                  </div>
+                </>
+              )}
 
               {canVoteThis && (
                 <button

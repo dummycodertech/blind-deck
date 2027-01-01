@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { areRoomsEnabled } from "../lib/roomConfig.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { useRoomStore } from "../store/roomStore.ts";
+import { RoomAuctionGame } from "./RoomAuctionGame.tsx";
 import { RoomGame } from "./RoomGame.tsx";
 import { RoomLobby } from "./RoomLobby.tsx";
 import { RoomResults } from "./RoomResults.tsx";
@@ -34,6 +35,7 @@ export function RoomView({ code, packs, onHome }: RoomViewProps) {
   const configure = useRoomStore((s) => s.configure);
   const startGame = useRoomStore((s) => s.startGame);
   const submitChoice = useRoomStore((s) => s.submitChoice);
+  const submitAuctionAction = useRoomStore((s) => s.submitAuctionAction);
   const advanceShowdown = useRoomStore((s) => s.advanceShowdown);
   const castVote = useRoomStore((s) => s.castVote);
   const rematch = useRoomStore((s) => s.rematch);
@@ -203,13 +205,21 @@ export function RoomView({ code, packs, onHome }: RoomViewProps) {
 
       {(view.phase === "countdown" ||
         view.phase === "collecting" ||
-        view.phase === "reveal") && (
-        <RoomGame
-          view={view}
-          onChoice={submitChoice}
-          onLeave={handleLeave}
-        />
-      )}
+        view.phase === "reveal") &&
+        ((view.phase === "collecting" || view.phase === "reveal") &&
+        view.auction !== undefined ? (
+          <RoomAuctionGame
+            view={view}
+            onAction={submitAuctionAction}
+            onLeave={handleLeave}
+          />
+        ) : (
+          <RoomGame
+            view={view}
+            onChoice={submitChoice}
+            onLeave={handleLeave}
+          />
+        ))}
 
       {(view.phase === "showdown" || view.phase === "voting") && (
         <RoomShowdown

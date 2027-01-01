@@ -1,6 +1,12 @@
 import { useState } from "react";
-import { buildKeepCutUrl } from "../lib/seed.ts";
-import type { ResultsRoomView } from "../room-core/types.ts";
+import type {
+  AuctionPlayerSummary,
+  AuctionSummary,
+} from "../engine/types.ts";
+import { buildAuctionUrl, buildKeepCutUrl } from "../lib/seed.ts";
+import { computeDeckRating, effectiveTier } from "../room-core/rating.ts";
+import type { ResultsRoomView, RoomPlayerResult } from "../room-core/types.ts";
+import { AuctionShareCardModal } from "./AuctionShareCardModal.tsx";
 import { MonogramCard } from "./MonogramCard.tsx";
 import { ShareCardModal } from "./ShareCardModal.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
@@ -12,11 +18,36 @@ interface RoomResultsProps {
   onLeave: () => void;
 }
 
+// >>> AUCTION SHARE HELPER
+function toAuctionPlayerSummary(player: RoomPlayerResult): AuctionPlayerSummary {
+  const roster = player.kept.map((item, idx) => {
+    const price = player.prices?.[idx] ?? 0;
+    const eff = effectiveTier(item);
+    return {
+      item,
+      itemIndex: idx,
+      autoFill: false,
+      price,
+      effectiveTier: eff,
+      steal: eff - price,
+    };
+  });
+  return {
+    playerId: player.playerId,
+    roster,
+    totalSpend: player.totalSpend ?? roster.reduce((acc, e) => acc + e.price, 0),
+    remainingBudget: player.remainingBudget ?? 0,
+    deckRating: player.deckRating ?? computeDeckRating(player.kept),
+    biggestSteal: player.biggestSteal ?? null,
+  };
+}
+
 // >>> COMPONENT
 export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
   const [shareOpen, setShareOpen] = useState(false);
 
   const { results } = view;
+  const isAuction = view.config.mode === "auction";
   const isHost = view.viewerId === view.hostId;
   const winners = results.players.filter((p) =>
     results.winnerIds.includes(p.playerId),
@@ -25,12 +56,18 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : undefined;
-  const shareUrl = buildKeepCutUrl(
-    results.packSlug,
-    results.packVersion,
-    results.seed,
-    origin,
-  );
+  const shareUrl = isAuction
+    ? buildAuctionUrl(results.packSlug, results.packVersion, results.seed, {
+        bidding: view.config.bidding ?? "open",
+        fast: (view.config.rosterSize ?? 5) === 4,
+        ...(origin !== undefined ? { origin } : {}),
+      })
+    : buildKeepCutUrl(
+        results.packSlug,
+        results.packVersion,
+        results.seed,
+        origin,
+      );
 
   const methodBanner =
     results.method === "vote"
@@ -44,6 +81,24 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
     if (results.method === "deck_rating") return (b.deckRating ?? 0) - (a.deckRating ?? 0);
     return 0;
   });
+
+  const canShareAuction =
+    isAuction &&
+    results.players.length === 2 &&
+    results.players[0] !== undefined &&
+    results.players[1] !== undefined;
+  const auctionSummary: AuctionSummary | null = canShareAuction
+    ? {
+        basis: results.basis,
+        bidding: view.config.bidding ?? "open",
+        rosterSize: view.config.rosterSize ?? 5,
+        players: [
+          toAuctionPlayerSummary(results.players[0]!), // guarded by canShareAuction
+          toAuctionPlayerSummary(results.players[1]!), // guarded by canShareAuction
+        ],
+        awards: [],
+      }
+    : null;
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-4">
@@ -101,13 +156,13 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
             Waiting for host to trigger rematch...
           </div>
         )}
-        {myResult !== undefined && (
+        {((!isAuction && myResult !== undefined) || canShareAuction) && (
           <button
             type="button"
             onClick={() => setShareOpen(true)}
             className="col-span-2 min-h-12 rounded-xl bg-gold px-4 font-display text-sm font-bold text-canvas"
           >
-            Share My Build &amp; Seed Link
+            {isAuction ? "Share Auction Card & Seed Link" : "Share My Build & Seed Link"}
           </button>
         )}
       </div>
@@ -128,9 +183,15 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
                     {player.name}
                     {player.playerId === view.viewerId ? " (You)" : ""}
                   </h2>
-                  <p className="font-tabular font-mono text-[11px] text-zinc-400">
-                    {player.sequence.join(" ")}  |  Match {player.matchPercent}%
-                  </p>
+                  {isAuction && player.totalSpend !== undefined ? (
+                    <p className="font-tabular font-mono text-[11px] text-zinc-400">
+                      Spent ${player.totalSpend}  |  Left ${player.remainingBudget ?? 0}
+                    </p>
+                  ) : (
+                    <p className="font-tabular font-mono text-[11px] text-zinc-400">
+                      {player.sequence.join(" ")}  |  Match {player.matchPercent}%
+                    </p>
+                  )}
                 </div>
                 <div className="text-right font-mono">
                   {results.method === "vote" && (
@@ -146,17 +207,32 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
                 </div>
               </div>
 
+              {isAuction && player.biggestSteal != null && (
+                <p className="font-mono text-[11px] text-emerald">
+                  Biggest steal ({results.basis === "taste" ? "opinion" : "value"}):{" "}
+                  {player.biggestSteal.itemName} (${player.biggestSteal.price})
+                </p>
+              )}
+
               <div className="flex flex-col gap-1.5">
-                {player.kept.map((item) => (
-                  <MonogramCard
-                    key={item.id}
-                    id={item.id}
-                    name={item.name}
-                    subtitle={item.subtitle}
-                    tags={item.tags}
-                    compact
-                    highlight={item.sabotage === true ? "trap" : "keep"}
-                  />
+                {player.kept.map((item, idx) => (
+                  <div key={item.id} className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <MonogramCard
+                        id={item.id}
+                        name={item.name}
+                        subtitle={item.subtitle}
+                        tags={item.tags}
+                        compact
+                        highlight={item.sabotage === true ? "trap" : "keep"}
+                      />
+                    </div>
+                    {isAuction && player.prices?.[idx] !== undefined && (
+                      <span className="font-tabular shrink-0 rounded-lg bg-canvas px-2.5 py-2 font-mono text-xs font-bold text-gold">
+                        ${player.prices[idx]}
+                      </span>
+                    )}
+                  </div>
                 ))}
               </div>
             </section>
@@ -164,7 +240,7 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
         })}
       </main>
 
-      {shareOpen && myResult !== undefined && (
+      {shareOpen && !isAuction && myResult !== undefined && (
         <ShareCardModal
           data={{
             packTitle: view.config.packTitle,
@@ -183,6 +259,24 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
           onClose={() => setShareOpen(false)}
         />
       )}
+
+      {shareOpen &&
+        isAuction &&
+        auctionSummary !== null &&
+        results.players[0] !== undefined &&
+        results.players[1] !== undefined && (
+          <AuctionShareCardModal
+            data={{
+              packTitle: view.config.packTitle,
+              bidding: view.config.bidding ?? "open",
+              playerNames: [results.players[0].name, results.players[1].name],
+              seed: results.seed,
+              shareUrl,
+              summary: auctionSummary,
+            }}
+            onClose={() => setShareOpen(false)}
+          />
+        )}
     </div>
   );
 }

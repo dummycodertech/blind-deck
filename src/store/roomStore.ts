@@ -16,14 +16,19 @@ import {
   createRemoteRoom,
   createWsRoomTransport,
 } from "../adapters/wsClient.ts";
-import type { TwoBucketId } from "../engine/types.ts";
+import type { AuctionBidding, AuctionRosterSize, TwoBucketId } from "../engine/types.ts";
 import {
   getRoomServerUrl,
   isLocalRoomTransportRequested,
 } from "../lib/roomConfig.ts";
 import { playCue, vibrate } from "../lib/sound.ts";
 import { generateRoomCode, type ClientMessage } from "../protocol/messages.ts";
-import type { RoomView, TurnTimerSec } from "../room-core/types.ts";
+import type {
+  AuctionClientAction,
+  RoomMode,
+  RoomView,
+  TurnTimerSec,
+} from "../room-core/types.ts";
 import { useGameStore } from "./gameStore.ts";
 
 // >>> STORE TYPES
@@ -43,9 +48,17 @@ interface RoomStoreState {
   disconnectRoom: () => void;
   joinWithName: (name: string) => void;
   toggleReady: () => void;
-  configure: (config: { packSlug?: string; turnTimerSec?: TurnTimerSec }) => void;
+  configure: (config: {
+    mode?: RoomMode;
+    packSlug?: string;
+    turnTimerSec?: TurnTimerSec;
+    bidding?: AuctionBidding;
+    rosterSize?: AuctionRosterSize;
+    auctionSeatIds?: [string, string] | null;
+  }) => void;
   startGame: () => void;
   submitChoice: (bucket: TwoBucketId) => void;
+  submitAuctionAction: (turn: number, action: AuctionClientAction) => void;
   advanceShowdown: () => void;
   castVote: (targetPlayerId: string) => void;
   rematch: () => void;
@@ -254,8 +267,12 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
   configure: (config) => {
     sendClientMessage({
       type: "configure",
+      ...(config.mode !== undefined ? { mode: config.mode } : {}),
       ...(config.packSlug !== undefined ? { packSlug: config.packSlug } : {}),
       ...(config.turnTimerSec !== undefined ? { turnTimerSec: config.turnTimerSec } : {}),
+      ...(config.bidding !== undefined ? { bidding: config.bidding } : {}),
+      ...(config.rosterSize !== undefined ? { rosterSize: config.rosterSize } : {}),
+      ...(config.auctionSeatIds !== undefined ? { auctionSeatIds: config.auctionSeatIds } : {}),
     });
   },
 
@@ -272,6 +289,14 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
       type: "action",
       turn: view.turn,
       action: { type: "place", bucket },
+    });
+  },
+
+  submitAuctionAction: (turn, action) => {
+    sendClientMessage({
+      type: "action",
+      turn,
+      action,
     });
   },
 

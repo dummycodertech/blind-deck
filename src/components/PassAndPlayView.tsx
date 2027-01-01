@@ -7,6 +7,7 @@ import { buildRoomView } from "../room-core/view.ts";
 import type { RoomView } from "../room-core/types.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
+import { AuctionPassAndPlay } from "./AuctionPassAndPlay.tsx";
 import { MonogramCard } from "./MonogramCard.tsx";
 import { RoomResults } from "./RoomResults.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
@@ -30,6 +31,7 @@ interface LocalPlayerEntry {
 export function PassAndPlayView({ packs, onHome }: PassAndPlayViewProps) {
   const soundEnabled = useGameStore((s) => s.soundEnabled);
 
+  const [mode, setMode] = useState<"keep_cut" | "auction">("keep_cut");
   const [playerNames, setPlayerNames] = useState<string[]>(["Player 1", "Player 2"]);
   const [selectedSlug, setSelectedSlug] = useState<string>(
     packs[0]?.slug ?? "ipl-legends",
@@ -162,6 +164,15 @@ export function PassAndPlayView({ packs, onHome }: PassAndPlayViewProps) {
   const host = hostRef.current;
   const localPlayers = playersRef.current;
   if (host === null || localPlayers.length === 0) {
+    if (mode === "auction") {
+      return (
+        <AuctionPassAndPlay
+          packs={packs}
+          onSwitchMode={() => setMode("keep_cut")}
+          onHome={onHome}
+        />
+      );
+    }
     return (
       <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-4">
         <header className="flex items-center justify-between gap-2">
@@ -182,6 +193,28 @@ export function PassAndPlayView({ packs, onHome }: PassAndPlayViewProps) {
           </div>
           <SoundToggle />
         </header>
+
+        <section className="rounded-2xl border border-zinc-800 bg-surface p-4">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">
+            Mode
+          </h2>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setMode("keep_cut")}
+              className="min-h-12 rounded-xl border border-accent bg-accent px-2 font-display text-xs font-extrabold uppercase text-canvas"
+            >
+              Keep 5 / Cut 5
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("auction")}
+              className="min-h-12 rounded-xl border border-zinc-700 bg-canvas px-2 font-display text-xs font-extrabold uppercase text-card"
+            >
+              Blind $20 Auction
+            </button>
+          </div>
+        </section>
 
         <section className="rounded-2xl border border-zinc-800 bg-surface p-4">
           <div className="flex items-center justify-between">

@@ -16,6 +16,7 @@ interface HomeViewProps {
   onJoinRoom: (code: string) => void;
   onOpenDaily: () => void;
   onOpenPassAndPlay: () => void;
+  onOpenAuction: () => void;
 }
 
 // >>> COMPONENT
@@ -32,6 +33,7 @@ export function HomeView({
   onJoinRoom,
   onOpenDaily,
   onOpenPassAndPlay,
+  onOpenAuction,
 }: HomeViewProps) {
   const [joinCode, setJoinCode] = useState("");
 
@@ -89,6 +91,23 @@ export function HomeView({
           </span>
           <span className="font-display text-base font-extrabold leading-tight text-card">
             Pass &amp; Play
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenAuction}
+          className="col-span-2 flex min-h-14 items-center justify-between rounded-xl border border-accent bg-surface px-4 py-2 text-left hover:border-gold active:scale-[0.99]"
+        >
+          <div className="flex flex-col">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-accent">
+              Solo vs AI  |  Open or Sealed
+            </span>
+            <span className="font-display text-base font-extrabold leading-tight text-card">
+              Blind $20 Auction
+            </span>
+          </div>
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
+            Play &gt;
           </span>
         </button>
       </div>

@@ -1,5 +1,6 @@
 import { MotionConfig } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { AuctionSoloView } from "./components/AuctionSoloView.tsx";
 import { DailyDeckView } from "./components/DailyDeckView.tsx";
 import { KeepCutGame } from "./components/KeepCutGame.tsx";
 import { KeepCutResults } from "./components/KeepCutResults.tsx";
@@ -61,7 +62,8 @@ export function App() {
       (route.name === "home" ||
         route.name === "room" ||
         route.name === "daily" ||
-        route.name === "pass_and_play") &&
+        route.name === "pass_and_play" ||
+        route.name === "auction") &&
       packIndex.length === 0 &&
       !indexLoading
     ) {
@@ -170,6 +172,16 @@ export function App() {
         onJoinRoom={handleJoinRoom}
         onOpenDaily={() => navigate("/daily")}
         onOpenPassAndPlay={() => navigate("/pass-and-play")}
+        onOpenAuction={() => navigate("/play/auction")}
+      />
+    );
+  } else if (route.name === "auction") {
+    content = (
+      <AuctionSoloView
+        packs={packIndex}
+        urlParams={route.params}
+        onNavigateUrl={navigate}
+        onHome={handleGoHome}
       />
     );
   } else if (route.name === "daily") {
