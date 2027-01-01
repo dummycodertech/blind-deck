@@ -1,8 +1,10 @@
 import { MotionConfig } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { DailyDeckView } from "./components/DailyDeckView.tsx";
 import { KeepCutGame } from "./components/KeepCutGame.tsx";
 import { KeepCutResults } from "./components/KeepCutResults.tsx";
 import { HomeView } from "./components/HomeView.tsx";
+import { PassAndPlayView } from "./components/PassAndPlayView.tsx";
 import { RoomView } from "./components/RoomView.tsx";
 import { twoBucketEngine } from "./engine/twoBucket.ts";
 import { areRoomsEnabled } from "./lib/roomConfig.ts";
@@ -53,10 +55,13 @@ export function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  // Load pack index for home screen and room host pack selector.
+  // Load pack index for home screen, rooms, daily deck, and pass-and-play.
   useEffect(() => {
     if (
-      (route.name === "home" || route.name === "room") &&
+      (route.name === "home" ||
+        route.name === "room" ||
+        route.name === "daily" ||
+        route.name === "pass_and_play") &&
       packIndex.length === 0 &&
       !indexLoading
     ) {
@@ -163,8 +168,14 @@ export function App() {
         onSelectPack={handleSelectPack}
         onCreateRoom={handleCreateRoom}
         onJoinRoom={handleJoinRoom}
+        onOpenDaily={() => navigate("/daily")}
+        onOpenPassAndPlay={() => navigate("/pass-and-play")}
       />
     );
+  } else if (route.name === "daily") {
+    content = <DailyDeckView packs={packIndex} onHome={handleGoHome} />;
+  } else if (route.name === "pass_and_play") {
+    content = <PassAndPlayView packs={packIndex} onHome={handleGoHome} />;
   } else if (route.name === "room") {
     content = (
       <RoomView

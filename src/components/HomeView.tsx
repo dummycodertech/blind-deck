@@ -14,6 +14,8 @@ interface HomeViewProps {
   onSelectPack: (slug: string) => void;
   onCreateRoom: () => void;
   onJoinRoom: (code: string) => void;
+  onOpenDaily: () => void;
+  onOpenPassAndPlay: () => void;
 }
 
 // >>> COMPONENT
@@ -28,6 +30,8 @@ export function HomeView({
   onSelectPack,
   onCreateRoom,
   onJoinRoom,
+  onOpenDaily,
+  onOpenPassAndPlay,
 }: HomeViewProps) {
   const [joinCode, setJoinCode] = useState("");
 
@@ -61,6 +65,33 @@ export function HomeView({
           the exact same seed link so friends face the same ten cards.
         </p>
       </section>
+
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={onOpenDaily}
+          className="flex min-h-14 flex-col items-start justify-center rounded-xl border border-gold bg-surface px-3.5 py-2 text-left hover:border-accent active:scale-[0.99]"
+        >
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+            Today
+          </span>
+          <span className="font-display text-base font-extrabold leading-tight text-card">
+            Daily Deck
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenPassAndPlay}
+          className="flex min-h-14 flex-col items-start justify-center rounded-xl border border-emerald bg-surface px-3.5 py-2 text-left hover:border-gold active:scale-[0.99]"
+        >
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald">
+            1 Phone (2-4)
+          </span>
+          <span className="font-display text-base font-extrabold leading-tight text-card">
+            Pass &amp; Play
+          </span>
+        </button>
+      </div>
 
       {roomsEnabled && (
         <section
