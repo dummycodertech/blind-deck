@@ -1,11 +1,15 @@
 import { MotionConfig } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { AttackDefendSoloView } from "./components/AttackDefendSoloView.tsx";
 import { AuctionSoloView } from "./components/AuctionSoloView.tsx";
+import { BriefcaseSoloView } from "./components/BriefcaseSoloView.tsx";
+import { BudgetSoloView } from "./components/BudgetSoloView.tsx";
 import { DailyDeckView } from "./components/DailyDeckView.tsx";
 import { KeepCutGame } from "./components/KeepCutGame.tsx";
 import { KeepCutResults } from "./components/KeepCutResults.tsx";
 import { HomeView } from "./components/HomeView.tsx";
 import { PassAndPlayView } from "./components/PassAndPlayView.tsx";
+import { PlacementSoloView } from "./components/PlacementSoloView.tsx";
 import { RoomView } from "./components/RoomView.tsx";
 import { twoBucketEngine } from "./engine/twoBucket.ts";
 import { areRoomsEnabled } from "./lib/roomConfig.ts";
@@ -63,7 +67,8 @@ export function App() {
         route.name === "room" ||
         route.name === "daily" ||
         route.name === "pass_and_play" ||
-        route.name === "auction") &&
+        route.name === "auction" ||
+        route.name === "mode") &&
       packIndex.length === 0 &&
       !indexLoading
     ) {
@@ -173,6 +178,7 @@ export function App() {
         onOpenDaily={() => navigate("/daily")}
         onOpenPassAndPlay={() => navigate("/pass-and-play")}
         onOpenAuction={() => navigate("/play/auction")}
+        onOpenMode={(routePath) => navigate(routePath)}
       />
     );
   } else if (route.name === "auction") {
@@ -184,6 +190,45 @@ export function App() {
         onHome={handleGoHome}
       />
     );
+  } else if (route.name === "mode") {
+    if (route.mode === "attack_defend") {
+      content = (
+        <AttackDefendSoloView
+          packs={packIndex}
+          urlParams={route.params}
+          onNavigateUrl={navigate}
+          onHome={handleGoHome}
+        />
+      );
+    } else if (route.mode === "briefcase") {
+      content = (
+        <BriefcaseSoloView
+          packs={packIndex}
+          urlParams={route.params}
+          onNavigateUrl={navigate}
+          onHome={handleGoHome}
+        />
+      );
+    } else if (route.mode === "budget") {
+      content = (
+        <BudgetSoloView
+          packs={packIndex}
+          urlParams={route.params}
+          onNavigateUrl={navigate}
+          onHome={handleGoHome}
+        />
+      );
+    } else {
+      content = (
+        <PlacementSoloView
+          mode={route.mode}
+          packs={packIndex}
+          urlParams={route.params}
+          onNavigateUrl={navigate}
+          onHome={handleGoHome}
+        />
+      );
+    }
   } else if (route.name === "daily") {
     content = <DailyDeckView packs={packIndex} onHome={handleGoHome} />;
   } else if (route.name === "pass_and_play") {

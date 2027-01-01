@@ -384,4 +384,109 @@ describe("RoomCore Phase 4 modes", () => {
     expect(b3.state.phase).toBe("results");
     expect(b3.state.results?.isTie).toBe(true);
   });
+
+  it("covers top_5 objective Deck Rating, placement/budget grace auto-play, voting views, and error guards", () => {
+    // 1. Objective top_5 2-player Deck Rating + placement grace auto-play + timeout.
+    let p2 = setupRoom("top_5", 2, "objective");
+    p2.state = roomReduce(
+      p2.state,
+      { type: "start", playerId: "p1", seed: "T5O", deck: makeEntities(5) },
+      p2.now,
+    ).state;
+    p2.now += ROOM_COUNTDOWN_MS;
+    p2.state = roomReduce(p2.state, { type: "alarm" }, p2.now).state;
+    expect(buildRoomView(p2.state, "p1").phase).toBe("collecting");
+
+    // Wrong action type rejected cleanly.
+    const badPlc = roomReduce(
+      p2.state,
+      { type: "action", playerId: "p1", turn: 0, action: { type: "lockCase" } },
+      p2.now,
+    );
+    expect(badPlc.outbox[0]?.type).toBe("error");
+
+    p2.state = roomReduce(p2.state, { type: "disconnect", playerId: "p2", connectionId: "c2" }, p2.now).state;
+    p2.now += 20_000;
+    p2.state = roomReduce(p2.state, { type: "alarm" }, p2.now).state;
+    expect(p2.state.phase).toBe("reveal");
+    p2.now += ROOM_REVEAL_MS;
+    p2.state = roomReduce(p2.state, { type: "alarm" }, p2.now).state;
+    p2.now += 10_000;
+    p2.state = roomReduce(p2.state, { type: "alarm" }, p2.now).state;
+    expect(p2.state.participants["p2"]?.autoPlay).toBe(true);
+
+    for (let i = 1; i < 5; i += 1) {
+      if (p2.state.phase === "collecting") {
+        p2.now += 20_000;
+        p2.state = roomReduce(p2.state, { type: "alarm" }, p2.now).state;
+      }
+      if (p2.state.phase === "reveal") {
+        p2.now += ROOM_REVEAL_MS;
+        p2.state = roomReduce(p2.state, { type: "alarm" }, p2.now).state;
+      }
+    }
+    expect(p2.state.phase).toBe("showdown");
+    p2.state = roomReduce(p2.state, { type: "advance", playerId: "p1" }, p2.now).state;
+    expect(p2.state.phase).toBe("results");
+    expect(p2.state.results?.method).toBe("deck_rating");
+
+    // 2. tier_list_classic 3-player voting view projection.
+    let tc = setupRoom("tier_list_classic", 3, "taste");
+    tc.state = roomReduce(
+      tc.state,
+      { type: "start", playerId: "p1", seed: "TCC", deck: makeEntities(12) },
+      tc.now,
+    ).state;
+    tc.now += ROOM_COUNTDOWN_MS;
+    tc.state = roomReduce(tc.state, { type: "alarm" }, tc.now).state;
+    for (let t = 0; t < 12; t += 1) {
+      tc.now += 20_000;
+      tc.state = roomReduce(tc.state, { type: "alarm" }, tc.now).state;
+      tc.now += ROOM_REVEAL_MS;
+      tc.state = roomReduce(tc.state, { type: "alarm" }, tc.now).state;
+    }
+    expect(tc.state.phase).toBe("showdown");
+    tc.state = roomReduce(tc.state, { type: "advance", playerId: "p1" }, tc.now).state;
+    expect(tc.state.phase).toBe("voting");
+    const tcVoteView = buildRoomView(tc.state, "p1");
+    expect(tcVoteView.phase === "voting" && tcVoteView.placementSummaries?.["p2"] !== undefined).toBe(true);
+    tc.state = roomReduce(tc.state, { type: "vote", playerId: "p1", targetPlayerId: "p2" }, tc.now).state;
+    tc.state = roomReduce(tc.state, { type: "vote", playerId: "p2", targetPlayerId: "p1" }, tc.now).state;
+    tc.state = roomReduce(tc.state, { type: "vote", playerId: "p3", targetPlayerId: "p2" }, tc.now).state;
+    expect(tc.state.phase).toBe("results");
+    expect(tc.state.results?.winnerIds).toEqual(["p2"]);
+
+    // 3. Budget disconnect grace auto-play + wrong action + duplicate lock guards.
+    let bg = setupRoom("budget", 2, "taste");
+    bg.state = roomReduce(bg.state, { type: "configure", playerId: "p1", turnTimerSec: null }, bg.now).state;
+    bg.state = roomReduce(
+      bg.state,
+      { type: "start", playerId: "p1", seed: "BG2", deck: [], budgetDeck: makeBudgetDeck() },
+      bg.now,
+    ).state;
+    bg.now += ROOM_COUNTDOWN_MS;
+    bg.state = roomReduce(bg.state, { type: "alarm" }, bg.now).state;
+    expect(
+      roomReduce(
+        bg.state,
+        { type: "action", playerId: "p1", turn: 0, action: { type: "placeSlot", slotId: "S" } },
+        bg.now,
+      ).outbox[0]?.type,
+    ).toBe("error");
+    bg.state = roomReduce(bg.state, { type: "disconnect", playerId: "p2", connectionId: "c2" }, bg.now).state;
+    bg.now += 30_000;
+    bg.state = roomReduce(bg.state, { type: "alarm" }, bg.now).state;
+    expect(bg.state.pendingBudgetChoices?.["p2"]).toBeDefined();
+    bg.state = roomReduce(
+      bg.state,
+      { type: "action", playerId: "p1", turn: 0, action: { type: "buyOption", optionId: "b0-c1" } },
+      bg.now,
+    ).state;
+    expect(bg.state.phase).toBe("reveal");
+    // Missing briefcaseDeck error path.
+    let mb = setupRoom("briefcase", 2, "taste");
+    expect(
+      roomReduce(mb.state, { type: "start", playerId: "p1", seed: "X", deck: [] }, mb.now).outbox[0]?.type,
+    ).toBe("error");
+  });
 });

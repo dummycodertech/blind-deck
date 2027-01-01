@@ -61,7 +61,7 @@ export function RoomShowdown({
             <p className="font-display text-base font-extrabold text-card">
               {view.auctionSummary !== undefined
                 ? "Pick the best auction roster (not your own)."
-                : "Pick the best 5-card build (not your own)."}
+                : "Pick the best build (not your own)."}
             </p>
             <p className="font-tabular mt-1 font-mono text-xs text-gold">
               Votes in: {view.votedVoterIds.length} / {view.eligibleVoterIds.length}
@@ -72,7 +72,7 @@ export function RoomShowdown({
             <p className="font-display text-base font-extrabold text-card">
               {view.auctionSummary !== undefined
                 ? "Compare both auction rosters and prices."
-                : "Compare every squad before moving on."}
+                : "Compare every build before moving on."}
             </p>
             <p className="mt-1 font-mono text-[11px] text-zinc-400">
               {view.willVote
@@ -91,6 +91,10 @@ export function RoomShowdown({
           const aPlayerSummary = view.auctionSummary?.summary?.players.find(
             (ps) => ps.playerId === build.playerId,
           );
+          const pSummary = view.placementSummaries?.[build.playerId];
+          const bcSummary = view.briefcaseSummaries?.[build.playerId];
+          const bdSummary = view.budgetSummaries?.[build.playerId];
+          const isAtkDef = view.config.mode === "attack_defend";
 
           return (
             <section
@@ -106,6 +110,21 @@ export function RoomShowdown({
                   {aPlayerSummary !== undefined ? (
                     <p className="font-tabular font-mono text-[11px] text-gold">
                       Spent ${aPlayerSummary.totalSpend}  |  Left ${aPlayerSummary.remainingBudget}  |  Rating {aPlayerSummary.deckRating}
+                    </p>
+                  ) : bdSummary !== undefined ? (
+                    <p className="font-tabular font-mono text-[11px] text-gold">
+                      Spent ${bdSummary.totalSpend}/{bdSummary.startingBudget}
+                      {bdSummary.totalPower !== null ? `  |  Power ${bdSummary.totalPower}` : ""}
+                    </p>
+                  ) : bcSummary !== undefined ? (
+                    <p className="font-tabular font-mono text-[11px] text-gold">
+                      Cost ${bcSummary.totalCost}
+                      {bcSummary.totalPower !== null ? `  |  Power ${bcSummary.totalPower}` : ""}
+                    </p>
+                  ) : pSummary !== undefined ? (
+                    <p className="font-tabular font-mono text-[11px] text-gold">
+                      {pSummary.chaosScore !== null ? `Chaos ${pSummary.chaosScore}%` : `${pSummary.deckSize} placed`}
+                      {pSummary.topTrapBadge ? "  |  TRAP AT TOP" : ""}
                     </p>
                   ) : (
                     <p className="font-tabular font-mono text-[11px] text-zinc-400">
@@ -149,11 +168,53 @@ export function RoomShowdown({
                     </div>
                   ))}
                 </div>
+              ) : pSummary !== undefined ? (
+                <div className="flex flex-col gap-1.5">
+                  {pSummary.slots.map((slot) => (
+                    <div key={slot.id} className="rounded-xl border border-zinc-800 bg-canvas px-3 py-2 text-xs">
+                      <span className="font-mono font-bold text-gold">{slot.label}: </span>
+                      <span className="text-card">
+                        {slot.items.length > 0 ? slot.items.map((i) => i.name).join(", ") : "Empty"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : bcSummary !== undefined ? (
+                <div className="flex flex-col gap-1.5">
+                  {bcSummary.rounds.map((r) => {
+                    const picked = r.cases.find((c) => c.caseIndex === r.lockedCaseIndex);
+                    return (
+                      <div key={r.slotId} className="rounded-xl border border-zinc-800 bg-canvas px-3 py-2 text-xs">
+                        <span className="font-mono font-bold text-gold">{r.label}: </span>
+                        <span className="text-card">
+                          {picked !== undefined
+                            ? `${picked.option.name} ($${picked.option.cost}${bcSummary.totalPower !== null && picked.option.powerScore !== undefined ? ` | Pwr ${picked.option.powerScore}` : ""})`
+                            : "None"}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : bdSummary !== undefined ? (
+                <div className="flex flex-col gap-1.5">
+                  {bdSummary.picks.map((pick) => (
+                    <div key={pick.slotId} className="rounded-xl border border-zinc-800 bg-canvas px-3 py-2 text-xs">
+                      <span className="font-mono font-bold text-gold">{pick.label}: </span>
+                      <span className="text-card">
+                        {pick.option.name} (${pick.option.cost}
+                        {bdSummary.totalPower !== null && pick.option.powerScore !== undefined ? ` | Pwr ${pick.option.powerScore}` : ""})
+                      </span>
+                      {bdSummary.valueStealIds.includes(pick.option.id) && (
+                        <span className="ml-2 rounded bg-emerald px-1 py-0.5 font-mono text-[9px] font-bold text-canvas">STEAL</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <>
                   <div className="flex flex-col gap-1.5">
                     <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald">
-                      Kept (5)
+                      {isAtkDef ? "Defending you (5)" : "Kept (5)"}
                     </p>
                     {build.kept.map((item) => (
                       <MonogramCard
@@ -170,7 +231,7 @@ export function RoomShowdown({
 
                   <div className="flex flex-col gap-1.5 pt-1">
                     <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-crimson">
-                      Missed (5)
+                      {isAtkDef ? "Coming for you (5)" : "Missed (5)"}
                     </p>
                     <p className="text-xs leading-relaxed text-zinc-400">
                       {build.cut.map((item) => item.name).join(", ")}

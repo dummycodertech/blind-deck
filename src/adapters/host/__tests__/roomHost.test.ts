@@ -521,5 +521,73 @@ describe("createRoomHost", () => {
     await host2.handleRawMessage("c1", JSON.stringify({ type: "start" }));
     expect(host2.getState().deck).toHaveLength(5);
     host2.dispose();
+
+    // Briefcase mode
+    const clock3 = makeFakeTimers(0);
+    const host3 = createRoomHost(
+      { code: "BC599", config: DEFAULT_CONFIG },
+      {
+        timers: clock3.timers,
+        loadPack: async (slug) => makePack(slug),
+        loadAnyPack: async () => bp,
+        send: () => {},
+        generateSeed: () => "BC599SEE",
+      },
+    );
+    await host3.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+    await host3.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+    await host3.handleRawMessage("c1", JSON.stringify({ type: "configure", mode: "briefcase", packSlug: "bp-host" }));
+    await host3.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+    expect(host3.getState().briefcaseDeck).toHaveLength(5);
+    host3.dispose();
+
+    // attack_defend, top_10, tier_list_capped(15), and incompatible pack guard
+    const allEntityModes = ["keep_cut", "attack_defend", "blind_top", "blind_tier"] as const;
+    for (const [cfgMode, expectedLen] of [
+      ["attack_defend", 10],
+      ["top_10", 10],
+      ["tier_list_capped", 15],
+    ] as const) {
+      const c = makeFakeTimers(0);
+      const h = createRoomHost(
+        { code: "MD123", config: DEFAULT_CONFIG },
+        {
+          timers: c.timers,
+          loadPack: async (slug) => ({ ...makePack(slug), compatibleModes: [...allEntityModes] }),
+          send: () => {},
+          generateSeed: () => "MODESEED",
+        },
+      );
+      await h.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+      await h.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+      await h.handleRawMessage(
+        "c1",
+        JSON.stringify({
+          type: "configure",
+          mode: cfgMode,
+          packSlug: "ipl-legends",
+          ...(cfgMode === "tier_list_capped" ? { tierDeckSize: 15 } : {}),
+        }),
+      );
+      await h.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+      expect(h.getState().deck).toHaveLength(expectedLen);
+      h.dispose();
+    }
+
+    const incSent: ServerMessage[] = [];
+    const hInc = createRoomHost(
+      { code: "IN123", config: { ...DEFAULT_CONFIG, mode: "budget" } },
+      {
+        timers: makeFakeTimers(0).timers,
+        loadPack: async (slug) => makePack(slug),
+        send: (_c, m) => incSent.push(m),
+        generateSeed: () => "INCSEED1",
+      },
+    );
+    await hInc.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+    await hInc.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+    await hInc.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+    expect(incSent.some((m) => m.type === "error" && m.code === "INCOMPATIBLE_PACK")).toBe(true);
+    hInc.dispose();
   });
 });

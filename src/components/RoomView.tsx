@@ -5,6 +5,7 @@ import { useRoomStore } from "../store/roomStore.ts";
 import { RoomAuctionGame } from "./RoomAuctionGame.tsx";
 import { RoomGame } from "./RoomGame.tsx";
 import { RoomLobby } from "./RoomLobby.tsx";
+import { RoomPhase4Game } from "./RoomPhase4Game.tsx";
 import { RoomResults } from "./RoomResults.tsx";
 import { RoomShowdown } from "./RoomShowdown.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
@@ -36,6 +37,7 @@ export function RoomView({ code, packs, onHome }: RoomViewProps) {
   const startGame = useRoomStore((s) => s.startGame);
   const submitChoice = useRoomStore((s) => s.submitChoice);
   const submitAuctionAction = useRoomStore((s) => s.submitAuctionAction);
+  const submitPhase4Action = useRoomStore((s) => s.submitPhase4Action);
   const advanceShowdown = useRoomStore((s) => s.advanceShowdown);
   const castVote = useRoomStore((s) => s.castVote);
   const rematch = useRoomStore((s) => s.rematch);
@@ -211,6 +213,19 @@ export function RoomView({ code, packs, onHome }: RoomViewProps) {
           <RoomAuctionGame
             view={view}
             onAction={submitAuctionAction}
+            onLeave={handleLeave}
+          />
+        ) : (view.phase === "collecting" &&
+            (view.placement !== undefined ||
+              view.briefcase !== undefined ||
+              view.budget !== undefined)) ||
+          (view.phase === "reveal" &&
+            (view.placementReveals !== undefined ||
+              view.briefcaseReveals !== undefined ||
+              view.budgetReveals !== undefined)) ? (
+          <RoomPhase4Game
+            view={view}
+            onAction={submitPhase4Action}
             onLeave={handleLeave}
           />
         ) : (

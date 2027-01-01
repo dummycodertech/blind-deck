@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { AuctionBidding, AuctionRosterSize } from "../engine/types.ts";
-import { isPackCompatibleWithMode } from "../lib/modes.ts";
+import { getModeDef, isPackCompatibleWithMode, MODE_REGISTRY } from "../lib/modes.ts";
 import type { LobbyRoomView, RoomMode, TurnTimerSec } from "../room-core/types.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { SoundToggle } from "./SoundToggle.tsx";
@@ -17,6 +17,8 @@ interface RoomLobbyProps {
     bidding?: AuctionBidding;
     rosterSize?: AuctionRosterSize;
     auctionSeatIds?: [string, string] | null;
+    tierDeckSize?: 12 | 15;
+    budgetLimit?: number;
   }) => void;
   onStart: () => void;
   onLeave: () => void;
@@ -132,7 +134,7 @@ export function RoomLobby({
             Round Setup
           </h2>
           <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-accent">
-            {view.config.mode === "auction" ? "Blind $20 Auction" : "Keep 5 / Cut 5"}
+            {getModeDef(view.config.mode).label}
           </span>
         </div>
 
@@ -142,26 +144,92 @@ export function RoomLobby({
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                 Mode
               </span>
-              <div className="mt-1.5 grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { value: "keep_cut" as const, label: "Keep 5 / Cut 5" },
-                    { value: "auction" as const, label: "Blind $20 Auction" },
-                  ]
-                ).map((opt) => {
-                  const active = view.config.mode === opt.value;
+              <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+                {MODE_REGISTRY.map((modeDef) => {
+                  const active = view.config.mode === modeDef.key;
                   return (
                     <button
-                      key={opt.value}
+                      key={modeDef.key}
                       type="button"
-                      onClick={() => onConfigure({ mode: opt.value })}
-                      className={`min-h-12 rounded-xl border px-2 font-display text-xs font-extrabold uppercase ${
+                      onClick={() => {
+                        const compatPack = packs.find((p) =>
+                          isPackCompatibleWithMode(p, modeDef.key),
+                        );
+                        const currentCompat = packs.some(
+                          (p) =>
+                            p.slug === view.config.packSlug &&
+                            isPackCompatibleWithMode(p, modeDef.key),
+                        );
+                        onConfigure({
+                          mode: modeDef.key,
+                          ...(!currentCompat && compatPack !== undefined
+                            ? { packSlug: compatPack.slug }
+                            : {}),
+                        });
+                      }}
+                      className={`min-h-11 rounded-xl border px-1.5 font-display text-[11px] font-extrabold leading-tight ${
                         active
                           ? "border-accent bg-accent text-canvas"
                           : "border-zinc-700 bg-canvas text-card hover:border-accent"
                       }`}
                     >
-                      {opt.label}
+                      {modeDef.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {(view.config.mode === "tier_list_classic" ||
+            view.config.mode === "tier_list_capped") &&
+            isHost && (
+              <div>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                  Tier List Deck Size
+                </span>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  {([12, 15] as const).map((sz) => {
+                    const active = (view.config.tierDeckSize ?? 12) === sz;
+                    return (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => onConfigure({ tierDeckSize: sz })}
+                        className={`font-tabular min-h-11 rounded-xl border font-mono text-xs font-bold ${
+                          active
+                            ? "border-gold bg-gold text-canvas"
+                            : "border-zinc-700 bg-canvas text-card"
+                        }`}
+                      >
+                        {sz} Cards
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+          {view.config.mode === "budget" && isHost && (
+            <div>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                Starting Budget
+              </span>
+              <div className="mt-1.5 grid grid-cols-3 gap-2">
+                {([12, 15, 18] as const).map((amt) => {
+                  const active = (view.config.budgetLimit ?? 15) === amt;
+                  return (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => onConfigure({ budgetLimit: amt })}
+                      className={`font-tabular min-h-11 rounded-xl border font-mono text-xs font-bold ${
+                        active
+                          ? "border-gold bg-gold text-canvas"
+                          : "border-zinc-700 bg-canvas text-card"
+                      }`}
+                    >
+                      ${amt}
                     </button>
                   );
                 })}

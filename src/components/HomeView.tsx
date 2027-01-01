@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { isPackCompatibleWithMode, MODE_REGISTRY } from "../lib/modes.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { SoundToggle } from "./SoundToggle.tsx";
 
@@ -17,6 +18,7 @@ interface HomeViewProps {
   onOpenDaily: () => void;
   onOpenPassAndPlay: () => void;
   onOpenAuction: () => void;
+  onOpenMode: (routePath: string) => void;
 }
 
 // >>> COMPONENT
@@ -34,6 +36,7 @@ export function HomeView({
   onOpenDaily,
   onOpenPassAndPlay,
   onOpenAuction,
+  onOpenMode,
 }: HomeViewProps) {
   const [joinCode, setJoinCode] = useState("");
 
@@ -111,6 +114,34 @@ export function HomeView({
           </span>
         </button>
       </div>
+
+      <section aria-label="More game modes" className="mt-4 flex flex-col gap-2">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">
+            All Blind Modes
+          </h2>
+          <span className="font-mono text-[10px] text-zinc-500">Solo &amp; Rooms</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {MODE_REGISTRY.filter(
+            (mode) => mode.key !== "keep_cut" && mode.key !== "auction",
+          ).map((mode) => (
+            <button
+              key={mode.key}
+              type="button"
+              onClick={() => onOpenMode(mode.routePath)}
+              className="flex min-h-14 flex-col items-start justify-center rounded-xl border border-zinc-800 bg-surface px-3 py-2 text-left hover:border-gold active:scale-[0.99]"
+            >
+              <span className="font-display text-sm font-extrabold leading-tight text-card">
+                {mode.label}
+              </span>
+              <span className="mt-0.5 line-clamp-1 font-mono text-[10px] text-zinc-400">
+                {mode.tagline}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {roomsEnabled && (
         <section
@@ -193,7 +224,9 @@ export function HomeView({
 
         {!loading &&
           error === null &&
-          packs.map((pack, idx) => (
+          packs
+            .filter((pack) => isPackCompatibleWithMode(pack, "keep_cut"))
+            .map((pack, idx) => (
             <button
               key={pack.id}
               type="button"
@@ -238,7 +271,7 @@ export function HomeView({
       </main>
 
       <footer className="mt-8 border-t border-zinc-800 pt-4 text-center font-mono text-[11px] text-zinc-500">
-        All Phase 1 packs are taste packs. No objective score.
+        Taste packs show opinions, never objective scores.
       </footer>
     </div>
   );

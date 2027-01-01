@@ -25,6 +25,7 @@ import { playCue, vibrate } from "../lib/sound.ts";
 import { generateRoomCode, type ClientMessage } from "../protocol/messages.ts";
 import type {
   AuctionClientAction,
+  Phase4ClientAction,
   RoomMode,
   RoomView,
   TurnTimerSec,
@@ -55,10 +56,13 @@ interface RoomStoreState {
     bidding?: AuctionBidding;
     rosterSize?: AuctionRosterSize;
     auctionSeatIds?: [string, string] | null;
+    tierDeckSize?: 12 | 15;
+    budgetLimit?: number;
   }) => void;
   startGame: () => void;
   submitChoice: (bucket: TwoBucketId) => void;
   submitAuctionAction: (turn: number, action: AuctionClientAction) => void;
+  submitPhase4Action: (turn: number, action: Phase4ClientAction) => void;
   advanceShowdown: () => void;
   castVote: (targetPlayerId: string) => void;
   rematch: () => void;
@@ -273,6 +277,8 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
       ...(config.bidding !== undefined ? { bidding: config.bidding } : {}),
       ...(config.rosterSize !== undefined ? { rosterSize: config.rosterSize } : {}),
       ...(config.auctionSeatIds !== undefined ? { auctionSeatIds: config.auctionSeatIds } : {}),
+      ...(config.tierDeckSize !== undefined ? { tierDeckSize: config.tierDeckSize } : {}),
+      ...(config.budgetLimit !== undefined ? { budgetLimit: config.budgetLimit } : {}),
     });
   },
 
@@ -293,6 +299,14 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
   },
 
   submitAuctionAction: (turn, action) => {
+    sendClientMessage({
+      type: "action",
+      turn,
+      action,
+    });
+  },
+
+  submitPhase4Action: (turn, action) => {
     sendClientMessage({
       type: "action",
       turn,

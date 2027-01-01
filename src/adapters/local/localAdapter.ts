@@ -124,7 +124,7 @@ export function createLocalRoomServer(options: {
     {
       timers: (options.timers ?? defaultTimers()) as RoomHostTimers<unknown>,
       loadPack: options.loadPack ?? loadEntityPack,
-      loadAnyPack: options.loadAnyPack ?? loadAnyPack,
+      loadAnyPack: options.loadAnyPack ?? options.loadPack ?? loadAnyPack,
       generateSeed: options.generateSeed ?? generateSeed,
       send: (connectionId, message) => {
         const envelope: LocalEnvelope = {
