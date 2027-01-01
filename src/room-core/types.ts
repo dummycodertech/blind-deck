@@ -1,4 +1,9 @@
 import type {
+  AuctionBidding,
+  AuctionRosterSize,
+  AuctionState,
+  AuctionSteal,
+  AuctionView,
   TwoBucketAction,
   TwoBucketId,
   TwoBucketPublicItem,
@@ -17,6 +22,9 @@ export const ROOM_COUNTDOWN_MS = 3_000;
 export const ROOM_REVEAL_MS = 3_000;
 export const ROOM_SHOWDOWN_MS = 60_000;
 export const ROOM_VOTING_MS = 30_000;
+export const AUCTION_OPENING_MS = 12_000;
+export const AUCTION_RAISE_MS = 7_000;
+export const AUCTION_SEALED_MS = 12_000;
 export const DISCONNECT_GRACE_MS = 30_000;
 export const HOST_MIGRATE_MS = 60_000;
 export const EMPTY_ROOM_DELETE_MS = 600_000;
@@ -33,7 +41,7 @@ export type RoomPhase =
   | "results";
 
 export type TurnTimerSec = 10 | 20 | 30 | null;
-export type RoomMode = "keep_cut";
+export type RoomMode = "keep_cut" | "auction";
 export type RoomRole = "player" | "spectator";
 
 export interface RoomConfig {
@@ -43,7 +51,16 @@ export interface RoomConfig {
   packVersion: number;
   packBasis: PackBasis;
   turnTimerSec: TurnTimerSec;
+  bidding?: AuctionBidding;
+  rosterSize?: AuctionRosterSize;
+  auctionSeatIds?: [string, string] | null;
 }
+
+export type AuctionClientAction =
+  | { type: "bid"; amount: number }
+  | { type: "fold" }
+  | { type: "sealedBid"; amount: number }
+  | { type: "claimAutoFill" };
 
 export interface RoomParticipant {
   id: string;
@@ -75,6 +92,10 @@ export interface RoomPlayerResult {
   matchPercent: number;
   votes: number;
   deckRating: number | null;
+  totalSpend?: number;
+  remainingBudget?: number;
+  biggestSteal?: AuctionSteal | null;
+  prices?: number[];
 }
 
 export interface RoomResults {
@@ -101,6 +122,7 @@ export interface RoomState {
   seed: string | null;
   deck: EntityItem[];
   playerStates: Record<string, TwoBucketState>;
+  auctionState?: AuctionState | null;
   turn: number;
   pendingChoices: Record<string, TwoBucketId>;
   pendingForced: Record<string, boolean>;
@@ -136,9 +158,12 @@ export type RoomEvent =
       packVersion?: number;
       packBasis?: PackBasis;
       turnTimerSec?: TurnTimerSec;
+      bidding?: AuctionBidding;
+      rosterSize?: AuctionRosterSize;
+      auctionSeatIds?: [string, string] | null;
     }
   | { type: "start"; playerId: string; seed: string; deck: EntityItem[] }
-  | { type: "action"; playerId: string; turn: number; action: TwoBucketAction }
+  | { type: "action"; playerId: string; turn: number; action: TwoBucketAction | AuctionClientAction }
   | { type: "advance"; playerId: string }
   | { type: "vote"; playerId: string; targetPlayerId: string }
   | { type: "rematch"; playerId: string }
@@ -244,6 +269,7 @@ export interface CollectingRoomView extends RoomViewBase {
   viewerKeepCount: number;
   viewerCutCount: number;
   viewerSequence: string[];
+  auction?: AuctionView;
 }
 
 export interface RevealRoomView extends RoomViewBase {
@@ -255,6 +281,7 @@ export interface RevealRoomView extends RoomViewBase {
   viewerMatchPercent: number | null;
   viewerRoundMatchPercent: number | null;
   viewerForcedBanner: string | null;
+  auction?: AuctionView;
 }
 
 export interface ShowdownRoomView extends RoomViewBase {
@@ -262,6 +289,7 @@ export interface ShowdownRoomView extends RoomViewBase {
   builds: RoomViewBuild[];
   voterCount: number;
   willVote: boolean;
+  auctionSummary?: AuctionView;
 }
 
 export interface VotingRoomView extends RoomViewBase {
@@ -271,6 +299,7 @@ export interface VotingRoomView extends RoomViewBase {
   votedVoterIds: string[];
   viewerCanVote: boolean;
   viewerHasVoted: boolean;
+  auctionSummary?: AuctionView;
 }
 
 export interface ResultsRoomView extends RoomViewBase {

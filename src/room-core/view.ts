@@ -1,3 +1,4 @@
+import { auctionEngine } from "../engine/auction.ts";
 import { twoBucketEngine } from "../engine/twoBucket.ts";
 import type {
   TwoBucketPublicItem,
@@ -62,6 +63,104 @@ export function getEligibleVoterIds(state: RoomState): string[] {
 }
 
 export function buildRoomResults(state: RoomState): RoomResults {
+  if (state.config.mode === "auction" && state.auctionState != null) {
+    const auctionState = state.auctionState;
+    const summary = auctionEngine.summary(auctionState);
+    const bidderIds = [
+      auctionState.config.playerIds[0],
+      auctionState.config.playerIds[1],
+    ];
+    const activeBidderIds = bidderIds.filter((id) => {
+      const p = state.participants[id];
+      return p !== undefined && !p.leftMidGame;
+    });
+    const eligibleVoterIds = getEligibleVoterIds(state);
+
+    let method: RoomResults["method"];
+    if (activeBidderIds.length <= 1) {
+      method = "last_standing";
+    } else if (eligibleVoterIds.length >= 3) {
+      method = "vote";
+    } else {
+      method = "deck_rating";
+    }
+
+    const voteCounts: Record<string, number> = {};
+    for (const id of activeBidderIds) {
+      voteCounts[id] = 0;
+    }
+    const sanitizedVotes: Record<string, string> = {};
+    if (method === "vote") {
+      for (const voterId of eligibleVoterIds) {
+        const target = state.votes[voterId];
+        if (target !== undefined && activeBidderIds.includes(target) && target !== voterId) {
+          sanitizedVotes[voterId] = target;
+          voteCounts[target] = (voteCounts[target] ?? 0) + 1;
+        }
+      }
+    }
+
+    const players: RoomPlayerResult[] = activeBidderIds.map((playerId) => {
+      const participant = state.participants[playerId];
+      const pSummary =
+        summary.players[0].playerId === playerId
+          ? summary.players[0]
+          : summary.players[1];
+      return {
+        playerId,
+        name: participant?.name ?? playerId,
+        kept: pSummary.roster.map((entry) => entry.item),
+        cut: [],
+        sequence: pSummary.roster.map((entry) => `$${entry.price}`),
+        matchPercent: 0,
+        votes: voteCounts[playerId] ?? 0,
+        deckRating: method === "deck_rating" ? pSummary.deckRating : null,
+        totalSpend: pSummary.totalSpend,
+        remainingBudget: pSummary.remainingBudget,
+        biggestSteal: pSummary.biggestSteal,
+        prices: pSummary.roster.map((entry) => entry.price),
+      };
+    });
+
+    let winnerIds: string[] = [];
+    if (method === "last_standing") {
+      winnerIds = activeBidderIds.slice();
+    } else if (method === "vote") {
+      let maxVotes = -1;
+      for (const player of players) {
+        if (player.votes > maxVotes) {
+          maxVotes = player.votes;
+          winnerIds = [player.playerId];
+        } else if (player.votes === maxVotes) {
+          winnerIds.push(player.playerId);
+        }
+      }
+    } else {
+      let maxRating = -Infinity;
+      for (const player of players) {
+        const rating = player.deckRating ?? 0;
+        if (rating > maxRating) {
+          maxRating = rating;
+          winnerIds = [player.playerId];
+        } else if (rating === maxRating) {
+          winnerIds.push(player.playerId);
+        }
+      }
+    }
+
+    return {
+      method,
+      basis: state.config.packBasis,
+      winnerIds,
+      isTie: winnerIds.length > 1,
+      players,
+      votesByVoter: sanitizedVotes,
+      seed: state.seed ?? "",
+      packSlug: state.config.packSlug,
+      packVersion: state.config.packVersion,
+    };
+  }
+
   const activePlayerIds = getActivePlayerIds(state);
   const eligibleVoterIds = getEligibleVoterIds(state);
 
@@ -228,6 +327,53 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
   }
 
   if (state.phase === "collecting") {
+    if (state.config.mode === "auction" && state.auctionState != null) {
+      const aView = auctionEngine.view(state.auctionState, viewerId);
+      const bidderIds = [
+        state.auctionState.config.playerIds[0],
+        state.auctionState.config.playerIds[1],
+      ];
+      const currentItem: TwoBucketPublicItem =
+        aView.currentItem ?? { id: "unknown", name: "Unknown", tags: [] };
+
+      const players: RoomViewPlayerProgress[] = bidderIds.map((playerId, idx) => {
+        const p = state.participants[playerId];
+        const slot = idx === 0 ? aView.players[0] : aView.players[1];
+        const lockedIn =
+          aView.bidding === "sealed"
+            ? slot.hasSubmittedSealed
+            : aView.turnPlayerId !== playerId;
+        return {
+          playerId,
+          name: p?.name ?? playerId,
+          connected: p?.connected ?? false,
+          autoPlay: p?.autoPlay ?? false,
+          lockedIn,
+          forced: aView.isAutoFill && aView.autoFillPlayerId === playerId,
+          keepCount: slot.rosterCount,
+          cutCount: 0,
+        };
+      });
+
+      return {
+        ...base,
+        phase: "collecting",
+        turn: aView.currentIndex,
+        totalItems: aView.totalItems,
+        currentItem,
+        players,
+        viewerForced: null,
+        viewerLocked:
+          aView.bidding === "sealed"
+            ? aView.viewerHasSealedBid
+            : aView.turnPlayerId !== viewerId,
+        viewerKeepCount: 0,
+        viewerCutCount: 0,
+        viewerSequence: [],
+        auction: { ...aView, isOver: false, summary: null },
+      };
+    }
+
     const rawItem = state.deck[state.turn];
     const currentItem: TwoBucketPublicItem =
       rawItem !== undefined
@@ -271,6 +417,30 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
   }
 
   if (state.phase === "reveal") {
+    if (state.config.mode === "auction" && state.auctionState != null) {
+      const aView = auctionEngine.view(state.auctionState, viewerId);
+      const last = aView.lastAward;
+      const item: TwoBucketPublicItem =
+        last?.item ?? { id: "unknown", name: "Unknown", tags: [] };
+
+      return {
+        ...base,
+        phase: "reveal",
+        turn: last?.itemIndex ?? Math.max(0, aView.currentIndex - 1),
+        totalItems: aView.totalItems,
+        item,
+        entries: [],
+        viewerMatchPercent: null,
+        viewerRoundMatchPercent: null,
+        viewerForcedBanner: last?.autoFill
+          ? "AUTO-FILL AT $1"
+          : last?.autoFolded
+            ? "AUTO-FOLD (MAX REACHED)"
+            : null,
+        auction: { ...aView, isOver: false, summary: null },
+      };
+    }
+
     const rawItem = state.deck[state.turn];
     const item: TwoBucketPublicItem =
       rawItem !== undefined
@@ -338,6 +508,32 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
 
   if (state.phase === "showdown") {
     const voterIds = getEligibleVoterIds(state);
+    if (state.config.mode === "auction" && state.auctionState != null) {
+      const aView = auctionEngine.view(state.auctionState, viewerId);
+      const bidderIds = [
+        state.auctionState.config.playerIds[0],
+        state.auctionState.config.playerIds[1],
+      ].filter((id) => state.participants[id]?.leftMidGame !== true);
+      const builds: RoomViewBuild[] = (aView.summary?.players ?? [])
+        .filter((ps) => bidderIds.includes(ps.playerId))
+        .map((ps) => ({
+          playerId: ps.playerId,
+          name: state.participants[ps.playerId]?.name ?? ps.playerId,
+          kept: ps.roster.map((e) => e.item),
+          cut: [],
+          sequence: ps.roster.map((e) => `$${e.price}`),
+          matchPercent: 0,
+          hasVoted: state.votes[ps.playerId] !== undefined,
+        }));
+      return {
+        ...base,
+        phase: "showdown",
+        builds,
+        voterCount: voterIds.length,
+        willVote: bidderIds.length >= 2 && voterIds.length >= 3,
+        auctionSummary: aView,
+      };
+    }
     return {
       ...base,
       phase: "showdown",
@@ -354,6 +550,35 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
     );
     const viewerEligible = eligibleVoterIds.includes(viewerId);
     const viewerHasVoted = state.votes[viewerId] !== undefined;
+
+    if (state.config.mode === "auction" && state.auctionState != null) {
+      const aView = auctionEngine.view(state.auctionState, viewerId);
+      const bidderIds = [
+        state.auctionState.config.playerIds[0],
+        state.auctionState.config.playerIds[1],
+      ].filter((id) => state.participants[id]?.leftMidGame !== true);
+      const builds: RoomViewBuild[] = (aView.summary?.players ?? [])
+        .filter((ps) => bidderIds.includes(ps.playerId))
+        .map((ps) => ({
+          playerId: ps.playerId,
+          name: state.participants[ps.playerId]?.name ?? ps.playerId,
+          kept: ps.roster.map((e) => e.item),
+          cut: [],
+          sequence: ps.roster.map((e) => `$${e.price}`),
+          matchPercent: 0,
+          hasVoted: state.votes[ps.playerId] !== undefined,
+        }));
+      return {
+        ...base,
+        phase: "voting",
+        builds,
+        eligibleVoterIds,
+        votedVoterIds,
+        viewerCanVote: viewerEligible && !viewerHasVoted,
+        viewerHasVoted,
+        auctionSummary: aView,
+      };
+    }
 
     return {
       ...base,

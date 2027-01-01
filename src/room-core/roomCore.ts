@@ -1,8 +1,12 @@
+import { auctionEngine } from "../engine/auction.ts";
 import { createSeededRng } from "../engine/rng.ts";
 import { twoBucketEngine } from "../engine/twoBucket.ts";
-import { KEEP_CUT_CONFIG, type TwoBucketId } from "../engine/types.ts";
+import { KEEP_CUT_CONFIG, type AuctionAction, type AuctionState, type TwoBucketId } from "../engine/types.ts";
 import { getActivePlayerIds } from "./rating.ts";
 import {
+  AUCTION_OPENING_MS,
+  AUCTION_RAISE_MS,
+  AUCTION_SEALED_MS,
   DISCONNECT_GRACE_MS,
   EMPTY_ROOM_DELETE_MS,
   HOST_MIGRATE_MS,
@@ -14,6 +18,7 @@ import {
   ROOM_REVEAL_MS,
   ROOM_SHOWDOWN_MS,
   ROOM_VOTING_MS,
+  type AuctionClientAction,
   type RoomConfig,
   type RoomEvent,
   type RoomOutbound,
@@ -52,7 +57,147 @@ function isActiveGamePhase(phase: RoomPhase): boolean {
   );
 }
 
+function isAuctionMode(state: RoomState): boolean {
+  return state.config.mode === "auction";
+}
+
+function getActiveBidderIds(state: RoomState): string[] {
+  if (state.auctionState != null) {
+    return [
+      state.auctionState.config.playerIds[0],
+      state.auctionState.config.playerIds[1],
+    ].filter((id) => state.participants[id]?.leftMidGame !== true);
+  }
+  return getActivePlayerIds(state);
+}
+
+export function resolveAuctionSeats(state: RoomState): [string, string] | null {
+  const active = getActivePlayerIds(state);
+  if (active.length < 2) return null;
+
+  const chosen = state.config.auctionSeatIds;
+  if (
+    chosen != null &&
+    chosen[0] !== chosen[1] &&
+    active.includes(chosen[0]) &&
+    active.includes(chosen[1])
+  ) {
+    return [chosen[0], chosen[1]];
+  }
+
+  const readyFirst = Object.values(state.participants)
+    .filter((p) => p.role === "player" && !p.leftMidGame && p.ready)
+    .sort((a, b) => a.orderSeq - b.orderSeq)
+    .map((p) => p.id);
+
+  const ordered = [
+    ...readyFirst,
+    ...active.filter((id) => !readyFirst.includes(id)),
+  ];
+  const p0 = ordered[0];
+  const p1 = ordered[1];
+  if (p0 === undefined || p1 === undefined) return null;
+  return [p0, p1];
+}
+
+function getAuctionTurnDeadline(auctionState: AuctionState, now: number): number {
+  if (auctionState.config.bidding === "sealed") {
+    return now + AUCTION_SEALED_MS;
+  }
+  return auctionState.isOpeningBid
+    ? now + AUCTION_OPENING_MS
+    : now + AUCTION_RAISE_MS;
+}
+
+function isAuctionClientAction(action: unknown): action is AuctionClientAction {
+  if (typeof action !== "object" || action === null) return false;
+  const type = (action as Record<string, unknown>)["type"];
+  return type === "bid" || type === "fold" || type === "sealedBid" || type === "claimAutoFill";
+}
+
+function toAuctionAction(playerId: string, action: AuctionClientAction): AuctionAction {
+  if (action.type === "bid") return { type: "bid", playerId, amount: action.amount };
+  if (action.type === "sealedBid") return { type: "sealedBid", playerId, amount: action.amount };
+  if (action.type === "fold") return { type: "fold", playerId };
+  return { type: "claimAutoFill", playerId };
+}
+
+function applyAuctionAutoPlayIfNeeded(state: RoomState, now: number): boolean {
+  let aState = state.auctionState;
+  if (aState == null || state.phase !== "collecting") return false;
+  const startIndex = aState.currentIndex;
+
+  for (let guard = 0; guard < 2; guard += 1) {
+    const aView = auctionEngine.view(aState, aState.config.playerIds[0]);
+    if (aView.autoFillPlayerId !== null) {
+      const claim = auctionEngine.reduce(aState, {
+        type: "claimAutoFill",
+        playerId: aView.autoFillPlayerId,
+      });
+      if (claim.ok) {
+        aState = claim.state;
+        state.auctionState = aState;
+        state.turn = startIndex;
+        state.phase = "reveal";
+        state.phaseEndsAt = now + ROOM_REVEAL_MS;
+        return true;
+      }
+      break;
+    }
+
+    if (aState.config.bidding === "sealed") {
+      let acted = false;
+      for (const bidId of aState.config.playerIds) {
+        const p = state.participants[bidId];
+        if (p !== undefined && !p.connected && p.autoPlay && aState.sealedBids[bidId] === undefined) {
+          const auto = auctionEngine.autoAction(aState, bidId, createSeededRng(`${state.seed ?? ""}:auc:${aState.currentIndex}:${bidId}`));
+          const res = auctionEngine.reduce(aState, auto);
+          if (res.ok) {
+            aState = res.state;
+            acted = true;
+          }
+        }
+      }
+      state.auctionState = aState;
+      if (aState.currentIndex > startIndex) {
+        state.turn = startIndex;
+        state.phase = "reveal";
+        state.phaseEndsAt = now + ROOM_REVEAL_MS;
+        return true;
+      }
+      if (!acted) break;
+    } else {
+      const turnId = aState.turnPlayerId;
+      const p = state.participants[turnId];
+      if (p !== undefined && !p.connected && p.autoPlay) {
+        const auto = auctionEngine.autoAction(aState, turnId, createSeededRng(`${state.seed ?? ""}:auc:${aState.currentIndex}:${turnId}`));
+        const res = auctionEngine.reduce(aState, auto);
+        if (res.ok) {
+          aState = res.state;
+          state.auctionState = aState;
+          if (aState.currentIndex > startIndex) {
+            state.turn = startIndex;
+            state.phase = "reveal";
+            state.phaseEndsAt = now + ROOM_REVEAL_MS;
+            return true;
+          }
+          continue;
+        }
+      }
+      break;
+    }
+  }
+
+  return false;
+}
+
 function getConnectedActivePlayers(state: RoomState): RoomParticipant[] {
+  if (isAuctionMode(state) && state.auctionState != null) {
+    return getActiveBidderIds(state)
+      .map((id) => state.participants[id])
+      .filter((p): p is RoomParticipant => p !== undefined && p.connected)
+      .sort((a, b) => a.joinedAt - b.joinedAt || a.orderSeq - b.orderSeq);
+  }
   return Object.values(state.participants)
     .filter((p) => p.role === "player" && !p.leftMidGame && p.connected)
     .sort((a, b) => a.joinedAt - b.joinedAt || a.orderSeq - b.orderSeq);
@@ -235,6 +380,15 @@ function enterCollecting(state: RoomState, now: number): void {
   state.pendingChoices = {};
   state.pendingForced = {};
 
+  if (isAuctionMode(state) && state.auctionState != null) {
+    state.turn = state.auctionState.currentIndex;
+    const awardedImmediately = applyAuctionAutoPlayIfNeeded(state, now);
+    if (!awardedImmediately && state.auctionState != null) {
+      state.phaseEndsAt = getAuctionTurnDeadline(state.auctionState, now);
+    }
+    return;
+  }
+
   const activeIds = getActivePlayerIds(state);
   for (const playerId of activeIds) {
     const p = state.participants[playerId];
@@ -270,7 +424,7 @@ function enterResults(state: RoomState): void {
 }
 
 function advanceFromShowdown(state: RoomState, now: number): void {
-  const activeIds = getActivePlayerIds(state);
+  const activeIds = isAuctionMode(state) ? getActiveBidderIds(state) : getActivePlayerIds(state);
   const voterIds = getEligibleVoterIds(state);
 
   if (activeIds.length <= 1 || voterIds.length < 3) {
@@ -533,10 +687,10 @@ export function roomReduce(
     }
 
     if (isActiveGamePhase(next.phase)) {
-      const activeIds = getActivePlayerIds(next);
+      const activeIds = isAuctionMode(next) ? getActiveBidderIds(next) : getActivePlayerIds(next);
       if (activeIds.length <= 1) {
         enterResults(next);
-      } else if (next.phase === "collecting" && allActivePlayersLocked(next)) {
+      } else if (!isAuctionMode(next) && next.phase === "collecting" && allActivePlayersLocked(next)) {
         commitTurnAndEnterReveal(next, now);
       } else if (next.phase === "voting") {
         const eligibleVoterIds = getEligibleVoterIds(next);
@@ -593,6 +747,9 @@ export function roomReduce(
     if (event.packVersion !== undefined) next.config.packVersion = event.packVersion;
     if (event.packBasis !== undefined) next.config.packBasis = event.packBasis;
     if (event.turnTimerSec !== undefined) next.config.turnTimerSec = event.turnTimerSec;
+    if (event.bidding !== undefined) next.config.bidding = event.bidding;
+    if (event.rosterSize !== undefined) next.config.rosterSize = event.rosterSize;
+    if (event.auctionSeatIds !== undefined) next.config.auctionSeatIds = event.auctionSeatIds;
     return finishResult(next);
   }
 
@@ -629,16 +786,42 @@ export function roomReduce(
     next.votes = {};
     next.results = null;
     next.playerStates = {};
+    next.auctionState = null;
 
-    const engineConfig = {
-      ...KEEP_CUT_CONFIG,
-      basis: next.config.packBasis,
-    };
-    for (const playerId of activeIds) {
-      next.playerStates[playerId] = twoBucketEngine.init(event.deck, engineConfig);
-      const p = next.participants[playerId];
-      if (p !== undefined && !p.connected) {
-        p.graceUntil = now + DISCONNECT_GRACE_MS;
+    if (next.config.mode === "auction") {
+      const seats = resolveAuctionSeats(next);
+      if (seats === null) {
+        return errorResult(
+          currentState,
+          "NOT_ENOUGH_PLAYERS",
+          "At least 2 players are required to start an auction",
+          { playerId: event.playerId },
+        );
+      }
+      next.auctionState = auctionEngine.init(event.deck, {
+        budget: 20,
+        rosterSize: next.config.rosterSize ?? 5,
+        bidding: next.config.bidding ?? "open",
+        playerIds: seats,
+        basis: next.config.packBasis,
+      });
+      for (const seatId of seats) {
+        const p = next.participants[seatId];
+        if (p !== undefined && !p.connected) {
+          p.graceUntil = now + DISCONNECT_GRACE_MS;
+        }
+      }
+    } else {
+      const engineConfig = {
+        ...KEEP_CUT_CONFIG,
+        basis: next.config.packBasis,
+      };
+      for (const playerId of activeIds) {
+        next.playerStates[playerId] = twoBucketEngine.init(event.deck, engineConfig);
+        const p = next.participants[playerId];
+        if (p !== undefined && !p.connected) {
+          p.graceUntil = now + DISCONNECT_GRACE_MS;
+        }
       }
     }
 
@@ -660,6 +843,44 @@ export function roomReduce(
         playerId: event.playerId,
       });
     }
+
+    if (isAuctionMode(currentState) && currentState.auctionState != null) {
+      const aState = currentState.auctionState;
+      if (!aState.config.playerIds.includes(event.playerId)) {
+        return errorResult(currentState, "NOT_SEATED_BIDDER", "Only the 2 seated bidders can act", {
+          playerId: event.playerId,
+        });
+      }
+      if (!isAuctionClientAction(event.action)) {
+        return errorResult(currentState, "INVALID_ACTION", "Expected an auction action", {
+          playerId: event.playerId,
+        });
+      }
+      if (event.turn !== aState.currentIndex) {
+        return errorResult(currentState, "STALE_TURN", `Expected item ${aState.currentIndex}, got ${event.turn}`, {
+          playerId: event.playerId,
+        });
+      }
+
+      const reduced = auctionEngine.reduce(aState, toAuctionAction(event.playerId, event.action));
+      if (!reduced.ok) {
+        return errorResult(currentState, reduced.error.code, reduced.error.message, {
+          playerId: event.playerId,
+        });
+      }
+
+      const next = cloneState(currentState);
+      next.auctionState = reduced.state;
+      if (reduced.state.currentIndex > aState.currentIndex) {
+        next.turn = aState.currentIndex;
+        next.phase = "reveal";
+        next.phaseEndsAt = now + ROOM_REVEAL_MS;
+      } else {
+        next.phaseEndsAt = getAuctionTurnDeadline(reduced.state, now);
+      }
+      return finishResult(next);
+    }
+
     const participant = currentState.participants[event.playerId];
     if (participant === undefined || participant.role !== "player" || participant.leftMidGame) {
       return errorResult(currentState, "NOT_ACTIVE_PLAYER", "Only active players can act", {
@@ -680,6 +901,12 @@ export function roomReduce(
     const pState = currentState.playerStates[event.playerId];
     if (pState === undefined) {
       return errorResult(currentState, "MISSING_PLAYER_STATE", "Player state not found", {
+        playerId: event.playerId,
+      });
+    }
+
+    if (isAuctionClientAction(event.action)) {
+      return errorResult(currentState, "INVALID_ACTION", "Auction action is not valid in Keep/Cut", {
         playerId: event.playerId,
       });
     }
@@ -743,7 +970,7 @@ export function roomReduce(
         playerId: event.playerId,
       });
     }
-    const activeIds = getActivePlayerIds(currentState);
+    const activeIds = isAuctionMode(currentState) ? getActiveBidderIds(currentState) : getActivePlayerIds(currentState);
     if (!activeIds.includes(event.targetPlayerId)) {
       return errorResult(currentState, "INVALID_TARGET", "Vote target must be an active player", {
         playerId: event.playerId,
@@ -810,6 +1037,7 @@ export function roomReduce(
     next.roundHistory = [];
     next.votes = {};
     next.results = null;
+    next.auctionState = null;
     next.phaseEndsAt = null;
     next.paused = false;
     next.pausedAt = null;
@@ -863,11 +1091,15 @@ export function roomReduce(
       p.graceUntil = null;
       changed = true;
 
-      if (next.phase === "collecting" && next.pendingChoices[playerId] === undefined) {
-        next.pendingChoices[playerId] = seededAutoBucket(next, playerId);
-        next.pendingForced[playerId] = false;
-        if (allActivePlayersLocked(next)) {
-          commitTurnAndEnterReveal(next, now);
+      if (next.phase === "collecting") {
+        if (isAuctionMode(next) && next.auctionState != null) {
+          applyAuctionAutoPlayIfNeeded(next, now);
+        } else if (next.pendingChoices[playerId] === undefined) {
+          next.pendingChoices[playerId] = seededAutoBucket(next, playerId);
+          next.pendingForced[playerId] = false;
+          if (allActivePlayersLocked(next)) {
+            commitTurnAndEnterReveal(next, now);
+          }
         }
       }
     }
@@ -878,15 +1110,56 @@ export function roomReduce(
     if (next.phase === "countdown") {
       enterCollecting(next, now);
     } else if (next.phase === "collecting") {
-      for (const playerId of getActivePlayerIds(next)) {
-        if (next.pendingChoices[playerId] === undefined) {
-          next.pendingChoices[playerId] = seededAutoBucket(next, playerId);
-          next.pendingForced[playerId] = false;
+      if (isAuctionMode(next) && next.auctionState != null) {
+        let aState = next.auctionState;
+        const startIndex = aState.currentIndex;
+        if (aState.config.bidding === "sealed") {
+          for (const bidId of aState.config.playerIds) {
+            if (aState.sealedBids[bidId] === undefined) {
+              const auto = auctionEngine.autoAction(
+                aState,
+                bidId,
+                createSeededRng(`${next.seed ?? ""}:auc-to:${startIndex}:${bidId}`),
+              );
+              const res = auctionEngine.reduce(aState, auto);
+              if (res.ok) aState = res.state;
+            }
+          }
+        } else {
+          const auto = auctionEngine.autoAction(
+            aState,
+            aState.turnPlayerId,
+            createSeededRng(`${next.seed ?? ""}:auc-to:${startIndex}:${aState.turnPlayerId}`),
+          );
+          const res = auctionEngine.reduce(aState, auto);
+          if (res.ok) aState = res.state;
         }
+        next.auctionState = aState;
+        if (aState.currentIndex > startIndex) {
+          next.turn = startIndex;
+          next.phase = "reveal";
+          next.phaseEndsAt = now + ROOM_REVEAL_MS;
+        } else {
+          next.phaseEndsAt = getAuctionTurnDeadline(aState, now);
+        }
+      } else {
+        for (const playerId of getActivePlayerIds(next)) {
+          if (next.pendingChoices[playerId] === undefined) {
+            next.pendingChoices[playerId] = seededAutoBucket(next, playerId);
+            next.pendingForced[playerId] = false;
+          }
+        }
+        commitTurnAndEnterReveal(next, now);
       }
-      commitTurnAndEnterReveal(next, now);
     } else if (next.phase === "reveal") {
-      if (next.turn + 1 < next.deck.length) {
+      if (isAuctionMode(next) && next.auctionState != null) {
+        if (auctionEngine.isOver(next.auctionState)) {
+          next.phase = "showdown";
+          next.phaseEndsAt = now + ROOM_SHOWDOWN_MS;
+        } else {
+          enterCollecting(next, now);
+        }
+      } else if (next.turn + 1 < next.deck.length) {
         next.turn += 1;
         enterCollecting(next, now);
       } else {
