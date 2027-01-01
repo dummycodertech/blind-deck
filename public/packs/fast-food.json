@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "fast-food",
   "slug": "fast-food",
-  "version": 1,
+  "version": 2,
   "title": "Fast Food",
   "description": "Keep five late-night orders and cut the rest forever.",
   "basis": "taste",
@@ -43,7 +43,7 @@
     { "id": "hash-brown", "name": "Breakfast Hash Brown", "subtitle": "Crispy morning rectangle", "tier": 2, "tags": ["side", "breakfast"] },
     { "id": "coleslaw-cup", "name": "Side Coleslaw", "subtitle": "Cold cabbage cup", "tier": 2, "tags": ["side", "cold"] },
     { "id": "plain-popcorn-chicken", "name": "Mini Popcorn Cup", "subtitle": "More breading than bite", "tier": 2, "tags": ["chicken", "side"] },
-    { "id": "apple-turnover", "name": "Warm Apple Pie", "subtitle": "Molten cinnamon pocket", "tier": 2, "tags": ["dessert", "sweet"] },
+    { "id": "warm-apple-pie", "name": "Warm Apple Pie", "subtitle": "Molten cinnamon pocket", "tier": 2, "tags": ["dessert", "sweet"] },
     { "id": "plain-salted-bun", "name": "Plain Buttered Roll", "subtitle": "Emergency filler side", "tier": 2, "tags": ["side", "plain"] },
 
     { "id": "soggy-paper-straw", "name": "Soggy Paper Straw", "subtitle": "Collapses halfway through the sip", "tier": 1, "sabotage": true, "tags": ["trap", "comedy"] },

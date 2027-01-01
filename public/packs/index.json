@@ -4,7 +4,7 @@
     {
       "id": "ipl-legends",
       "slug": "ipl-legends",
-      "version": 1,
+      "version": 2,
       "title": "IPL Legends",
       "description": "Draft five franchise icons blind and live with who you cut.",
       "basis": "taste",
@@ -26,7 +26,7 @@
     {
       "id": "fast-food",
       "slug": "fast-food",
-      "version": 1,
+      "version": 2,
       "title": "Fast Food",
       "description": "Keep five late-night orders and cut the rest forever.",
       "basis": "taste",

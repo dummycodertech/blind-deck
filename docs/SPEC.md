@@ -50,7 +50,7 @@ Design principles, in priority order:
 - Vitest and fast-check for tests
 - @fontsource packages so fonts work offline
 
-Hosting for rooms is NOT decided yet (section 13). Nothing before Phase 7 may depend on a specific room host. A static preview deploy on a free HTTPS host (with SPA fallback) is permitted at the end of Phase 1 (section 14).
+Hosting is Vercel (static app) plus Render (rooms and API), see section 13. Engines and RoomCore must not depend on either.
 
 Routing uses a minimal History API router (no extra router dependency; requires SPA fallback on static hosts). Share-card PNG export uses the Canvas 2D API directly (no HTML-to-image library).
 
@@ -328,7 +328,7 @@ The room seed and deck stay on the server. Clients receive the seed only at resu
 
 - `adapters/local`: BroadcastChannel; one tab runs RoomCore. Same-browser testing.
 - `adapters/node`: Node plus `ws`, runnable on the LAN so real phones on the same Wi-Fi can test.
-- A hosted adapter is written in Phase 7.
+- `adapters/node` is also the Render production server.
 
 Phones on a LAN address use plain HTTP, where `crypto.randomUUID` and `navigator.clipboard` are unavailable. Provide fallbacks (`crypto.getRandomValues` with `byte & 31` for unbiased 32-symbol codes, and a selectable text field).
 
@@ -413,19 +413,20 @@ Engines, sampler and RoomCore need at least 90% line coverage.
 - RoomCore: reconnect, timeout, host migration, stale action, duplicate vote, self vote.
 - Leak test: serialize every `view()` mid-game and assert no future item id, unopened case content, future level, `tier`, `sabotage`, or `powerScore` appears (until game end).
 
-## 13. Hosting (decide at Phase 7, not before)
+## 13. Hosting (decided: option B)
 
-Both options must cost nothing. Re-check current free-tier terms before choosing. Room hosting stays undecided until Phase 7 (a free HTTPS static preview host with SPA fallback may be used at the end of Phase 1).
+Hosting is decided: **Option B — Vercel (static app) plus Render (rooms and API)**. Cloudflare is dropped. Both services must stay on free tiers.
 
-- **A. Cloudflare only**: one Worker serving static assets, API and Durable Objects via `partyserver`. Set `static options = { hibernate: true }`, persist RoomState to `ctx.storage`, schedule `alarmAt` with storage alarms. Use D1 or a Durable Object for rate limits, not KV. Deploy with Wrangler.
-- **B. Vercel plus Render**: static app on Vercel, `adapters/node` and the API on Render. A free Render service sleeps when idle and may restart, so ping `/health` on page load, show a "Waking server" state, and accept that a restart ends live rooms. Keep the AI cache in an external free store. Restrict CORS to the app's origin. Non-commercial use only on Vercel Hobby.
+- **RoomCore** stays completely host-agnostic (no Vercel or Render dependencies in `src/room-core/`).
+- **Vercel (static app)**: serves the Vite SPA with `vercel.json` rewrite fallback (`"source": "/(.*)"`, `"destination": "/index.html"`). Non-commercial use only on Vercel Hobby.
+- **Render (`adapters/node` and API)**: runs `adapters/node` (WebSocket server) and the backend API. A free Render service sleeps when idle and may restart, so ping `/health` on page load, show a "Waking server" state, and accept that a restart ends live rooms. Keep the AI cache in an external free store. Keep per-IP and global generation counters in the external store, since a restart wipes memory. Restrict CORS to the app's origin.
 
 ## 14. Phases and gates
 
 Each phase ends with: tests, typecheck and build passing; a short report of what was built, what deviates from this spec and why; then STOP.
 
 **Phase 1: Vertical slice.** Project setup, schemas, RNG, sampler, `twoBucket`, Keep/Cut solo, 3 curated `taste` packs (monogram cards only), Canvas 2D share card + plain-text `K/C` sequence. Write each module's test right after the module, run it before the next file, store golden values as reviewed literals (never update them just to pass a test), and commit after each module passes.
-Gate: playable on a phone at 360 px; a round completes in under 90 s; the same seed link gives the same deck on two devices. At the end of Phase 1, prepare a static preview deploy on a free HTTPS host with SPA fallback so seed links open directly (propose the host and wait for approval; room hosting stays undecided). The user tests it with at least 5 friends before Phase 2; target 3 of 5 asking for another round.
+Gate: playable on a phone at 360 px; a round completes in under 90 s; the same seed link gives the same deck on two devices. At the end of Phase 1, deploy the static preview to Vercel (option B) with `vercel.json` SPA fallback so seed links open directly. The user tests it with at least 5 friends before Phase 2; target 3 of 5 asking for another round.
 
 **Phase 2: Rooms.** RoomCore, protocol, local and node adapters, lobby, synchronized reveals, rejoin, pass-and-play, Daily Deck.
 Gate: 3 phones on one Wi-Fi finish a game; locking one phone mid-game and returning restores the seat.
@@ -442,7 +443,7 @@ Gate: a pack survives export, import, share link and room play.
 **Phase 6: AI generator.** Section 11.
 Gate: 10 varied topics produce valid packs; cache hit makes no model call; limits enforced.
 
-**Phase 7: Deploy.** Ask the user to choose A or B, then write the adapter, deploy steps and README.
+**Phase 7: Deploy.** Finalize the Render deployment for `adapters/node` (keeping `RoomCore` host-agnostic) and API, wire the Vercel static app to it, and write deploy steps and README. No Cloudflare adapter.
 Gate: a full room game over mobile data on two networks; Lighthouse mobile performance at least 85.
 
 ## 15. Not in v1

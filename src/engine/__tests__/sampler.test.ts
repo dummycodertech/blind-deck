@@ -176,6 +176,13 @@ describe("sampleEntityDeck curve table", () => {
     expect(dupResult.ok).toBe(false);
     if (!dupResult.ok) expect(dupResult.error.code).toBe("DUPLICATE_ITEM_ID");
   });
+
+  it("rejects misspelled modes at compile time via SamplerMode union", () => {
+    const pack = { id: "type-pack", version: 1, items: makeStandardItems() };
+    // @ts-expect-error misspelled mode slug must fail typecheck
+    const misspelled = sampleEntityDeck(pack, 10, "keep-cut", "TYPE1234");
+    expect(misspelled.ok).toBe(true);
+  });
 });
 
 // >>> TRAP POOL AND SHORTFALL RULES
