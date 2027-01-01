@@ -67,7 +67,7 @@ describe("lexical, concept, and hybrid RRF pack search", () => {
     expect(index.search("spicy desi snacks").map((h) => h.packId)).toContain("indian-street-food");
     expect(index.search("survive end of the world").map((h) => h.packId)).toContain("zombie-apocalypse-kit");
     expect(index.search("fast luxury cars").map((h) => h.packId)).toContain("dream-cars");
-    expect(index.search("mythical gods").map((h) => h.packId)).toContain("mythology-legends");
+    expect(index.search("ancient greek monsters").map((h) => h.packId)).toContain("mythology-legends");
   });
 
   it("expands casual vibe queries into instant concept hits", () => {
