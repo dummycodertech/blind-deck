@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from "react";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { SoundToggle } from "./SoundToggle.tsx";
 
@@ -6,8 +7,13 @@ interface HomeViewProps {
   packs: readonly PackIndexEntry[];
   loading: boolean;
   error: string | null;
+  roomsEnabled: boolean;
+  creatingRoom: boolean;
+  roomError: string | null;
   onRetry: () => void;
   onSelectPack: (slug: string) => void;
+  onCreateRoom: () => void;
+  onJoinRoom: (code: string) => void;
 }
 
 // >>> COMPONENT
@@ -15,9 +21,23 @@ export function HomeView({
   packs,
   loading,
   error,
+  roomsEnabled,
+  creatingRoom,
+  roomError,
   onRetry,
   onSelectPack,
+  onCreateRoom,
+  onJoinRoom,
 }: HomeViewProps) {
+  const [joinCode, setJoinCode] = useState("");
+
+  function handleJoinSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const cleaned = joinCode.trim().toUpperCase();
+    if (cleaned.length === 5) {
+      onJoinRoom(cleaned);
+    }
+  }
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pb-8 pt-4">
       <header className="flex items-center justify-between gap-3">
@@ -41,6 +61,53 @@ export function HomeView({
           the exact same seed link so friends face the same ten cards.
         </p>
       </section>
+
+      {roomsEnabled && (
+        <section
+          aria-label="Private rooms"
+          className="mt-4 flex flex-col gap-2.5 rounded-2xl border border-gold/50 bg-surface p-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-gold">
+              Play With Friends
+            </h2>
+            <span className="font-mono text-[10px] text-zinc-400">
+              Up to 8 players
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={creatingRoom}
+            onClick={onCreateRoom}
+            className="min-h-12 w-full rounded-xl bg-accent px-4 font-display text-sm font-extrabold uppercase tracking-wide text-canvas disabled:opacity-50"
+          >
+            {creatingRoom ? "Creating Room..." : "Create Private Room"}
+          </button>
+          <form onSubmit={handleJoinSubmit} className="flex gap-2">
+            <input
+              type="text"
+              maxLength={5}
+              aria-label="5-character room code"
+              placeholder="CODE"
+              value={joinCode}
+              onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
+              className="font-tabular min-h-12 flex-1 rounded-xl border border-zinc-700 bg-canvas px-3 font-mono text-sm font-bold uppercase tracking-[0.2em] text-card placeholder:text-zinc-600"
+            />
+            <button
+              type="submit"
+              disabled={joinCode.trim().length !== 5}
+              className="min-h-12 rounded-xl border border-gold bg-canvas px-4 font-display text-sm font-bold text-gold disabled:opacity-40"
+            >
+              Join
+            </button>
+          </form>
+          {roomError !== null && (
+            <p role="alert" className="font-mono text-xs text-crimson">
+              {roomError}
+            </p>
+          )}
+        </section>
+      )}
 
       <main className="mt-6 flex flex-1 flex-col gap-3">
         <div className="flex items-baseline justify-between">

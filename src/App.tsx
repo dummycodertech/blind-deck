@@ -3,10 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { KeepCutGame } from "./components/KeepCutGame.tsx";
 import { KeepCutResults } from "./components/KeepCutResults.tsx";
 import { HomeView } from "./components/HomeView.tsx";
+import { RoomView } from "./components/RoomView.tsx";
 import { twoBucketEngine } from "./engine/twoBucket.ts";
+import { areRoomsEnabled } from "./lib/roomConfig.ts";
 import { navigate, parseRoute, type AppRoute } from "./lib/router.ts";
 import { buildKeepCutUrl, generateSeed } from "./lib/seed.ts";
 import { useGameStore } from "./store/gameStore.ts";
+import { useRoomStore } from "./store/roomStore.ts";
 
 // >>> ROUTE HOOK
 function readCurrentRoute(): AppRoute {
@@ -34,6 +37,12 @@ export function App() {
   const startKeepCut = useGameStore((s) => s.startKeepCut);
   const placeCurrentItem = useGameStore((s) => s.placeCurrentItem);
   const clearGame = useGameStore((s) => s.clearGame);
+  const creatingRoom = useRoomStore((s) => s.creating);
+  const roomError = useRoomStore((s) => s.error);
+  const createRoom = useRoomStore((s) => s.createRoom);
+
+  const search = typeof window !== "undefined" ? window.location.search : "";
+  const roomsEnabled = areRoomsEnabled(search);
 
   // Listen to browser navigation (pushState/replaceState/back/forward).
   useEffect(() => {
@@ -44,9 +53,13 @@ export function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  // Load pack index for home screen.
+  // Load pack index for home screen and room host pack selector.
   useEffect(() => {
-    if (route.name === "home" && packIndex.length === 0 && !indexLoading) {
+    if (
+      (route.name === "home" || route.name === "room") &&
+      packIndex.length === 0 &&
+      !indexLoading
+    ) {
       void fetchIndex();
     }
   }, [route.name, packIndex.length, indexLoading, fetchIndex]);
@@ -121,6 +134,20 @@ export function App() {
     });
   }
 
+  function handleCreateRoom() {
+    void createRoom(search).then((res) => {
+      if (res.ok) {
+        const suffix = search.length > 0 ? search : "";
+        navigate(`/room/${res.code}${suffix}`);
+      }
+    });
+  }
+
+  function handleJoinRoom(code: string) {
+    const suffix = search.length > 0 ? search : "";
+    navigate(`/room/${code.toUpperCase()}${suffix}`);
+  }
+
   // >>> RENDER SWITCH
   let content;
   if (route.name === "home") {
@@ -129,8 +156,21 @@ export function App() {
         packs={packIndex}
         loading={indexLoading}
         error={indexError}
+        roomsEnabled={roomsEnabled}
+        creatingRoom={creatingRoom}
+        roomError={roomError}
         onRetry={() => void fetchIndex()}
         onSelectPack={handleSelectPack}
+        onCreateRoom={handleCreateRoom}
+        onJoinRoom={handleJoinRoom}
+      />
+    );
+  } else if (route.name === "room") {
+    content = (
+      <RoomView
+        code={route.code}
+        packs={packIndex}
+        onHome={handleGoHome}
       />
     );
   } else if (route.name === "keep_cut") {

@@ -1,0 +1,188 @@
+import { useState } from "react";
+import { buildKeepCutUrl } from "../lib/seed.ts";
+import type { ResultsRoomView } from "../room-core/types.ts";
+import { MonogramCard } from "./MonogramCard.tsx";
+import { ShareCardModal } from "./ShareCardModal.tsx";
+import { SoundToggle } from "./SoundToggle.tsx";
+
+// >>> TYPES
+interface RoomResultsProps {
+  view: ResultsRoomView;
+  onRematch: () => void;
+  onLeave: () => void;
+}
+
+// >>> COMPONENT
+export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
+  const [shareOpen, setShareOpen] = useState(false);
+
+  const { results } = view;
+  const isHost = view.viewerId === view.hostId;
+  const winners = results.players.filter((p) =>
+    results.winnerIds.includes(p.playerId),
+  );
+  const myResult = results.players.find((p) => p.playerId === view.viewerId);
+
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : undefined;
+  const shareUrl = buildKeepCutUrl(
+    results.packSlug,
+    results.packVersion,
+    results.seed,
+    origin,
+  );
+
+  const methodBanner =
+    results.method === "vote"
+      ? "Room Vote Results"
+      : results.method === "deck_rating"
+        ? "Deck Rating (Deck's opinion, not fact)"
+        : "Last Player Standing";
+
+  const sortedPlayers = results.players.slice().sort((a, b) => {
+    if (results.method === "vote") return b.votes - a.votes;
+    if (results.method === "deck_rating") return (b.deckRating ?? 0) - (a.deckRating ?? 0);
+    return 0;
+  });
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-4">
+      <header className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onLeave}
+          className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase tracking-wider text-card"
+        >
+          Leave
+        </button>
+        <div className="text-center">
+          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
+            {methodBanner}
+          </div>
+          <h1 className="font-display text-xl font-extrabold text-card">
+            {results.isTie
+              ? "Shared Win!"
+              : winners.length === 1
+                ? `${winners[0]?.name ?? "Winner"} Wins`
+                : "Round Complete"}
+          </h1>
+        </div>
+        <SoundToggle />
+      </header>
+
+      <section className="rounded-2xl border border-gold bg-surface p-4 text-center">
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+          {results.isTie ? "Co-Champions" : "Champion"}
+        </p>
+        <p className="mt-1 font-display text-2xl font-extrabold text-card">
+          {winners.map((w) => w.name).join(" & ")}
+        </p>
+        <p className="font-tabular mt-2 font-mono text-xs text-zinc-400">
+          SEED <strong className="text-card">{results.seed}</strong>
+        </p>
+        {results.method === "deck_rating" && (
+          <p className="mt-2 border-t border-zinc-800 pt-2 text-[11px] text-zinc-400">
+            Deck Rating uses the pack's own tier opinions (traps count as 0), not objective truth.
+          </p>
+        )}
+      </section>
+
+      <div className="grid grid-cols-2 gap-2">
+        {isHost ? (
+          <button
+            type="button"
+            onClick={onRematch}
+            className="col-span-2 min-h-14 rounded-xl bg-accent px-4 font-display text-base font-extrabold uppercase tracking-wide text-canvas"
+          >
+            Rematch (Back to Lobby)
+          </button>
+        ) : (
+          <div className="col-span-2 rounded-xl border border-zinc-800 bg-surface px-4 py-3 text-center font-mono text-xs text-zinc-400">
+            Waiting for host to trigger rematch...
+          </div>
+        )}
+        {myResult !== undefined && (
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            className="col-span-2 min-h-12 rounded-xl bg-gold px-4 font-display text-sm font-bold text-canvas"
+          >
+            Share My Build &amp; Seed Link
+          </button>
+        )}
+      </div>
+
+      <main className="flex flex-col gap-3">
+        {sortedPlayers.map((player) => {
+          const isWinner = results.winnerIds.includes(player.playerId);
+          return (
+            <section
+              key={player.playerId}
+              className={`flex flex-col gap-2 rounded-2xl border bg-surface p-3.5 ${
+                isWinner ? "border-gold" : "border-zinc-800"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-lg font-extrabold text-card">
+                    {player.name}
+                    {player.playerId === view.viewerId ? " (You)" : ""}
+                  </h2>
+                  <p className="font-tabular font-mono text-[11px] text-zinc-400">
+                    {player.sequence.join(" ")}  |  Match {player.matchPercent}%
+                  </p>
+                </div>
+                <div className="text-right font-mono">
+                  {results.method === "vote" && (
+                    <span className="font-tabular rounded-lg bg-canvas px-2.5 py-1 text-xs font-bold text-gold">
+                      {player.votes} vote{player.votes === 1 ? "" : "s"}
+                    </span>
+                  )}
+                  {results.method === "deck_rating" && (
+                    <span className="font-tabular rounded-lg bg-canvas px-2.5 py-1 text-xs font-bold text-gold">
+                      Rating {player.deckRating ?? 0}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                {player.kept.map((item) => (
+                  <MonogramCard
+                    key={item.id}
+                    id={item.id}
+                    name={item.name}
+                    subtitle={item.subtitle}
+                    tags={item.tags}
+                    compact
+                    highlight={item.sabotage === true ? "trap" : "keep"}
+                  />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </main>
+
+      {shareOpen && myResult !== undefined && (
+        <ShareCardModal
+          data={{
+            packTitle: view.config.packTitle,
+            packBasis: results.basis,
+            seed: results.seed,
+            shareUrl,
+            summary: {
+              mode: "keep_cut",
+              basis: results.basis,
+              kept: myResult.kept,
+              cut: myResult.cut,
+              sequence: myResult.sequence,
+              forcedCount: 0,
+            },
+          }}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
