@@ -1,0 +1,74 @@
+import { IdentifierSchema } from "../schemas/pack.ts";
+
+// >>> SEED CONSTANTS
+export const SEED_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+export const SEED_LENGTH = 8;
+const SEED_PARAM_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
+
+export interface KeepCutUrlParams {
+  pack: string | null;
+  version: number | null;
+  seed: string | null;
+}
+
+// >>> SEED GENERATION
+export function generateSeed(): string {
+  const bytes = new Uint8Array(SEED_LENGTH);
+  globalThis.crypto.getRandomValues(bytes);
+
+  let out = "";
+  for (let i = 0; i < SEED_LENGTH; i += 1) {
+    const byte = bytes[i] ?? 0;
+    const index = byte & 31;
+    out += SEED_ALPHABET.charAt(index);
+  }
+  return out;
+}
+
+// >>> URL BUILDING AND PARSING
+export function buildKeepCutUrl(
+  slug: string,
+  version: number,
+  seed: string,
+  origin?: string,
+): string {
+  const params = new URLSearchParams();
+  params.set("pack", slug);
+  params.set("v", String(version));
+  params.set("seed", seed);
+  const path = `/play/keep-cut?${params.toString()}`;
+  return origin !== undefined && origin.length > 0
+    ? `${origin.replace(/\/+$/, "")}${path}`
+    : path;
+}
+
+export function parseKeepCutUrl(search: string): KeepCutUrlParams {
+  const params = new URLSearchParams(search);
+  const rawPack = params.get("pack");
+  const rawVersion = params.get("v");
+  const rawSeed = params.get("seed");
+
+  const packResult =
+    rawPack !== null ? IdentifierSchema.safeParse(rawPack) : null;
+  const pack = packResult !== null && packResult.success ? packResult.data : null;
+
+  let version: number | null = null;
+  if (rawVersion !== null && /^\d+$/.test(rawVersion)) {
+    const parsed = Number.parseInt(rawVersion, 10);
+    if (Number.isSafeInteger(parsed) && parsed >= 1) {
+      version = parsed;
+    }
+  }
+
+  const seed =
+    rawSeed !== null && SEED_PARAM_PATTERN.test(rawSeed) ? rawSeed : null;
+
+  return { pack, version, seed };
+}
+
+export function hasPackVersionMismatch(
+  requestedVersion: number | null,
+  loadedVersion: number,
+): boolean {
+  return requestedVersion !== null && requestedVersion !== loadedVersion;
+}
