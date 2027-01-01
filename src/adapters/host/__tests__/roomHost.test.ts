@@ -167,4 +167,259 @@ describe("createRoomHost", () => {
     host.handleDisconnect("c1-new");
     expect(host.getState().participants[welcome.msg.playerId]?.connected).toBe(false);
   });
+
+  it("handles start tapped twice, pack changed mid-load, player leaving mid-load, failing loadPack, and deletion mid-load", async () => {
+    // Helper for manually controlled deferred promises.
+    function createDeferred<T>() {
+      let resolve!: (value: T) => void;
+      let reject!: (reason?: unknown) => void;
+      const promise = new Promise<T>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    // 1. Start tapped twice during delayed loadPack -> launches once, no double-seed.
+    {
+      const clock = makeFakeTimers(0);
+      const sent: Array<{ conn: string; msg: ServerMessage }> = [];
+      const loadDeferred = createDeferred<EntityPoolPack>();
+      const generateSeed = vi.fn(() => "ONCE2345");
+      const loadPack = vi.fn(() => loadDeferred.promise);
+
+      const host = createRoomHost(
+        { code: "D1234", config: DEFAULT_CONFIG },
+        { timers: clock.timers, loadPack, send: (c, m) => sent.push({ conn: c, msg: m }), generateSeed },
+      );
+
+      await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+      await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+
+      const firstStart = host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+      const secondStart = host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+      loadDeferred.resolve(makePack());
+      await Promise.all([firstStart, secondStart]);
+
+      expect(loadPack).toHaveBeenCalledTimes(1);
+      expect(generateSeed).toHaveBeenCalledTimes(1);
+      expect(host.getState().phase).toBe("countdown");
+      host.dispose();
+    }
+
+    // 2. Host changes pack while start is loading -> stale start must NOT launch with old pack.
+    {
+      const clock = makeFakeTimers(0);
+      const sent: Array<{ conn: string; msg: ServerMessage }> = [];
+      const packADef = createDeferred<EntityPoolPack>();
+      const packBDef = createDeferred<EntityPoolPack>();
+      const loadPack = vi.fn((slug: string) =>
+        slug === "ipl-legends" ? packADef.promise : packBDef.promise,
+      );
+
+      const host = createRoomHost(
+        { code: "D2345", config: DEFAULT_CONFIG },
+        { timers: clock.timers, loadPack, send: (c, m) => sent.push({ conn: c, msg: m }), generateSeed: () => "STALE234" },
+      );
+
+      await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+      await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+
+      const startPromise = host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+      const cfgPromise = host.handleRawMessage("c1", JSON.stringify({ type: "configure", packSlug: "fast-food" }));
+
+      packBDef.resolve(makePack("fast-food"));
+      await cfgPromise;
+      expect(host.getState().config.packSlug).toBe("fast-food");
+
+      packADef.resolve(makePack("ipl-legends"));
+      await startPromise;
+      // Stale start for ipl-legends must be aborted, leaving room in lobby on fast-food.
+      expect(host.getState().phase).toBe("lobby");
+      expect(host.getState().config.packSlug).toBe("fast-food");
+      host.dispose();
+    }
+
+    // 3. Player leaves while start is loading -> room stays in lobby with NOT_ENOUGH_PLAYERS.
+    {
+      const clock = makeFakeTimers(0);
+      const sent: Array<{ conn: string; msg: ServerMessage }> = [];
+      const loadDef = createDeferred<EntityPoolPack>();
+
+      const host = createRoomHost(
+        { code: "D3456", config: DEFAULT_CONFIG },
+        {
+          timers: clock.timers,
+          loadPack: () => loadDef.promise,
+          send: (c, m) => sent.push({ conn: c, msg: m }),
+          generateSeed: () => "LEAVE234",
+        },
+      );
+
+      await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+      await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+
+      const startPromise = host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+      await host.handleRawMessage("c2", JSON.stringify({ type: "leave" }));
+      loadDef.resolve(makePack());
+      await startPromise;
+
+      expect(host.getState().phase).toBe("lobby");
+      expect(sent.some((s) => s.msg.type === "error" && s.msg.code === "NOT_ENOUGH_PLAYERS")).toBe(true);
+      host.dispose();
+    }
+
+    // 4. Failing loadPack on configure and start leaves room usable for retry.
+    {
+      const clock = makeFakeTimers(0);
+      const sent: Array<{ conn: string; msg: ServerMessage }> = [];
+      let failNext = true;
+      const loadPack = vi.fn(async (slug: string) => {
+        if (failNext) {
+          throw new Error("Network down");
+        }
+        return makePack(slug);
+      });
+
+      const host = createRoomHost(
+        { code: "D4567", config: DEFAULT_CONFIG },
+        { timers: clock.timers, loadPack, send: (c, m) => sent.push({ conn: c, msg: m }), generateSeed: () => "RETRY234" },
+      );
+
+      await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+      await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+
+      await host.handleRawMessage("c1", JSON.stringify({ type: "configure", packSlug: "fast-food" }));
+      expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "PACK_LOAD_FAILED" });
+
+      await host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+      expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "PACK_LOAD_FAILED" });
+      expect(host.getState().phase).toBe("lobby");
+
+      // Retry succeeds cleanly.
+      failNext = false;
+      await host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+      expect(host.getState().phase).toBe("countdown");
+      host.dispose();
+    }
+
+    // 5. Room deleted while loadPack is pending -> stale load is ignored and no alarms fire afterward.
+    {
+      const clock = makeFakeTimers(0);
+      const sent: Array<{ conn: string; msg: ServerMessage }> = [];
+      const loadDef = createDeferred<EntityPoolPack>();
+      const onDelete = vi.fn();
+
+      const host = createRoomHost(
+        { code: "D5678", config: DEFAULT_CONFIG },
+        {
+          timers: clock.timers,
+          loadPack: () => loadDef.promise,
+          send: (c, m) => sent.push({ conn: c, msg: m }),
+          generateSeed: () => "DEL23456",
+          onDelete,
+        },
+      );
+
+      await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+      await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+
+      const startPromise = host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+      host.handleDisconnect("c1");
+      host.handleDisconnect("c2");
+      clock.advanceTo(EMPTY_ROOM_DELETE_MS);
+      expect(onDelete).toHaveBeenCalledTimes(1);
+      expect(host.getState().deleted).toBe(true);
+
+      loadDef.resolve(makePack());
+      await startPromise;
+      expect(host.getState().deleted).toBe(true);
+      expect(host.getState().phase).toBe("lobby");
+      expect(clock.activeCount()).toBe(0);
+
+      // Extra alarms after deletion must be complete no-ops.
+      host.triggerAlarm();
+      clock.advanceTo(EMPTY_ROOM_DELETE_MS + 999_000);
+      expect(onDelete).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("routes ready, configure, action, advance, vote, rematch, and guard errors end-to-end", async () => {
+    const clock = makeFakeTimers(0);
+    const sent: Array<{ conn: string; msg: ServerMessage }> = [];
+    const onStateChange = vi.fn();
+
+    const host = createRoomHost(
+      { code: "G6789", config: DEFAULT_CONFIG },
+      {
+        timers: clock.timers,
+        loadPack: async (slug) => {
+          const p = makePack(slug);
+          return slug === "bad-mode" ? { ...p, compatibleModes: ["auction"] } : p;
+        },
+        send: (c, m) => sent.push({ conn: c, msg: m }),
+        generateSeed: () => "FULL2345",
+        onStateChange,
+      },
+    );
+
+    // Unjoined client rejected.
+    await host.handleRawMessage("ghost", JSON.stringify({ type: "ready", ready: true }));
+    expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "NOT_JOINED" });
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+    await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+    await host.handleRawMessage("c3", JSON.stringify({ type: "join", name: "Carol" }));
+
+    const w1 = sent.find((s) => s.conn === "c1" && s.msg.type === "welcome");
+    const w2 = sent.find((s) => s.conn === "c2" && s.msg.type === "welcome");
+    const w3 = sent.find((s) => s.conn === "c3" && s.msg.type === "welcome");
+    if (w1?.msg.type !== "welcome" || w2?.msg.type !== "welcome" || w3?.msg.type !== "welcome") return;
+
+    await host.handleRawMessage("c2", JSON.stringify({ type: "configure", turnTimerSec: 10 }));
+    expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "NOT_HOST" });
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "configure", packSlug: "bad-mode" }));
+    expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "INCOMPATIBLE_PACK" });
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "configure", turnTimerSec: 10 }));
+    await host.handleRawMessage("c1", JSON.stringify({ type: "ready", ready: true }));
+    await host.handleRawMessage("c2", JSON.stringify({ type: "start" }));
+    expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "NOT_HOST" });
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+    await host.handleRawMessage("c1", JSON.stringify({ type: "configure", turnTimerSec: 30 }));
+    expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "WRONG_PHASE" });
+
+    let t = ROOM_COUNTDOWN_MS;
+    clock.advanceTo(t);
+
+    for (let turn = 0; turn < 10; turn += 1) {
+      if (host.getState().phase === "collecting") {
+        await host.handleRawMessage("c1", JSON.stringify({ type: "action", turn, action: { type: "place", bucket: turn < 5 ? "keep" : "cut" } }));
+        await host.handleRawMessage("c2", JSON.stringify({ type: "action", turn, action: { type: "place", bucket: turn < 5 ? "keep" : "cut" } }));
+        await host.handleRawMessage("c3", JSON.stringify({ type: "action", turn, action: { type: "place", bucket: turn < 5 ? "keep" : "cut" } }));
+      }
+      t += 3_000;
+      clock.advanceTo(t);
+    }
+
+    expect(host.getState().phase).toBe("showdown");
+    await host.handleRawMessage("c1", JSON.stringify({ type: "advance" }));
+    expect(host.getState().phase).toBe("voting");
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "vote", targetPlayerId: w2.msg.playerId }));
+    await host.handleRawMessage("c2", JSON.stringify({ type: "vote", targetPlayerId: w1.msg.playerId }));
+    await host.handleRawMessage("c3", JSON.stringify({ type: "vote", targetPlayerId: w2.msg.playerId }));
+    expect(host.getState().phase).toBe("results");
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "rematch" }));
+    expect(host.getState().phase).toBe("lobby");
+    expect(onStateChange).toHaveBeenCalled();
+
+    // Calling messages after dispose returns ROOM_DELETED.
+    host.dispose();
+    await host.handleRawMessage("c1", JSON.stringify({ type: "ready", ready: false }));
+    expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "ROOM_DELETED" });
+  });
 });

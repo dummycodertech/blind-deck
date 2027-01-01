@@ -31,6 +31,9 @@ export default defineConfig({
         "src/room-core/**": {
           lines: 90,
         },
+        "src/adapters/host/**": {
+          lines: 90,
+        },
       },
     },
   },

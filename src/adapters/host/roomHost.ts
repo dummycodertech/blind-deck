@@ -73,6 +73,9 @@ export function createRoomHost<THandle = unknown>(
 
   let activeTimer: THandle | null = null;
   let disposed = false;
+  let startInFlight = false;
+  let configureRequestId = 0;
+  let startRequestId = 0;
 
   // Authoritative connectionId -> playerId map; never trusted from client payloads.
   const connectionToPlayer = new Map<string, string>();
@@ -257,9 +260,13 @@ export function createRoomHost<THandle = unknown>(
       }
 
       if (message.packSlug !== undefined) {
+        const requestId = ++configureRequestId;
+        // Changing the pack invalidates any in-flight start load for the previous pack.
+        startRequestId += 1;
+        startInFlight = false;
         try {
           const pack = await deps.loadPack(message.packSlug);
-          if (disposed || state.deleted) {
+          if (disposed || state.deleted || state.phase !== "lobby" || requestId !== configureRequestId) {
             return;
           }
           if (!pack.compatibleModes.includes("keep_cut")) {
@@ -314,11 +321,22 @@ export function createRoomHost<THandle = unknown>(
         sendError(connectionId, "WRONG_PHASE", "Game has already started");
         return;
       }
+      if (startInFlight) {
+        return;
+      }
 
       const slug = state.config.packSlug;
+      const requestId = ++startRequestId;
+      startInFlight = true;
       try {
         const pack = await deps.loadPack(slug);
-        if (disposed || state.deleted || state.phase !== "lobby") {
+        if (
+          disposed ||
+          state.deleted ||
+          state.phase !== "lobby" ||
+          requestId !== startRequestId ||
+          state.config.packSlug !== slug
+        ) {
           return;
         }
         const seed = deps.generateSeed();
@@ -335,8 +353,14 @@ export function createRoomHost<THandle = unknown>(
           ),
         );
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Could not start room";
-        sendError(connectionId, "PACK_LOAD_FAILED", msg);
+        if (requestId === startRequestId && !disposed && !state.deleted) {
+          const msg = err instanceof Error ? err.message : "Could not start room";
+          sendError(connectionId, "PACK_LOAD_FAILED", msg);
+        }
+      } finally {
+        if (requestId === startRequestId) {
+          startInFlight = false;
+        }
       }
       return;
     }
