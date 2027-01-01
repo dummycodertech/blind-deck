@@ -1,25 +1,71 @@
 import { MotionConfig } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { AttackDefendSoloView } from "./components/AttackDefendSoloView.tsx";
-import { AuctionSoloView } from "./components/AuctionSoloView.tsx";
-import { BriefcaseSoloView } from "./components/BriefcaseSoloView.tsx";
-import { BudgetSoloView } from "./components/BudgetSoloView.tsx";
-import { CreatePackView } from "./components/CreatePackView.tsx";
-import { CustomPackSoloRunner } from "./components/CustomPackSoloRunner.tsx";
-import { DailyDeckView } from "./components/DailyDeckView.tsx";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { HomeView } from "./components/HomeView.tsx";
 import { KeepCutGame } from "./components/KeepCutGame.tsx";
 import { KeepCutResults } from "./components/KeepCutResults.tsx";
-import { HomeView } from "./components/HomeView.tsx";
-import { PassAndPlayView } from "./components/PassAndPlayView.tsx";
-import { PlacementSoloView } from "./components/PlacementSoloView.tsx";
-import { RoomView } from "./components/RoomView.tsx";
 import { twoBucketEngine } from "./engine/twoBucket.ts";
-import { areRoomsEnabled } from "./lib/roomConfig.ts";
+import { areRoomsEnabled, getRoomServerUrl } from "./lib/roomConfig.ts";
 import { navigate, parseRoute, type AppRoute } from "./lib/router.ts";
 import { buildKeepCutUrl, generateSeed } from "./lib/seed.ts";
+import {
+  pingServerHealth,
+  type ServerWarmupStatus,
+} from "./lib/serverWarmup.ts";
 import type { Pack } from "./schemas/pack.ts";
 import { useGameStore } from "./store/gameStore.ts";
 import { useRoomStore } from "./store/roomStore.ts";
+
+// >>> LAZY ROUTE COMPONENTS
+const AttackDefendSoloView = lazy(() =>
+  import("./components/AttackDefendSoloView.tsx").then((m) => ({
+    default: m.AttackDefendSoloView,
+  })),
+);
+const AuctionSoloView = lazy(() =>
+  import("./components/AuctionSoloView.tsx").then((m) => ({
+    default: m.AuctionSoloView,
+  })),
+);
+const BriefcaseSoloView = lazy(() =>
+  import("./components/BriefcaseSoloView.tsx").then((m) => ({
+    default: m.BriefcaseSoloView,
+  })),
+);
+const BudgetSoloView = lazy(() =>
+  import("./components/BudgetSoloView.tsx").then((m) => ({
+    default: m.BudgetSoloView,
+  })),
+);
+const CreatePackView = lazy(() =>
+  import("./components/CreatePackView.tsx").then((m) => ({
+    default: m.CreatePackView,
+  })),
+);
+const CustomPackSoloRunner = lazy(() =>
+  import("./components/CustomPackSoloRunner.tsx").then((m) => ({
+    default: m.CustomPackSoloRunner,
+  })),
+);
+const DailyDeckView = lazy(() =>
+  import("./components/DailyDeckView.tsx").then((m) => ({
+    default: m.DailyDeckView,
+  })),
+);
+const PassAndPlayView = lazy(() =>
+  import("./components/PassAndPlayView.tsx").then((m) => ({
+    default: m.PassAndPlayView,
+  })),
+);
+const PlacementSoloView = lazy(() =>
+  import("./components/PlacementSoloView.tsx").then((m) => ({
+    default: m.PlacementSoloView,
+  })),
+);
+const RoomView = lazy(() =>
+  import("./components/RoomView.tsx").then((m) => ({
+    default: m.RoomView,
+  })),
+);
 
 // >>> ROUTE HOOK
 function readCurrentRoute(): AppRoute {
@@ -30,6 +76,8 @@ function readCurrentRoute(): AppRoute {
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() => readCurrentRoute());
   const [customSoloPack, setCustomSoloPack] = useState<Pack | null>(null);
+  const [serverWakeStatus, setServerWakeStatus] =
+    useState<ServerWarmupStatus>("idle");
   const lastHydratedKeyRef = useRef<string | null>(null);
 
   const packIndex = useGameStore((s) => s.packIndex);
@@ -62,6 +110,20 @@ export function App() {
     }
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Pre-warm sleeping free Render room server on page load without blocking solo play.
+  useEffect(() => {
+    const serverUrl = getRoomServerUrl();
+    if (serverUrl === null) {
+      return;
+    }
+    const controller = new AbortController();
+    void pingServerHealth(serverUrl, {
+      signal: controller.signal,
+      onStatus: setServerWakeStatus,
+    });
+    return () => controller.abort();
   }, []);
 
   // Load pack index for home screen, rooms, daily deck, and pass-and-play.
@@ -176,6 +238,7 @@ export function App() {
         roomsEnabled={roomsEnabled}
         creatingRoom={creatingRoom}
         roomError={roomError}
+        serverWakeStatus={serverWakeStatus}
         onRetry={() => void fetchIndex()}
         onSelectPack={handleSelectPack}
         onCreateRoom={handleCreateRoom}
@@ -361,5 +424,20 @@ export function App() {
     );
   }
 
-  return <MotionConfig reducedMotion="user">{content}</MotionConfig>;
+  const routeFallback = (
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center gap-3 px-4 text-center">
+      <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-gold">
+        Loading
+      </p>
+      <p className="font-display text-lg font-bold text-card">
+        Opening view...
+      </p>
+    </div>
+  );
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <Suspense fallback={routeFallback}>{content}</Suspense>
+    </MotionConfig>
+  );
 }

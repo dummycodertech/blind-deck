@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { isPackCompatibleWithMode, MODE_REGISTRY } from "../lib/modes.ts";
+import type { ServerWarmupStatus } from "../lib/serverWarmup.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { SoundToggle } from "./SoundToggle.tsx";
 
@@ -11,6 +12,7 @@ interface HomeViewProps {
   roomsEnabled: boolean;
   creatingRoom: boolean;
   roomError: string | null;
+  serverWakeStatus: ServerWarmupStatus;
   onRetry: () => void;
   onSelectPack: (slug: string) => void;
   onCreateRoom: () => void;
@@ -30,6 +32,7 @@ export function HomeView({
   roomsEnabled,
   creatingRoom,
   roomError,
+  serverWakeStatus,
   onRetry,
   onSelectPack,
   onCreateRoom,
@@ -199,6 +202,21 @@ export function HomeView({
           {roomError !== null && (
             <p role="alert" className="font-mono text-xs text-crimson">
               {roomError}
+            </p>
+          )}
+          {serverWakeStatus === "waking" && (
+            <p aria-live="polite" className="font-mono text-[11px] text-gold">
+              Waking server... free hosting can take up to 50 s on first load.
+            </p>
+          )}
+          {serverWakeStatus === "ready" && (
+            <p aria-live="polite" className="font-mono text-[11px] text-emerald">
+              Room server ready.
+            </p>
+          )}
+          {serverWakeStatus === "error" && (
+            <p aria-live="polite" className="font-mono text-[11px] text-zinc-400">
+              Room server is sleeping or unreachable right now. Solo play still works.
             </p>
           )}
         </section>
