@@ -1,4 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import {
+  customCardImageKey,
+  loadCustomCardImages,
+  removeCustomCardImagesForPack,
+  saveCustomCardImage,
+} from "../data/packs/loader.ts";
 import { reportAiPack, requestAiPack } from "../lib/aiPackClient.ts";
 import {
   decodePackShareHash,
@@ -74,6 +80,38 @@ function parseRichBulkLines(raw: string, existingIds: readonly string[]): Entity
   return out;
 }
 
+function compressImageToWebpDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      const src = typeof reader.result === "string" ? reader.result : "";
+      const img = new Image();
+      img.onerror = () => reject(new Error("Unsupported image format."));
+      img.onload = () => {
+        const size = 160;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (ctx === null) {
+          reject(new Error("Canvas unavailable."));
+          return;
+        }
+        // Center-crop to square 160x160 for crisp badge/card thumbnails.
+        const minSide = Math.min(img.naturalWidth, img.naturalHeight);
+        const sx = (img.naturalWidth - minSide) / 2;
+        const sy = (img.naturalHeight - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL("image/webp", 0.78);
+        resolve(dataUrl);
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 // >>> TYPES
 interface CreatePackViewProps {
   onPlaySolo: (pack: Pack) => void;
@@ -141,6 +179,41 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
   const [showPasteImport, setShowPasteImport] = useState(false);
   const [themeMotifKey, setThemeMotifKey] = useState<string>("emblem");
   const [editorTab, setEditorTab] = useState<"editor" | "bulk">("bulk");
+  const [cardImages, setCardImages] = useState<Record<string, string>>(() =>
+    loadCustomCardImages(),
+  );
+
+  const currentPackSlug = useMemo(
+    () => slugifyIdentifier(title, "custom-pack"),
+    [title],
+  );
+
+  function setItemImageOverride(itemId: string, value: string | undefined) {
+    saveCustomCardImage(currentPackSlug, itemId, value);
+    setCardImages((prev) => {
+      const next = { ...prev };
+      const key = customCardImageKey(currentPackSlug, itemId);
+      if (value === undefined || value.trim().length === 0) {
+        delete next[key];
+      } else {
+        next[key] = value.trim();
+      }
+      return next;
+    });
+  }
+
+  async function handleCardImageFile(itemId: string, event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file === undefined) return;
+    try {
+      const webpDataUrl = await compressImageToWebpDataUrl(file);
+      setItemImageOverride(itemId, webpDataUrl);
+      setStatus("Card image compressed to 160x160 WebP.");
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Could not process image.");
+    }
+  }
 
   const serverUrl = getRoomServerUrl();
   const [aiTopic, setAiTopic] = useState("");
@@ -319,6 +392,8 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
   function handleDeleteSaved(slug: string) {
     const next = savedPacks.filter((p) => p.slug !== slug);
     saveCustomPacks(next);
+    removeCustomCardImagesForPack(slug);
+    setCardImages(loadCustomCardImages());
     setSavedPacks(next);
     setStatus(`Deleted saved pack "${slug}".`);
   }
@@ -445,11 +520,13 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
           name: items[0].name,
           subtitle: items[0].subtitle ?? "First card in your custom deck",
           tags: items[0].tags.length > 0 ? items[0].tags : [basis.toUpperCase()],
+          image: cardImages[customCardImageKey(currentPackSlug, items[0].id)] ?? items[0].image,
         }
       : {
           name: title.trim() || "Untitled Deck",
           subtitle: description.trim() || "Private blind deck for friends.",
           tags: [basis.toUpperCase(), modeType === "entity_pool" ? "POOL" : "BLUEPRINT"],
+          image: undefined as string | undefined,
         };
   const previewPackId = `${themeMotifKey}:${slugifyIdentifier(title, "custom-pack")}`;
 
@@ -709,9 +786,18 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
                 className="flex flex-col gap-1.5 rounded-xl border border-zinc-800 bg-canvas p-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-display text-sm font-bold text-card">
-                    {item.name}
-                  </span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <EntityBadge
+                      name={item.name}
+                      packId={previewPackId}
+                      tags={item.tags}
+                      image={cardImages[customCardImageKey(currentPackSlug, item.id)] ?? item.image}
+                      size="xs"
+                    />
+                    <span className="truncate font-display text-sm font-bold text-card">
+                      {item.name}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     aria-label={`Remove ${item.name}`}
@@ -720,6 +806,38 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
                   >
                     DEL
                   </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="url"
+                    aria-label={`Image URL for ${item.name}`}
+                    placeholder="Optional image URL..."
+                    value={
+                      (cardImages[customCardImageKey(currentPackSlug, item.id)] ?? "").startsWith("data:")
+                        ? ""
+                        : (cardImages[customCardImageKey(currentPackSlug, item.id)] ?? "")
+                    }
+                    onChange={(e) => setItemImageOverride(item.id, e.target.value)}
+                    className="min-h-8 min-w-0 flex-1 rounded-lg border border-zinc-700 bg-surface px-2 font-mono text-[10px] text-card placeholder:text-zinc-500"
+                  />
+                  <label className="flex min-h-8 cursor-pointer items-center rounded-lg border border-zinc-700 bg-surface px-2 font-mono text-[10px] font-bold uppercase text-zinc-200 hover:border-gold">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => void handleCardImageFile(item.id, e)}
+                    />
+                  </label>
+                  {cardImages[customCardImageKey(currentPackSlug, item.id)] !== undefined && (
+                    <button
+                      type="button"
+                      onClick={() => setItemImageOverride(item.id, undefined)}
+                      className="min-h-8 rounded-lg border border-zinc-700 px-2 font-mono text-[10px] font-bold uppercase text-zinc-400"
+                    >
+                      Clear
+                    </button>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {([1, 2, 3, 4, 5] as const).map((tier) => (
@@ -1158,6 +1276,7 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
                   name={previewItem.name}
                   packId={previewPackId}
                   tags={previewItem.tags}
+                  image={previewItem.image}
                   size="lg"
                 />
               </div>

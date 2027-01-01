@@ -86,7 +86,7 @@ function PosterBody({
                       key={item.id}
                       className="flex items-center gap-1 rounded bg-[#2A2622] py-0.5 pl-0.5 pr-1.5"
                     >
-                      <EntityBadge name={item.name} packId={packId} accentColor={color} size="xs" />
+                      <EntityBadge name={item.name} packId={packId} image={item.image} accentColor={color} size="xs" />
                       <span className="max-w-[82px] truncate font-sans text-[9px] font-bold text-[#F5F0E6]">
                         {item.name}
                       </span>
@@ -130,6 +130,7 @@ function PosterBody({
                     <EntityBadge
                       name={item.name}
                       packId={packId}
+                      image={item.image}
                       accentColor={rank <= 3 ? badge.bg : undefined}
                       size="xs"
                     />
@@ -158,7 +159,7 @@ function PosterBody({
             </span>
             {model.summary.kept.map((item) => (
               <div key={item.id} className="flex items-center gap-1 rounded-md border-l-2 border-[#22C55E] bg-[#1F1C19] p-1">
-                <EntityBadge name={item.name} packId={packId} accentColor="#22C55E" size="xs" />
+                <EntityBadge name={item.name} packId={packId} image={item.image} accentColor="#22C55E" size="xs" />
                 <span className="truncate font-display text-[9px] font-extrabold text-[#F5F0E6]">
                   {item.name}
                 </span>
@@ -180,7 +181,7 @@ function PosterBody({
             </span>
             {model.summary.cut.map((item) => (
               <div key={item.id} className="flex flex-row-reverse items-center gap-1 rounded-md border-r-2 border-[#EF4444] bg-[#1F1C19] p-1 text-right">
-                <EntityBadge name={item.name} packId={packId} accentColor="#EF4444" size="xs" />
+                <EntityBadge name={item.name} packId={packId} image={item.image} accentColor="#EF4444" size="xs" />
                 <span className="truncate font-display text-[9px] font-extrabold text-[#F5F0E6]">
                   {item.name}
                 </span>
@@ -210,7 +211,7 @@ function PosterBody({
           <div className="flex flex-col gap-1">
             {model.summary.kept.map((item) => (
               <div key={item.id} className="flex items-center gap-2 rounded-md bg-[#24211E] px-1.5 py-1">
-                <EntityBadge name={item.name} packId={packId} accentColor="#22C55E" size="xs" />
+                <EntityBadge name={item.name} packId={packId} image={item.image} accentColor="#22C55E" size="xs" />
                 <span className="truncate font-display text-[11px] font-extrabold text-[#F5F0E6]">
                   {item.name}
                 </span>
@@ -253,7 +254,7 @@ function PosterBody({
         <div className="flex flex-col gap-1.5">
           {model.summary.roster.map((entry) => (
             <div key={entry.item.id} className="flex items-center gap-2 rounded-lg border border-[#F5C438]/25 bg-[#1F1C19] p-1.5">
-              <EntityBadge name={entry.item.name} packId={packId} accentColor="#F5C438" size="xs" />
+              <EntityBadge name={entry.item.name} packId={packId} image={entry.item.image} accentColor="#F5C438" size="xs" />
               <span className="min-w-0 flex-1 truncate font-display text-[11px] font-extrabold text-[#F5F0E6]">
                 {entry.item.name}
               </span>
@@ -283,7 +284,7 @@ function PosterBody({
             const tag = getPriceTagStyle(pick.option.cost);
             return (
               <div key={pick.slotId} className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#1F1C19] p-1.5">
-                <EntityBadge name={pick.option.name} packId={packId} accentColor={tag.bg} size="xs" />
+                <EntityBadge name={pick.option.name} packId={packId} image={pick.option.image} accentColor={tag.bg} size="xs" />
                 <div className="min-w-0 flex-1">
                   <div className="font-mono text-[8px] uppercase text-[#A8A095]">{pick.label}</div>
                   <div className="truncate font-display text-[11px] font-extrabold text-[#F5F0E6]">
@@ -325,6 +326,7 @@ function PosterBody({
               <EntityBadge
                 name={picked?.option.name ?? "?"}
                 packId={packId}
+                image={picked?.option.image}
                 accentColor="#38BDF8"
                 size="xs"
               />
@@ -387,6 +389,24 @@ export function ResultSharePoster({
     }
   }
 
+  async function waitImagesDecoded(root: HTMLElement) {
+    const imgs = Array.from(root.querySelectorAll("img"));
+    await Promise.all(
+      imgs.map(async (img) => {
+        if (!img.complete) {
+          await new Promise<void>((resolve) => {
+            const done = () => resolve();
+            img.addEventListener("load", done, { once: true });
+            img.addEventListener("error", done, { once: true });
+          });
+        }
+        if (typeof img.decode === "function") {
+          await img.decode().catch(() => {});
+        }
+      }),
+    );
+  }
+
   async function handleDownloadPng() {
     const node = posterRef.current;
     if (node === null) return;
@@ -394,6 +414,7 @@ export function ResultSharePoster({
     setStatus(null);
     try {
       await waitFonts();
+      await waitImagesDecoded(node);
       const dataUrl = await toPng(node, {
         pixelRatio: 2,
         cacheBust: true,
@@ -428,6 +449,7 @@ export function ResultSharePoster({
         return;
       }
       await waitFonts();
+      await waitImagesDecoded(node);
       const blob = await toBlob(node, {
         pixelRatio: 2,
         cacheBust: true,

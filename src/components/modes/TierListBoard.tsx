@@ -106,6 +106,7 @@ function DesktopDrawStage({
                   name={item.name}
                   packId={packId}
                   tags={item.tags}
+                  image={item.image}
                   accentColor={accent}
                   size="lg"
                 />
@@ -246,6 +247,7 @@ export function TierListBoard({
               subtitle={currentItem.subtitle}
               tags={currentItem.tags}
               packId={packId}
+              image={currentItem.image}
               accentColor={isCapped ? "#FF5D5D" : "#FF9A3D"}
               currentIndex={currentIndex + 1}
               totalCount={totalItems}
@@ -357,6 +359,7 @@ export function TierListBoard({
                         name={item.name}
                         packId={packId}
                         tags={item.tags}
+                        image={item.image}
                         accentColor={color}
                         size="xs"
                       />

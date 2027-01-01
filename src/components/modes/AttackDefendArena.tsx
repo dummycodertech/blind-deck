@@ -132,6 +132,7 @@ function SquadSlot({
               name={item.name}
               packId={packId}
               tags={item.tags}
+              image={item.image}
               accentColor={accent}
               size={desktop ? "sm" : "xs"}
             />
@@ -388,6 +389,7 @@ export function AttackDefendArena({
               subtitle={currentItem.subtitle}
               tags={currentItem.tags}
               packId={packId}
+              image={currentItem.image}
               accentColor={attackFull ? "#22C55E" : defendFull ? "#EF4444" : "#F5C438"}
               currentIndex={currentIndex + 1}
               totalCount={totalItems}
@@ -571,6 +573,7 @@ export function AttackDefendArena({
                     name={currentItem.name}
                     packId={packId}
                     tags={currentItem.tags}
+                    image={currentItem.image}
                     size="lg"
                   />
                   <span className="font-tabular rounded-md bg-[#161412] px-2 py-0.5 font-mono text-[11px] font-bold text-[#F5F0E6]">

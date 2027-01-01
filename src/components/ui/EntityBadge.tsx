@@ -1,10 +1,27 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { getPackManifest } from "../../data/packs/registry.ts";
 import {
   hashString,
   pickBadgeColors,
   resolveBadgeMotif,
   type BadgeMotif,
 } from "../../styles/palette.ts";
+import type { ImageFitMode } from "../../types/pack.ts";
+
+// >>> IMAGE ERROR CACHE (SILENT FALLBACK, ZERO BROKEN ICONS)
+const failedImageUrls = new Set<string>();
+
+export function hasImageFailed(url: string): boolean {
+  return failedImageUrls.has(url);
+}
+
+export function markImageFailed(url: string): void {
+  failedImageUrls.add(url);
+}
+
+export function resetFailedImageUrls(): void {
+  failedImageUrls.clear();
+}
 
 // >>> TYPES
 export type EntityBadgeSize = "xs" | "sm" | "md" | "lg";
@@ -15,6 +32,8 @@ export interface EntityBadgeProps {
   category?: string | undefined;
   tags?: readonly string[] | undefined;
   accentColor?: string | undefined;
+  image?: string | undefined;
+  imageFit?: ImageFitMode | undefined;
   size?: EntityBadgeSize | undefined;
   className?: string | undefined;
 }
@@ -251,6 +270,16 @@ function MotifArtwork({
   );
 }
 
+function resolveFitClasses(fit: ImageFitMode): string {
+  if (fit === "portrait") {
+    return "object-cover object-top";
+  }
+  if (fit === "contain") {
+    return "object-contain p-1";
+  }
+  return "object-cover object-center";
+}
+
 // >>> COMPONENT
 export function EntityBadge({
   name,
@@ -258,11 +287,14 @@ export function EntityBadge({
   category,
   tags = [],
   accentColor,
+  image,
+  imageFit,
   size = "md",
   className = "",
 }: EntityBadgeProps) {
   const reactId = useId();
   const clipId = `badge-clip-${reactId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const px = SIZE_PX[size];
   const motif = resolveBadgeMotif(packId ?? category, tags);
   const seedKey = `${packId ?? category ?? "core"}:${name}`;
@@ -270,20 +302,53 @@ export function EntityBadge({
   const { fg, bg, secondary } = pickBadgeColors(seedKey, accentColor);
   const monogram = getMonogram(name);
 
+  const normalizedImage =
+    image !== undefined && image.trim().length > 0 ? image.trim() : undefined;
+  const resolvedFit: ImageFitMode =
+    imageFit ?? (packId !== undefined ? getPackManifest(packId)?.imageFit : undefined) ?? "center";
+
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(() =>
+    normalizedImage !== undefined ? failedImageUrls.has(normalizedImage) : true,
+  );
+
+  useEffect(() => {
+    if (normalizedImage === undefined || failedImageUrls.has(normalizedImage)) {
+      setImgLoaded(false);
+      setImgFailed(true);
+      return;
+    }
+    setImgFailed(false);
+    const el = imgRef.current;
+    if (el !== null && el.complete) {
+      if (el.naturalWidth > 0) {
+        setImgLoaded(true);
+      } else {
+        failedImageUrls.add(normalizedImage);
+        setImgFailed(true);
+      }
+      return;
+    }
+    setImgLoaded(false);
+  }, [normalizedImage]);
+
+  const showImage = normalizedImage !== undefined && !imgFailed;
   const radius = size === "xs" ? 7 : size === "sm" ? 9 : size === "md" ? 13 : 16;
   const fontSize = monogram.length >= 2 ? 21 : 24;
 
   return (
     <div
-      aria-hidden="true"
-      className={`relative shrink-0 select-none overflow-hidden ${className}`}
+      aria-hidden={!showImage}
+      className={`relative shrink-0 select-none overflow-hidden ring-1 ring-inset ring-white/15 ${className}`}
       style={{
         width: px,
         height: px,
         borderRadius: radius,
+        backgroundColor: bg,
         boxShadow: "0 3px 0 #090807, inset 0 1px 0 rgba(255,255,255,0.16)",
       }}
     >
+      {/* Deterministic SVG Emblem Crest renders immediately as zero-shift placeholder/fallback */}
       <svg
         width={px}
         height={px}
@@ -291,6 +356,7 @@ export function EntityBadge({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="block h-full w-full"
+        aria-hidden="true"
       >
         <defs>
           <clipPath id={clipId}>
@@ -356,6 +422,35 @@ export function EntityBadge({
           strokeWidth="2"
         />
       </svg>
+
+      {showImage && (
+        <img
+          ref={imgRef}
+          src={normalizedImage}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          crossOrigin="anonymous"
+          onLoad={() => setImgLoaded(true)}
+          onError={() => {
+            failedImageUrls.add(normalizedImage);
+            setImgFailed(true);
+            setImgLoaded(false);
+          }}
+          className={`absolute inset-0 h-full w-full transition-opacity duration-200 ${resolveFitClasses(resolvedFit)} ${
+            imgLoaded ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ borderRadius: radius }}
+        />
+      )}
+
+      {showImage && imgLoaded && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/15"
+          style={{ borderRadius: radius }}
+        />
+      )}
     </div>
   );
 }

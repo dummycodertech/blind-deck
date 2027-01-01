@@ -7,6 +7,7 @@ export interface KeptVaultLockerEntry {
   label: string;
   name: string;
   cost: number;
+  image?: string | undefined;
 }
 
 export interface PickACaseVaultProps {
@@ -94,7 +95,7 @@ export function PickACaseVault({
                     title={`${entry.label}: ${entry.name} ($${entry.cost})`}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#38BDF8]/40 bg-[#23272E]"
                   >
-                    <EntityBadge name={entry.name} packId={packId} accentColor="#38BDF8" size="xs" />
+                    <EntityBadge name={entry.name} packId={packId} image={entry.image} accentColor="#38BDF8" size="xs" />
                   </div>
                 );
               }
@@ -189,6 +190,7 @@ export function PickACaseVault({
                       <EntityBadge
                         name={c.option.name}
                         packId={packId}
+                        image={c.option.image}
                         accentColor={isLocked ? "#22C55E" : "#38BDF8"}
                         size="sm"
                       />
@@ -258,6 +260,7 @@ export function PickACaseVault({
                           <EntityBadge
                             name={c.item.name}
                             packId={packId}
+                            image={c.item.image}
                             accentColor="#38BDF8"
                             size="md"
                           />

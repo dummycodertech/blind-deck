@@ -8,6 +8,7 @@ export interface BudgetCompletedLevel {
   label: string;
   name: string;
   cost: number;
+  image?: string | undefined;
 }
 
 export interface BudgetBuilderMarketProps {
@@ -137,7 +138,7 @@ export function BudgetBuilderMarket({
                 <span>LVL {idx + 1}</span>
                 {done !== undefined && (
                   <>
-                    <EntityBadge name={done.name} packId={packId} size="xs" />
+                    <EntityBadge name={done.name} packId={packId} image={done.image} size="xs" />
                     <span className="font-tabular text-[#F5C438]">${done.cost}</span>
                   </>
                 )}
@@ -208,6 +209,7 @@ export function BudgetBuilderMarket({
               <EntityBadge
                 name={opt.name}
                 packId={packId}
+                image={opt.image}
                 accentColor={opt.affordable ? tag.bg : undefined}
                 size="md"
               />

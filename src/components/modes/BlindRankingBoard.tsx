@@ -168,6 +168,7 @@ function DesktopRankDrawStage({
                   name={item.name}
                   packId={packId}
                   tags={item.tags}
+                  image={item.image}
                   accentColor={accent}
                   size="lg"
                 />
@@ -311,6 +312,7 @@ function RankingRung({
           name={filledItem.name}
           packId={packId}
           tags={filledItem.tags}
+          image={filledItem.image}
           accentColor={badge.isTop3 ? badge.bg : undefined}
           size={isTop10 ? "xs" : "sm"}
         />
@@ -482,6 +484,7 @@ export function BlindRankingBoard({
               subtitle={isTop10 ? undefined : currentItem.subtitle}
               tags={isTop10 ? currentItem.tags.slice(0, 1) : currentItem.tags}
               packId={packId}
+              image={currentItem.image}
               accentColor={isTop10 ? "#F5C438" : "#F7C948"}
               currentIndex={currentIndex + 1}
               totalCount={totalItems}

@@ -1,16 +1,18 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { getAllSearchableManifests } from "../data/packs/loader.ts";
 import { loadSavedCustomPacks } from "../lib/customPackStorage.ts";
 import { getModeDef, type GameModeKey } from "../lib/modes.ts";
 import type { ServerWarmupStatus } from "../lib/serverWarmup.ts";
 import type { Pack, PackIndexEntry } from "../schemas/pack.ts";
-import {
-  getPackCategory,
-  MODE_VISUAL_META,
-  MODE_VISUAL_ORDER,
-  PACK_CATEGORIES,
-  type PackCategory,
-} from "../styles/palette.ts";
+import { MODE_VISUAL_META, MODE_VISUAL_ORDER } from "../styles/palette.ts";
+import type { PackCategory, PackManifest } from "../types/pack.ts";
 import { QuickLaunchModal } from "./QuickLaunchModal.tsx";
+import {
+  HubPackSearchBar,
+  MatchReasonPill,
+  PackSearchCommandModal,
+  useHybridPackSearch,
+} from "./search/GlobalPackSearch.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
 import { ModeBoardPreview } from "./ui/ModeBoardPreview.tsx";
@@ -119,20 +121,90 @@ export function HomeView({
   onPlayCustomPack,
 }: HomeViewProps) {
   const [joinCode, setJoinCode] = useState("");
-  const [packFilter, setPackFilter] = useState<PackCategory>("all");
+  const [packFilter, setPackFilter] = useState<PackCategory | "all">("all");
+  const [packSearchQuery, setPackSearchQuery] = useState("");
+  const [commandOpen, setCommandOpen] = useState(false);
   const [launchState, setLaunchState] = useState<LaunchState | null>(null);
 
   const savedCustomPacks = useMemo(() => loadSavedCustomPacks(), []);
+  const searchableManifests = useMemo(() => getAllSearchableManifests(), []);
+  const manifestById = useMemo(() => {
+    const map = new Map<string, PackManifest>();
+    for (const m of searchableManifests) {
+      map.set(m.id, m);
+    }
+    return map;
+  }, [searchableManifests]);
+  const customPackBySlug = useMemo(() => {
+    const map = new Map<string, Pack>();
+    for (const p of savedCustomPacks) {
+      map.set(p.slug, p);
+    }
+    return map;
+  }, [savedCustomPacks]);
 
-  const filteredCuratedPacks = useMemo(() => {
-    if (packFilter === "custom") {
-      return [];
+  const {
+    results: searchResults,
+    semanticStatus,
+    warmSemantic,
+  } = useHybridPackSearch(searchableManifests, packSearchQuery);
+
+  const visibleSearchResults = useMemo(() => {
+    const byCategory =
+      packFilter === "all"
+        ? searchResults
+        : searchResults.filter((hit) => hit.manifest.category === packFilter);
+    // Built-in packs render if present in fetched index (or all manifests before fetch resolves).
+    if (packs.length === 0) {
+      return byCategory;
     }
-    if (packFilter === "all") {
-      return packs;
+    const indexSlugs = new Set(packs.map((p) => p.slug));
+    return byCategory.filter(
+      (hit) => hit.manifest.category === "custom" || indexSlugs.has(hit.packId),
+    );
+  }, [searchResults, packFilter, packs]);
+
+  // Global Cmd+K / Ctrl+K / / shortcut for the command palette search.
+  useEffect(() => {
+    function handleGlobalKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((open) => !open);
+        return;
+      }
+      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        const target = event.target as HTMLElement | null;
+        if (
+          target !== null &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT" ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+        if (launchState !== null) return;
+        event.preventDefault();
+        setCommandOpen(true);
+      }
     }
-    return packs.filter((p) => getPackCategory(p.slug, false) === packFilter);
-  }, [packs, packFilter]);
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, [launchState]);
+
+  function handleSelectSearchManifest(manifest: PackManifest) {
+    setCommandOpen(false);
+    if (manifest.category === "custom") {
+      const customPack = customPackBySlug.get(manifest.id);
+      if (customPack !== undefined && onPlayCustomPack !== undefined) {
+        onPlayCustomPack(customPack);
+      } else {
+        onOpenCreate();
+      }
+      return;
+    }
+    setLaunchState({ mode: null, packSlug: manifest.id });
+  }
 
   function handleJoinSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -179,6 +251,18 @@ export function HomeView({
         <div className="mx-auto flex h-full w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
           <BlindDeckLogo />
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Search packs (Cmd+K)"
+              className="btn-tactile-sm flex h-10 items-center gap-1.5 rounded-xl bg-[var(--bg-surface)] px-2.5 font-mono text-[11px] font-bold uppercase text-[var(--ink-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--ink-primary)]"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <span className="hidden md:inline">Search</span>
+            </button>
             <SoundToggle />
             <button
               type="button"
@@ -428,39 +512,32 @@ export function HomeView({
           </div>
         </section>
 
-        {/* >>> BOTTOM SHELF: FEATURED PACKS */}
+        {/* >>> BOTTOM SHELF: PACK GALLERY + HYBRID SEARCH */}
         <section aria-label="Featured packs" className="flex flex-col gap-3.5">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-end justify-between gap-2">
             <div>
               <h2 className="font-display text-xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] sm:text-2xl">
                 Featured Packs
               </h2>
               <p className="mt-1 font-sans text-xs text-[var(--ink-secondary)]">
-                Pick a deck first to choose a compatible game in one tap.
+                Pick a deck first, or search by card name, vibe, or category.
               </p>
             </div>
-
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              {PACK_CATEGORIES.map((cat) => {
-                const active = packFilter === cat.key;
-                return (
-                  <button
-                    key={cat.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setPackFilter(cat.key)}
-                    className={`shrink-0 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                      active
-                        ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[#161412]"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+            <span className="font-tabular hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] sm:inline-block">
+              {visibleSearchResults.length} shown
+            </span>
           </div>
+
+          <HubPackSearchBar
+            query={packSearchQuery}
+            onQueryChange={setPackSearchQuery}
+            activeCategory={packFilter}
+            onCategoryChange={setPackFilter}
+            semanticStatus={semanticStatus}
+            onWarmSemantic={warmSemantic}
+            onOpenCommandPalette={() => setCommandOpen(true)}
+            totalPackCount={searchableManifests.length}
+          />
 
           {loading && (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center font-mono text-xs uppercase tracking-wider text-[var(--ink-secondary)]">
@@ -486,64 +563,73 @@ export function HomeView({
 
           {!loading && error === null && (
             <div className="no-scrollbar flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
-              {filteredCuratedPacks.map((pack) => (
-                <button
-                  key={pack.id}
-                  type="button"
-                  onClick={() => setLaunchState({ mode: null, packSlug: pack.slug })}
-                  className="btn-tactile group flex w-[212px] shrink-0 flex-col gap-3 rounded-2xl bg-[var(--bg-surface)] p-3.5 text-left hover:bg-[var(--bg-surface-2)] sm:w-auto"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <EntityBadge
-                      name={pack.title}
-                      packId={pack.slug}
-                      size="md"
-                    />
-                    <span className="font-tabular rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--ink-secondary)]">
-                      {pack.itemCount} {pack.modeType === "slot_blueprint" ? "SLOTS" : "CARDS"}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="truncate font-display text-base font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent-gold)]">
-                      {pack.title}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 font-sans text-xs leading-snug text-[var(--ink-secondary)]">
-                      {pack.description}
-                    </p>
-                  </div>
-                </button>
-              ))}
-
-              {packFilter === "custom" &&
-                savedCustomPacks.map((cp) => (
+              {visibleSearchResults.map((hit) => {
+                const m = hit.manifest;
+                const isCustom = m.category === "custom";
+                const showReason = packSearchQuery.trim().length > 0;
+                return (
                   <button
-                    key={cp.slug}
+                    key={m.id}
                     type="button"
-                    onClick={() => {
-                      if (onPlayCustomPack !== undefined) {
-                        onPlayCustomPack(cp);
-                      } else {
-                        onOpenCreate();
-                      }
-                    }}
+                    onClick={() => handleSelectSearchManifest(m)}
                     className="btn-tactile group flex w-[212px] shrink-0 flex-col gap-3 rounded-2xl bg-[var(--bg-surface)] p-3.5 text-left hover:bg-[var(--bg-surface-2)] sm:w-auto"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <EntityBadge name={cp.title} packId={cp.slug} size="md" />
-                      <span className="rounded-md bg-[var(--accent-gold)]/20 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[var(--accent-gold)]">
-                        Custom
-                      </span>
+                      <EntityBadge
+                        name={m.name}
+                        packId={m.id}
+                        image={m.coverImage}
+                        imageFit={m.imageFit}
+                        accentColor={m.accentColor}
+                        size="md"
+                      />
+                      {isCustom ? (
+                        <span className="rounded-md bg-[var(--accent-gold)]/20 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[var(--accent-gold)]">
+                          Custom
+                        </span>
+                      ) : (
+                        <span className="font-tabular rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--ink-secondary)]">
+                          {m.cardCount} {m.modeType === "slot_blueprint" ? "SLOTS" : "CARDS"}
+                        </span>
+                      )}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate font-display text-base font-extrabold leading-tight text-[var(--ink-primary)]">
-                        {cp.title}
+                      <h3 className="truncate font-display text-base font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent-gold)]">
+                        {m.name}
                       </h3>
-                      <p className="mt-1 line-clamp-2 font-sans text-xs text-[var(--ink-secondary)]">
-                        {cp.description}
+                      <p className="mt-1 line-clamp-2 font-sans text-xs leading-snug text-[var(--ink-secondary)]">
+                        {m.shortHook}
                       </p>
+                      {showReason && (
+                        <div className="mt-2">
+                          <MatchReasonPill
+                            reason={hit.matchReason}
+                            matchedCards={hit.matchedCards}
+                          />
+                        </div>
+                      )}
                     </div>
                   </button>
-                ))}
+                );
+              })}
+
+              {packSearchQuery.trim().length > 0 && visibleSearchResults.length === 0 && (
+                <div className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center sm:col-span-2 lg:col-span-4">
+                  <p className="font-display text-base font-extrabold text-[var(--ink-primary)]">
+                    No packs match &quot;{packSearchQuery.trim()}&quot;
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPackSearchQuery("");
+                      setPackFilter("all");
+                    }}
+                    className="btn-tactile-sm mt-3 h-9 rounded-lg bg-[var(--bg-surface-2)] px-3 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-gold)]"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              )}
 
               {packFilter === "custom" && (
                 <button
@@ -574,10 +660,20 @@ export function HomeView({
         </footer>
       </div>
 
+      {/* >>> GLOBAL COMMAND PALETTE MODAL */}
+      {commandOpen && (
+        <PackSearchCommandModal
+          manifests={searchableManifests}
+          onClose={() => setCommandOpen(false)}
+          onSelectPack={handleSelectSearchManifest}
+        />
+      )}
+
       {/* >>> UNIFIED QUICK-LAUNCH MODAL */}
       {launchState !== null && (
         <QuickLaunchModal
           packs={packs}
+          manifests={manifestById}
           initialMode={launchState.mode}
           initialPackSlug={launchState.packSlug}
           roomsEnabled={roomsEnabled}

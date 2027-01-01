@@ -251,6 +251,7 @@ export function AuctionFloor({
                 name={currentItem.name}
                 packId={packId}
                 tags={currentItem.tags}
+                image={currentItem.image}
                 accentColor="#F5C438"
                 size="lg"
               />
@@ -326,6 +327,7 @@ export function AuctionFloor({
                 name={entry.item.name}
                 packId={packId}
                 tags={entry.item.tags}
+                image={entry.item.image}
                 accentColor="#F5C438"
                 size="xs"
               />

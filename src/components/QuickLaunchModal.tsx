@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { getAllSearchableManifests } from "../data/packs/loader.ts";
 import {
   getModeDef,
   isPackCompatibleWithMode,
@@ -13,11 +14,18 @@ import {
 } from "../lib/seed.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { MODE_VISUAL_META, MODE_VISUAL_ORDER } from "../styles/palette.ts";
+import type { PackManifest } from "../types/pack.ts";
+import {
+  InlinePackSearchInput,
+  MatchReasonPill,
+  useHybridPackSearch,
+} from "./search/GlobalPackSearch.tsx";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
 
 // >>> TYPES
 export interface QuickLaunchModalProps {
   packs: readonly PackIndexEntry[];
+  manifests?: ReadonlyMap<string, PackManifest> | undefined;
   initialMode: GameModeKey | null;
   initialPackSlug: string | null;
   roomsEnabled: boolean;
@@ -30,6 +38,7 @@ export interface QuickLaunchModalProps {
 // >>> COMPONENT
 export function QuickLaunchModal({
   packs,
+  manifests,
   initialMode,
   initialPackSlug,
   roomsEnabled,
@@ -78,6 +87,55 @@ export function QuickLaunchModal({
   const [tierDeckSize, setTierDeckSize] = useState<12 | 15>(12);
   const [budgetLimit, setBudgetLimit] = useState<12 | 15 | 18>(15);
   const [launchTarget, setLaunchTarget] = useState<"solo" | "room">("solo");
+  const [packQuery, setPackQuery] = useState("");
+
+  const fallbackManifests = useMemo(
+    () => (manifests === undefined ? getAllSearchableManifests() : null),
+    [manifests],
+  );
+  const compatibleManifests = useMemo<PackManifest[]>(() => {
+    const out: PackManifest[] = [];
+    for (const pack of compatiblePacks) {
+      const m =
+        manifests !== undefined
+          ? manifests.get(pack.slug)
+          : fallbackManifests?.find((entry) => entry.id === pack.slug);
+      if (m !== undefined) {
+        out.push(m);
+      }
+    }
+    return out;
+  }, [compatiblePacks, manifests, fallbackManifests]);
+
+  const { results: launcherSearchResults, warmSemantic } = useHybridPackSearch(
+    compatibleManifests,
+    packQuery,
+  );
+
+  const visibleCompatiblePacks = useMemo(() => {
+    const trimmed = packQuery.trim();
+    if (trimmed.length === 0) {
+      return compatiblePacks.map((pack) => ({
+        pack,
+        manifest: compatibleManifests.find((m) => m.id === pack.slug),
+        matchReason: "EXACT" as const,
+        matchedCards: [] as string[],
+      }));
+    }
+    const packBySlug = new Map(compatiblePacks.map((p) => [p.slug, p]));
+    return launcherSearchResults
+      .map((hit) => {
+        const pack = packBySlug.get(hit.packId);
+        if (pack === undefined) return null;
+        return {
+          pack,
+          manifest: hit.manifest,
+          matchReason: hit.matchReason,
+          matchedCards: hit.matchedCards,
+        };
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  }, [packQuery, compatiblePacks, compatibleManifests, launcherSearchResults]);
 
   // Keep selectedPackSlug valid when switching modes.
   useEffect(() => {
@@ -267,25 +325,34 @@ export function QuickLaunchModal({
             </div>
           )}
 
-          {/* Mode-first: visual collectible pack grid */}
+          {/* Mode-first: visual collectible pack grid with live hybrid search */}
           {!isPackFirst && (
-            <div>
+            <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                   Choose a Pack
                 </span>
                 <span className="font-tabular font-mono text-[10px] text-[var(--ink-muted)]">
-                  {compatiblePacks.length} compatible
+                  {visibleCompatiblePacks.length} of {compatiblePacks.length} compatible
                 </span>
               </div>
 
-              {compatiblePacks.length === 0 ? (
-                <div className="mt-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] p-4 text-center font-sans text-sm text-[var(--ink-secondary)]">
-                  No packs loaded yet for this mode.
+              <InlinePackSearchInput
+                value={packQuery}
+                onChange={setPackQuery}
+                onFocus={() => warmSemantic(false)}
+                placeholder='Search packs, cards, or vibes... (e.g. "Virat", "spicy")'
+              />
+
+              {visibleCompatiblePacks.length === 0 ? (
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] p-4 text-center font-sans text-sm text-[var(--ink-secondary)]">
+                  {packQuery.trim().length > 0
+                    ? `No compatible packs match "${packQuery.trim()}".`
+                    : "No packs loaded yet for this mode."}
                 </div>
               ) : (
-                <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {compatiblePacks.map((pack) => {
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {visibleCompatiblePacks.map(({ pack, manifest, matchReason, matchedCards }) => {
                     const active = pack.slug === selectedPackSlug;
                     return (
                       <button
@@ -303,7 +370,9 @@ export function QuickLaunchModal({
                           <EntityBadge
                             name={pack.title}
                             packId={pack.slug}
-                            accentColor={active ? modeMeta.accent : undefined}
+                            image={manifest?.coverImage}
+                            imageFit={manifest?.imageFit}
+                            accentColor={active ? modeMeta.accent : manifest?.accentColor}
                             size="sm"
                           />
                           {active ? (
@@ -328,6 +397,11 @@ export function QuickLaunchModal({
                           <div className="font-tabular mt-1 font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
                             {pack.itemCount} {pack.modeType === "slot_blueprint" ? "slots" : "cards"}
                           </div>
+                          {packQuery.trim().length > 0 && (
+                            <div className="mt-1.5">
+                              <MatchReasonPill reason={matchReason} matchedCards={matchedCards} />
+                            </div>
+                          )}
                         </div>
                       </button>
                     );

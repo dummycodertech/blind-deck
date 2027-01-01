@@ -1,3 +1,4 @@
+import type { ImageFitMode } from "../../types/pack.ts";
 import { EntityBadge } from "./EntityBadge.tsx";
 
 // >>> TYPES
@@ -8,6 +9,8 @@ export interface ActiveDrawDockProps {
   tags?: readonly string[] | undefined;
   packId?: string | undefined;
   accentColor?: string | undefined;
+  image?: string | undefined;
+  imageFit?: ImageFitMode | undefined;
   currentIndex: number; // 1-based display index
   totalCount: number;
   statusLabel?: string | undefined;
@@ -25,6 +28,8 @@ export function ActiveDrawDock({
   tags = [],
   packId,
   accentColor,
+  image,
+  imageFit,
   currentIndex,
   totalCount,
   statusLabel = "NOW DRAWING",
@@ -46,6 +51,8 @@ export function ActiveDrawDock({
         packId={packId}
         tags={tags}
         accentColor={accentColor}
+        image={image}
+        imageFit={imageFit}
         size="md"
       />
 

@@ -170,10 +170,10 @@ export function KeepCutDesk({
                   {item !== null ? (
                     <>
                       <span className="sm:hidden">
-                        <EntityBadge name={item.name} packId={packId} tags={item.tags} accentColor="#22C55E" size="xs" />
+                        <EntityBadge name={item.name} packId={packId} tags={item.tags} image={item.image} accentColor="#22C55E" size="xs" />
                       </span>
                       <span className="hidden sm:inline-flex">
-                        <EntityBadge name={item.name} packId={packId} tags={item.tags} accentColor="#22C55E" size="sm" />
+                        <EntityBadge name={item.name} packId={packId} tags={item.tags} image={item.image} accentColor="#22C55E" size="sm" />
                       </span>
                       <span className="line-clamp-2 w-full font-display text-[10px] font-extrabold leading-[1.1] text-[#F5F0E6] sm:text-xs">
                         {item.name}
@@ -268,10 +268,10 @@ export function KeepCutDesk({
                 <div className="my-auto flex items-center justify-center gap-3">
                   <span aria-hidden="true" className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#F5C438]/45" />
                   <span className="sm:hidden">
-                    <EntityBadge name={currentItem.name} packId={packId} tags={currentItem.tags} size="md" />
+                    <EntityBadge name={currentItem.name} packId={packId} tags={currentItem.tags} image={currentItem.image} size="md" />
                   </span>
                   <span className="hidden sm:inline-flex">
-                    <EntityBadge name={currentItem.name} packId={packId} tags={currentItem.tags} size="lg" />
+                    <EntityBadge name={currentItem.name} packId={packId} tags={currentItem.tags} image={currentItem.image} size="lg" />
                   </span>
                   <span aria-hidden="true" className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#F5C438]/45" />
                 </div>
@@ -435,7 +435,7 @@ export function KeepCutDesk({
                   </span>
                   {item !== null ? (
                     <>
-                      <EntityBadge name={item.name} packId={packId} tags={item.tags} accentColor="#EF4444" size="xs" />
+                      <EntityBadge name={item.name} packId={packId} tags={item.tags} image={item.image} accentColor="#EF4444" size="xs" />
                       <span className="line-clamp-1 w-full font-sans text-[9px] font-semibold text-[#A8A095] line-through sm:text-[11px]">
                         {item.name}
                       </span>
