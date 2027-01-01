@@ -1,3 +1,4 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { EntityItem } from "../../schemas/pack.ts";
 import { computeAlarmAt, createRoomState, roomReduce } from "../roomCore.ts";
@@ -10,6 +11,7 @@ import {
   ROOM_SHOWDOWN_MS,
   ROOM_VOTING_MS,
   type RoomConfig,
+  type RoomReduceResult,
   type RoomState,
 } from "../types.ts";
 import { buildRoomResults, buildRoomView } from "../view.ts";
@@ -472,5 +474,604 @@ describe("RoomCore disconnect, pause, reconnect, and host migration", () => {
     );
     expect(soloLeft.state.phase).toBe("results");
     expect(buildRoomResults(soloLeft.state).method).toBe("last_standing");
+  });
+
+  it("handles mixed choices where one player is forced while others still choose", () => {
+    let { state, startAt } = startWithPlayers(["p1", "p2", "p3"], 0);
+    let now = startAt;
+
+    // Turns 0..4: p1 keeps all 5; p2 and p3 alternate keep/cut so they are NOT forced on turn 5.
+    for (let turn = 0; turn < 5; turn += 1) {
+      expect(state.phase).toBe("collecting");
+      state = roomReduce(
+        state,
+        { type: "action", playerId: "p1", turn, action: { type: "place", bucket: "keep" } },
+        now + 1,
+      ).state;
+      const otherBucket = turn % 2 === 0 ? "keep" : "cut";
+      state = roomReduce(
+        state,
+        { type: "action", playerId: "p2", turn, action: { type: "place", bucket: otherBucket } },
+        now + 2,
+      ).state;
+      state = roomReduce(
+        state,
+        { type: "action", playerId: "p3", turn, action: { type: "place", bucket: otherBucket } },
+        now + 3,
+      ).state;
+      expect(state.phase).toBe("reveal");
+      now += 3 + ROOM_REVEAL_MS;
+      state = roomReduce(state, { type: "alarm" }, now).state;
+    }
+
+    // Turn 5: p1 is forced (auto-locked to cut), while p2 and p3 must still pick manually.
+    expect(state.phase).toBe("collecting");
+    expect(state.pendingChoices["p1"]).toBe("cut");
+    expect(state.pendingForced["p1"]).toBe(true);
+    expect(state.pendingChoices["p2"]).toBeUndefined();
+    expect(state.pendingChoices["p3"]).toBeUndefined();
+
+    const p1View = buildRoomView(state, "p1");
+    expect(p1View.phase).toBe("collecting");
+    if (p1View.phase === "collecting") {
+      expect(p1View.viewerLocked).toBe(true);
+      expect(p1View.viewerForced).toEqual({ bucket: "cut", banner: "AUTO-CUT: MISSED" });
+      expect(p1View.players.find((p) => p.playerId === "p1")?.forced).toBe(true);
+      expect(p1View.players.find((p) => p.playerId === "p2")?.forced).toBe(false);
+    }
+
+    // p1 cannot override their forced lock.
+    const override = roomReduce(
+      state,
+      { type: "action", playerId: "p1", turn: 5, action: { type: "place", bucket: "keep" } },
+      now + 10,
+    );
+    expect(override.outbox[0]).toMatchObject({ type: "error", code: "ALREADY_LOCKED" });
+
+    // Once p2 and p3 lock, reveal fires with forced: true only for p1.
+    state = roomReduce(
+      state,
+      { type: "action", playerId: "p2", turn: 5, action: { type: "place", bucket: "keep" } },
+      now + 11,
+    ).state;
+    expect(state.phase).toBe("collecting");
+    state = roomReduce(
+      state,
+      { type: "action", playerId: "p3", turn: 5, action: { type: "place", bucket: "cut" } },
+      now + 12,
+    ).state;
+    expect(state.phase).toBe("reveal");
+    const revealP1 = buildRoomView(state, "p1");
+    if (revealP1.phase === "reveal") {
+      expect(revealP1.entries.find((e) => e.playerId === "p1")?.forced).toBe(true);
+      expect(revealP1.entries.find((e) => e.playerId === "p2")?.forced).toBe(false);
+      expect(revealP1.viewerForcedBanner).toBe("AUTO-CUT: MISSED");
+    }
+  });
+
+  it("ignores early alarms delivered before their deadline across active phases", () => {
+    let state = makeRoom(0);
+    state = joinPlayer(state, "p1", "Alice", 1).state;
+    state = joinPlayer(state, "p2", "Bob", 2).state;
+
+    // Countdown
+    state = roomReduce(
+      state,
+      { type: "start", playerId: "p1", seed: "EARLY123", deck: makeDeck10() },
+      10,
+    ).state;
+    const beforeCollecting = roomReduce(state, { type: "alarm" }, 10 + ROOM_COUNTDOWN_MS - 1);
+    expect(beforeCollecting.outbox).toEqual([]);
+    expect(beforeCollecting.state).toBe(state);
+    expect(beforeCollecting.state.seq).toBe(state.seq);
+
+    // Collecting
+    state = roomReduce(state, { type: "alarm" }, 10 + ROOM_COUNTDOWN_MS).state;
+    const beforeTurnEnd = roomReduce(state, { type: "alarm" }, state.phaseEndsAt! - 1); // collecting with 20s timer
+    expect(beforeTurnEnd.outbox).toEqual([]);
+    expect(beforeTurnEnd.state).toBe(state);
+
+    // Reveal
+    state = roomReduce(state, { type: "alarm" }, state.phaseEndsAt!).state; // collecting with 20s timer
+    expect(state.phase).toBe("reveal");
+    const beforeRevealEnd = roomReduce(state, { type: "alarm" }, state.phaseEndsAt! - 1); // reveal timer is 3s
+    expect(beforeRevealEnd.outbox).toEqual([]);
+    expect(beforeRevealEnd.state).toBe(state);
+  });
+
+  it("deletes room 10 min after last connection closes and supports 30 s timer option", () => {
+    let { state, startAt } = startWithPlayers(["p1", "p2"], 0, 30);
+    expect(state.phaseEndsAt).toBe(startAt + 30_000);
+
+    state = roomReduce(
+      state,
+      { type: "disconnect", playerId: "p1", connectionId: "conn-p1" },
+      startAt + 1_000,
+    ).state;
+    state = roomReduce(
+      state,
+      { type: "disconnect", playerId: "p2", connectionId: "conn-p2" },
+      startAt + 2_000,
+    ).state;
+
+    const deleteAt = startAt + 2_000 + EMPTY_ROOM_DELETE_MS;
+    expect(state.emptyDeleteAt).toBe(deleteAt);
+
+    const early = roomReduce(state, { type: "alarm" }, deleteAt - 1);
+    expect(early.outbox).toEqual([]);
+    expect(early.state.deleted).toBe(false);
+
+    const deleted = roomReduce(state, { type: "alarm" }, deleteAt);
+    expect(deleted.state.deleted).toBe(true);
+    expect(deleted.outbox).toEqual([{ type: "deleteRoom" }]);
+  });
+
+  it("pauses when only a spectator remains connected and leaves emptyDeleteAt null", () => {
+    let { state, startAt } = startWithPlayers(["p1", "p2"], 0, 20);
+    state = joinPlayer(state, "spec", "Watcher", startAt + 1).state;
+    const origPhaseEnd = state.phaseEndsAt!; // 20s timer active
+
+    state = roomReduce(
+      state,
+      { type: "disconnect", playerId: "p1", connectionId: "conn-p1" },
+      startAt + 1_000,
+    ).state;
+    state = roomReduce(
+      state,
+      { type: "disconnect", playerId: "p2", connectionId: "conn-p2" },
+      startAt + 2_000,
+    ).state;
+
+    expect(state.paused).toBe(true);
+    expect(state.emptyDeleteAt).toBeNull();
+    expect(computeAlarmAt(state)).toBeNull();
+
+    const lateAlarm = roomReduce(state, { type: "alarm" }, startAt + 999_000);
+    expect(lateAlarm.outbox).toEqual([]);
+    expect(lateAlarm.state.phase).toBe("collecting");
+
+    const resumed = roomReduce(
+      state,
+      {
+        type: "join",
+        playerId: "p1",
+        connectionId: "conn-p1-v2",
+        rejoinToken: "tok-p1",
+        newRejoinToken: "ignored",
+      },
+      startAt + 52_000,
+    );
+    expect(resumed.state.paused).toBe(false);
+    expect(resumed.state.phaseEndsAt).toBe(origPhaseEnd + 50_000);
+  });
+
+  it("excludes mid-game leavers from auto-play rounds, voting, and results, and deletes them on rematch", () => {
+    let { state, startAt } = startWithPlayers(["p1", "p2", "p3"], 0, 20);
+    state = joinPlayer(state, "spec1", "Spec", startAt + 1).state;
+    let now = startAt + 10;
+
+    // p3 explicitly leaves mid-game during turn 0.
+    state = roomReduce(state, { type: "leave", playerId: "p3" }, now).state;
+    expect(state.participants["p3"]?.leftMidGame).toBe(true);
+
+    // Run turn 0 timeout: p3 must NOT appear in roundHistory choices or auto-play.
+    now = state.phaseEndsAt!; // 20s timer active
+    state = roomReduce(state, { type: "alarm" }, now).state;
+    expect(state.phase).toBe("reveal");
+    expect(state.roundHistory[0]?.choices["p3"]).toBeUndefined();
+    expect(Object.keys(state.roundHistory[0]?.choices ?? {}).sort()).toEqual(["p1", "p2"]);
+
+    for (let turn = 1; turn < 10; turn += 1) {
+      now += ROOM_REVEAL_MS;
+      state = roomReduce(state, { type: "alarm" }, now).state;
+      if (state.phase === "collecting") {
+        now += 20_000;
+        state = roomReduce(state, { type: "alarm" }, now).state;
+      }
+      expect(state.phase).toBe("reveal");
+    }
+    now += ROOM_REVEAL_MS;
+    state = roomReduce(state, { type: "alarm" }, now).state;
+    expect(state.phase).toBe("showdown");
+    state = roomReduce(state, { type: "advance", playerId: "p1" }, now + 10).state;
+    expect(state.phase).toBe("voting");
+
+    // p3 cannot vote and cannot be voted for.
+    const leaverVote = roomReduce(state, { type: "vote", playerId: "p3", targetPlayerId: "p1" }, now + 20);
+    expect(leaverVote.outbox[0]).toMatchObject({ type: "error", code: "NOT_ELIGIBLE_VOTER" });
+    const voteForLeaver = roomReduce(state, { type: "vote", playerId: "p1", targetPlayerId: "p3" }, now + 20);
+    expect(voteForLeaver.outbox[0]).toMatchObject({ type: "error", code: "INVALID_TARGET" });
+
+    state = roomReduce(state, { type: "vote", playerId: "p1", targetPlayerId: "p2" }, now + 21).state;
+    state = roomReduce(state, { type: "vote", playerId: "p2", targetPlayerId: "p1" }, now + 22).state;
+    state = roomReduce(state, { type: "vote", playerId: "spec1", targetPlayerId: "p1" }, now + 23).state;
+    expect(state.phase).toBe("results");
+    expect(buildRoomResults(state).players.map((p) => p.playerId)).toEqual(["p1", "p2"]);
+
+    // Rematch drops mid-game leaver p3 and promotes waiting spectator spec1.
+    const rematched = roomReduce(state, { type: "rematch", playerId: "p1" }, now + 100);
+    expect(rematched.state.participants["p3"]).toBeUndefined();
+    expect(rematched.state.participants["spec1"]?.role).toBe("player");
+  });
+
+  it("picks minimum alarmAt across simultaneous deadlines, breaks host tie-break deterministically, skips disconnected players, and cancels migration on rejoin", () => {
+    let { state, startAt } = startWithPlayers(["p1", "p2", "p3"], 0, 20);
+
+    // Cancel migration when host rejoins before 60 s.
+    state = roomReduce(
+      state,
+      { type: "disconnect", playerId: "p1", connectionId: "conn-p1" },
+      startAt + 1_000,
+    ).state;
+    expect(computeAlarmAt(state)).toBe(startAt + 20_000); // min(turn=20s, grace=31s, migrate=61s)
+
+    state = roomReduce(
+      state,
+      {
+        type: "join",
+        playerId: "p1",
+        connectionId: "conn-p1-v2",
+        rejoinToken: "tok-p1",
+        newRejoinToken: "ignored",
+      },
+      startAt + 10_000,
+    ).state;
+    expect(state.hostMigrateAt).toBeNull();
+    expect(state.hostId).toBe("p1");
+
+    // Host disconnects AND p2 disconnects -> migration after 60 s skips p2 and promotes p3.
+    state = roomReduce(
+      state,
+      { type: "disconnect", playerId: "p1", connectionId: "conn-p1-v2" },
+      startAt + 11_000,
+    ).state;
+    state = roomReduce(
+      state,
+      { type: "disconnect", playerId: "p2", connectionId: "conn-p2" },
+      startAt + 12_000,
+    ).state;
+    state = roomReduce(state, { type: "alarm" }, startAt + 11_000 + HOST_MIGRATE_MS).state;
+    expect(state.hostId).toBe("p3");
+
+    // Tie-break on identical joinedAt prefers lower orderSeq.
+    let tieRoom = makeRoom(0);
+    tieRoom = joinPlayer(tieRoom, "a", "A", 100).state;
+    tieRoom = joinPlayer(tieRoom, "b", "B", 100).state;
+    tieRoom = joinPlayer(tieRoom, "c", "C", 100).state;
+    tieRoom = roomReduce(tieRoom, { type: "leave", playerId: "a" }, 101).state;
+    expect(tieRoom.hostId).toBe("b");
+  });
+
+  it("restores exact prior choices on rejoin, keeps auto-locking subsequent turns while disconnected, computes deterministic seeded autoAction, and shares wins on vote/rating ties", () => {
+    // Deterministic seeded autoAction across identical rooms.
+    const runTimeout = (seed: string) => {
+      let { state, startAt } = startWithPlayers(["p1", "p2"], 0, 20);
+      state = { ...state, seed };
+      return roomReduce(state, { type: "alarm" }, startAt + 20_000).state.roundHistory[0]?.choices;
+    };
+    expect(runTimeout("DETSEED1")).toEqual(runTimeout("DETSEED1"));
+
+    // Exact choices restored after disconnect/rejoin; autoPlay locks subsequent turns immediately.
+    let { state, startAt } = startWithPlayers(["p1", "p2"], 0, null);
+    state = roomReduce(
+      state,
+      { type: "action", playerId: "p1", turn: 0, action: { type: "place", bucket: "keep" } },
+      startAt + 10,
+    ).state;
+    state = roomReduce(
+      state,
+      { type: "action", playerId: "p2", turn: 0, action: { type: "place", bucket: "cut" } },
+      startAt + 11,
+    ).state;
+    let now = startAt + 11 + ROOM_REVEAL_MS;
+    state = roomReduce(state, { type: "alarm" }, now).state;
+
+    // p2 disconnects on turn 1; grace expires -> turn 1 auto-plays p2.
+    state = roomReduce(
+      state,
+      { type: "disconnect", playerId: "p2", connectionId: "conn-p2" },
+      now + 100,
+    ).state;
+    now += 100 + DISCONNECT_GRACE_MS;
+    state = roomReduce(state, { type: "alarm" }, now).state;
+    expect(state.participants["p2"]?.autoPlay).toBe(true);
+    state = roomReduce(
+      state,
+      { type: "action", playerId: "p1", turn: 1, action: { type: "place", bucket: "keep" } },
+      now + 5,
+    ).state;
+    expect(state.phase).toBe("reveal");
+
+    // On turn 2, while p2 is still disconnected with autoPlay = true, p2 auto-locks at start of collecting!
+    now += 5 + ROOM_REVEAL_MS;
+    state = roomReduce(state, { type: "alarm" }, now).state;
+    expect(state.phase).toBe("collecting");
+    expect(state.pendingChoices["p2"]).toBeDefined();
+
+    // p2 rejoins: turn 0 choice "cut" is intact and autoPlay clears.
+    const rejoined = roomReduce(
+      state,
+      {
+        type: "join",
+        playerId: "p2",
+        connectionId: "conn-p2-v2",
+        rejoinToken: "tok-p2",
+        newRejoinToken: "ignored",
+      },
+      now + 50,
+    );
+    expect(rejoined.state.playerStates["p2"]?.cut[0]?.id).toBe("item-1");
+    expect(rejoined.state.participants["p2"]?.autoPlay).toBe(false);
+
+    // Vote tie shares the win.
+    let vt = startWithPlayers(["p1", "p2", "p3"], 0).state;
+    let vnow = 100 + ROOM_COUNTDOWN_MS;
+    for (let turn = 0; turn < 10; turn += 1) {
+      if (vt.phase === "collecting") {
+        vnow += 20_000;
+        vt = roomReduce(vt, { type: "alarm" }, vnow).state;
+      }
+      vnow += ROOM_REVEAL_MS;
+      vt = roomReduce(vt, { type: "alarm" }, vnow).state;
+    }
+    vt = roomReduce(vt, { type: "advance", playerId: "p1" }, vnow + 10).state;
+    vt = roomReduce(vt, { type: "vote", playerId: "p1", targetPlayerId: "p2" }, vnow + 11).state;
+    vt = roomReduce(vt, { type: "vote", playerId: "p2", targetPlayerId: "p1" }, vnow + 12).state;
+    vt = roomReduce(vt, { type: "vote", playerId: "p3", targetPlayerId: "p2" }, vnow + 13).state;
+    // Wait: p2 got 2 votes, p1 got 1 -> test 1-1 tie via spectator!
+    expect(buildRoomResults(vt).isTie).toBe(false);
+
+    let vtTie = startWithPlayers(["p1", "p2"], 0).state;
+    vtTie = joinPlayer(vtTie, "s1", "S1", 10).state;
+    vtTie = joinPlayer(vtTie, "s2", "S2", 11).state;
+    let tn = 100 + ROOM_COUNTDOWN_MS;
+    for (let turn = 0; turn < 10; turn += 1) {
+      if (vtTie.phase === "collecting") {
+        tn += 20_000;
+        vtTie = roomReduce(vtTie, { type: "alarm" }, tn).state;
+      }
+      tn += ROOM_REVEAL_MS;
+      vtTie = roomReduce(vtTie, { type: "alarm" }, tn).state;
+    }
+    vtTie = roomReduce(vtTie, { type: "advance", playerId: "p1" }, tn + 10).state;
+    vtTie = roomReduce(vtTie, { type: "vote", playerId: "p1", targetPlayerId: "p2" }, tn + 11).state;
+    vtTie = roomReduce(vtTie, { type: "vote", playerId: "p2", targetPlayerId: "p1" }, tn + 12).state;
+    vtTie = roomReduce(vtTie, { type: "vote", playerId: "s1", targetPlayerId: "p1" }, tn + 13).state;
+    vtTie = roomReduce(vtTie, { type: "vote", playerId: "s2", targetPlayerId: "p2" }, tn + 14).state;
+    const tieRes = buildRoomResults(vtTie);
+    expect(tieRes.isTie).toBe(true);
+    expect(tieRes.winnerIds.sort()).toEqual(["p1", "p2"]);
+
+    // State is strictly JSON round-trip safe.
+    expect(JSON.parse(JSON.stringify(vtTie))).toEqual(vtTie);
+  });
+
+  it("promotes waiting spectators FIFO up to 8 players on rematch", () => {
+    let state = makeRoom(0);
+    for (let i = 1; i <= 7; i += 1) {
+      state = joinPlayer(state, `p${i}`, `P${i}`, i).state;
+    }
+    state = roomReduce(
+      state,
+      { type: "start", playerId: "p1", seed: "FIFO2345", deck: makeDeck10() },
+      100,
+    ).state;
+    // Two late spectators join during countdown.
+    state = joinPlayer(state, "s1", "FirstSpec", 101).state;
+    state = joinPlayer(state, "s2", "SecondSpec", 102).state;
+
+    let now = 100 + ROOM_COUNTDOWN_MS;
+    state = roomReduce(state, { type: "alarm" }, now).state;
+    for (let turn = 0; turn < 10; turn += 1) {
+      if (state.phase === "collecting") {
+        now += 20_000;
+        state = roomReduce(state, { type: "alarm" }, now).state;
+      }
+      now += ROOM_REVEAL_MS;
+      state = roomReduce(state, { type: "alarm" }, now).state;
+    }
+    state = roomReduce(state, { type: "advance", playerId: "p1" }, now + 10).state;
+    now += 10 + ROOM_VOTING_MS;
+    state = roomReduce(state, { type: "alarm" }, now).state;
+    expect(state.phase).toBe("results");
+
+    const rematched = roomReduce(state, { type: "rematch", playerId: "p1" }, now + 50).state;
+    // Only 1 open seat (8 - 7 = 1), so s1 is promoted and s2 remains spectator.
+    expect(rematched.participants["s1"]?.role).toBe("player");
+    expect(rematched.participants["s1"]?.ready).toBe(false);
+    expect(rematched.participants["s2"]?.role).toBe("spectator");
+  });
+});
+
+// >>> FAST-CHECK PROPERTY TEST
+describe("RoomCore fast-check invariants", () => {
+  it("never throws, never leaks seed or secret choices early, and always keeps a deadline on active unpaused phases", () => {
+    const ROOM_SEED = "PROPSECRET99";
+    const actorIds = ["p1", "p2", "p3", "s1"] as const;
+    const stepArb = fc.record({
+      kind: fc.constantFrom(
+        "join_new",
+        "rejoin",
+        "disconnect",
+        "leave",
+        "ready",
+        "configure",
+        "start",
+        "action",
+        "advance",
+        "vote",
+        "rematch",
+        "alarm_short",
+        "alarm_exact",
+      ),
+      actorIdx: fc.integer({ min: 0, max: actorIds.length - 1 }),
+      targetIdx: fc.integer({ min: 0, max: actorIds.length - 1 }),
+      bucket: fc.constantFrom("keep" as const, "cut" as const),
+      turnOffset: fc.integer({ min: -1, max: 1 }),
+      dt: fc.integer({ min: 0, max: 35_000 }),
+      timer: fc.constantFrom(10 as const, 20 as const, 30 as const, null),
+    });
+
+    fc.assert(
+      fc.property(fc.array(stepArb, { minLength: 1, maxLength: 80 }), (steps) => {
+        let now = 1_000;
+        let state = makeRoom(now);
+        const connSeq: Record<string, number> = {};
+        const knownTokens: Record<string, string> = {};
+        const lastConnId: Record<string, string> = {};
+        let newJoinCounter = 0;
+
+        for (const step of steps) {
+          if (state.deleted) {
+            break;
+          }
+          const actor = actorIds[step.actorIdx]!; // bounded by arbitrary
+          const target = actorIds[step.targetIdx]!; // bounded by arbitrary
+
+          if (step.kind === "alarm_exact") {
+            const alarmAt = computeAlarmAt(state);
+            now = alarmAt !== null ? alarmAt : now + step.dt;
+          } else {
+            now += step.dt;
+          }
+
+          let result: RoomReduceResult;
+          switch (step.kind) {
+            case "join_new": {
+              newJoinCounter += 1;
+              const pid = `p${newJoinCounter <= 3 ? newJoinCounter : "x" + newJoinCounter}`;
+              const cid = `conn-${pid}-${(connSeq[pid] = (connSeq[pid] ?? 0) + 1)}`;
+              const tok = `tok-${pid}-${newJoinCounter}`;
+              result = roomReduce(
+                state,
+                { type: "join", playerId: pid, connectionId: cid, name: `N${newJoinCounter}`, newRejoinToken: tok },
+                now,
+              );
+              if (result.outbox[0]?.type === "welcome") {
+                const welcome = result.outbox[0];
+                knownTokens[welcome.playerId] = welcome.rejoinToken;
+                lastConnId[welcome.playerId] = welcome.connectionId;
+              }
+              break;
+            }
+            case "rejoin": {
+              const tok = knownTokens[actor];
+              const cid = `conn-${actor}-${(connSeq[actor] = (connSeq[actor] ?? 0) + 1)}`;
+              result = roomReduce(
+                state,
+                tok !== undefined
+                  ? { type: "join", playerId: actor, connectionId: cid, rejoinToken: tok, newRejoinToken: `fresh-${cid}` }
+                  : { type: "join", playerId: actor, connectionId: cid, name: actor, newRejoinToken: `tok-${actor}` },
+                now,
+              );
+              if (result.outbox[0]?.type === "welcome") {
+                const welcome = result.outbox[0];
+                knownTokens[welcome.playerId] = welcome.rejoinToken;
+                lastConnId[welcome.playerId] = welcome.connectionId;
+              }
+              break;
+            }
+            case "disconnect": {
+              // Deliberately mix stale and current connectionIds.
+              const cid = step.turnOffset < 0 ? "stale-conn" : (lastConnId[actor] ?? "missing-conn");
+              result = roomReduce(state, { type: "disconnect", playerId: actor, connectionId: cid }, now);
+              break;
+            }
+            case "leave":
+              result = roomReduce(state, { type: "leave", playerId: actor }, now);
+              break;
+            case "ready":
+              result = roomReduce(state, { type: "ready", playerId: actor, ready: step.bucket === "keep" }, now);
+              break;
+            case "configure":
+              result = roomReduce(state, { type: "configure", playerId: actor, turnTimerSec: step.timer }, now);
+              break;
+            case "start":
+              result = roomReduce(
+                state,
+                { type: "start", playerId: actor, seed: ROOM_SEED, deck: makeDeck10() },
+                now,
+              );
+              break;
+            case "action":
+              result = roomReduce(
+                state,
+                {
+                  type: "action",
+                  playerId: actor,
+                  turn: state.turn + step.turnOffset,
+                  action: { type: "place", bucket: step.bucket },
+                },
+                now,
+              );
+              break;
+            case "advance":
+              result = roomReduce(state, { type: "advance", playerId: actor }, now);
+              break;
+            case "vote":
+              result = roomReduce(state, { type: "vote", playerId: actor, targetPlayerId: target }, now);
+              break;
+            case "rematch":
+              result = roomReduce(state, { type: "rematch", playerId: actor }, now);
+              break;
+            case "alarm_short":
+            case "alarm_exact":
+              result = roomReduce(state, { type: "alarm" }, now);
+              break;
+          }
+
+          state = result.state;
+          if (state.deleted) {
+            expect(result.alarmAt).toBeNull();
+            continue;
+          }
+
+          // Invariant 1: alarmAt always equals computeAlarmAt(state).
+          expect(result.alarmAt).toBe(computeAlarmAt(state));
+
+          // Invariant 2: every active, unpaused phase must have a deadline
+          // (except collecting when turnTimerSec === null / "off").
+          const isActive =
+            state.phase === "countdown" ||
+            state.phase === "collecting" ||
+            state.phase === "reveal" ||
+            state.phase === "showdown" ||
+            state.phase === "voting";
+          if (isActive && !state.paused) {
+            const timerDisabled = state.phase === "collecting" && state.config.turnTimerSec === null;
+            if (!timerDisabled) {
+              expect(state.phaseEndsAt).not.toBeNull();
+              expect(result.alarmAt).not.toBeNull();
+            }
+          }
+
+          // Invariant 3: serialized views never leak seed before results,
+          // never leak tokens/connectionIds, and never leak other players' choices in collecting.
+          for (const viewerId of actorIds) {
+            const view = buildRoomView(state, viewerId);
+            const serialized = JSON.stringify(view);
+
+            if (view.phase !== "results") {
+              expect(serialized).not.toContain(ROOM_SEED);
+            }
+            for (const tok of Object.values(knownTokens)) {
+              expect(serialized).not.toContain(tok);
+            }
+            for (const cid of Object.values(lastConnId)) {
+              expect(serialized).not.toContain(cid);
+            }
+            if (view.phase === "collecting") {
+              expect(serialized).not.toContain('"tier"');
+              expect(serialized).not.toContain('"sabotage"');
+              for (const entry of view.players) {
+                expect(Object.keys(entry)).not.toContain("choice");
+                expect(Object.keys(entry)).not.toContain("bucket");
+              }
+            }
+          }
+        }
+      }),
+      { numRuns: 300 },
+    );
   });
 });
