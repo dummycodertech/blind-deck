@@ -1,0 +1,238 @@
+import { MotionConfig } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { KeepCutGame } from "./components/KeepCutGame.tsx";
+import { KeepCutResults } from "./components/KeepCutResults.tsx";
+import { HomeView } from "./components/HomeView.tsx";
+import { twoBucketEngine } from "./engine/twoBucket.ts";
+import { navigate, parseRoute, type AppRoute } from "./lib/router.ts";
+import { buildKeepCutUrl, generateSeed } from "./lib/seed.ts";
+import { useGameStore } from "./store/gameStore.ts";
+
+// >>> ROUTE HOOK
+function readCurrentRoute(): AppRoute {
+  return parseRoute(window.location.pathname, window.location.search);
+}
+
+// >>> COMPONENT
+export function App() {
+  const [route, setRoute] = useState<AppRoute>(() => readCurrentRoute());
+  const lastHydratedKeyRef = useRef<string | null>(null);
+
+  const packIndex = useGameStore((s) => s.packIndex);
+  const indexLoading = useGameStore((s) => s.indexLoading);
+  const indexError = useGameStore((s) => s.indexError);
+  const activePack = useGameStore((s) => s.activePack);
+  const activeSeed = useGameStore((s) => s.activeSeed);
+  const requestedVersion = useGameStore((s) => s.requestedVersion);
+  const versionMismatch = useGameStore((s) => s.versionMismatch);
+  const gameState = useGameStore((s) => s.gameState);
+  const gameLoading = useGameStore((s) => s.gameLoading);
+  const gameError = useGameStore((s) => s.gameError);
+  const lastActionError = useGameStore((s) => s.lastActionError);
+
+  const fetchIndex = useGameStore((s) => s.fetchIndex);
+  const startKeepCut = useGameStore((s) => s.startKeepCut);
+  const placeCurrentItem = useGameStore((s) => s.placeCurrentItem);
+  const clearGame = useGameStore((s) => s.clearGame);
+
+  // Listen to browser navigation (pushState/replaceState/back/forward).
+  useEffect(() => {
+    function handlePopState() {
+      setRoute(readCurrentRoute());
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Load pack index for home screen.
+  useEffect(() => {
+    if (route.name === "home" && packIndex.length === 0 && !indexLoading) {
+      void fetchIndex();
+    }
+  }, [route.name, packIndex.length, indexLoading, fetchIndex]);
+
+  // Hydrate Keep/Cut directly when navigating to /play/keep-cut?...
+  useEffect(() => {
+    if (route.name !== "keep_cut") {
+      lastHydratedKeyRef.current = null;
+      return;
+    }
+
+    const slug = route.params.pack;
+    if (slug === null) {
+      return;
+    }
+
+    const urlSeed = route.params.seed;
+    const urlVersion = route.params.version;
+    const routeKey = `${slug}|${urlVersion ?? ""}|${urlSeed ?? ""}`;
+
+    if (lastHydratedKeyRef.current === routeKey) {
+      return;
+    }
+    lastHydratedKeyRef.current = routeKey;
+
+    const seedToUse = urlSeed ?? generateSeed();
+    void startKeepCut(slug, {
+      seed: seedToUse,
+      requestedVersion: urlVersion,
+    }).then((outcome) => {
+      if (outcome.ok && outcome.version !== undefined && outcome.seed !== undefined) {
+        if (urlSeed === null || urlVersion === null) {
+          const canonical = buildKeepCutUrl(
+            outcome.slug,
+            outcome.version,
+            outcome.seed,
+          );
+          lastHydratedKeyRef.current = `${outcome.slug}|${outcome.version}|${outcome.seed}`;
+          navigate(canonical, true);
+        }
+      }
+    });
+  }, [route, startKeepCut]);
+
+  function handleSelectPack(slug: string) {
+    const newSeed = generateSeed();
+    const entry = packIndex.find((item) => item.slug === slug);
+    const version = entry?.version ?? 1;
+    navigate(buildKeepCutUrl(slug, version, newSeed));
+  }
+
+  function handleGoHome() {
+    clearGame();
+    navigate("/");
+  }
+
+  function handlePlayAgain() {
+    if (activePack === null) {
+      return;
+    }
+    const newSeed = generateSeed();
+    navigate(buildKeepCutUrl(activePack.slug, activePack.version, newSeed));
+  }
+
+  function handleReplaySameSeed() {
+    if (activePack === null || activeSeed === null) {
+      return;
+    }
+    void startKeepCut(activePack.slug, {
+      seed: activeSeed,
+      requestedVersion: activePack.version,
+    });
+  }
+
+  // >>> RENDER SWITCH
+  let content;
+  if (route.name === "home") {
+    content = (
+      <HomeView
+        packs={packIndex}
+        loading={indexLoading}
+        error={indexError}
+        onRetry={() => void fetchIndex()}
+        onSelectPack={handleSelectPack}
+      />
+    );
+  } else if (route.name === "keep_cut") {
+    if (route.params.pack === null) {
+      content = (
+        <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center gap-4 px-4 text-center">
+          <h1 className="font-display text-2xl font-extrabold text-card">
+            Missing pack in link
+          </h1>
+          <p className="text-sm text-zinc-400">
+            This Keep 5 / Cut 5 link is missing a valid pack identifier.
+          </p>
+          <button
+            type="button"
+            onClick={handleGoHome}
+            className="min-h-12 rounded-xl bg-accent px-6 font-display text-sm font-bold text-canvas"
+          >
+            Go to Hub
+          </button>
+        </div>
+      );
+    } else if (gameLoading) {
+      content = (
+        <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center gap-3 px-4 text-center">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-gold">
+            Shuffling Deck
+          </p>
+          <p className="font-display text-xl font-bold text-card">
+            Preparing 10 blind cards...
+          </p>
+        </div>
+      );
+    } else if (gameError !== null || activePack === null || activeSeed === null || gameState === null) {
+      content = (
+        <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center gap-4 px-4 text-center">
+          <h1 className="font-display text-2xl font-extrabold text-card">
+            Could not open deck
+          </h1>
+          <p className="text-sm text-zinc-400">
+            {gameError ?? "The requested pack could not be loaded."}
+          </p>
+          <button
+            type="button"
+            onClick={handleGoHome}
+            className="min-h-12 rounded-xl bg-accent px-6 font-display text-sm font-bold text-canvas"
+          >
+            Back to Hub
+          </button>
+        </div>
+      );
+    } else {
+      const view = twoBucketEngine.view(gameState, "solo");
+      if (view.isOver && view.summary !== null) {
+        content = (
+          <KeepCutResults
+            packTitle={activePack.title}
+            packSlug={activePack.slug}
+            packVersion={activePack.version}
+            seed={activeSeed}
+            summary={view.summary}
+            versionMismatch={versionMismatch}
+            requestedVersion={requestedVersion}
+            onPlayAgain={handlePlayAgain}
+            onReplaySameSeed={handleReplaySameSeed}
+            onHome={handleGoHome}
+          />
+        );
+      } else {
+        content = (
+          <KeepCutGame
+            packTitle={activePack.title}
+            view={view}
+            versionMismatch={versionMismatch}
+            requestedVersion={requestedVersion}
+            loadedVersion={activePack.version}
+            lastActionError={lastActionError}
+            onPlace={placeCurrentItem}
+            onHome={handleGoHome}
+          />
+        );
+      }
+    }
+  } else {
+    content = (
+      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center gap-4 px-4 text-center">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-gold">
+          Route Not Found
+        </p>
+        <h1 className="font-display text-2xl font-extrabold text-card">
+          This mode is not live yet
+        </h1>
+        <p className="font-mono text-xs text-zinc-500">{route.pathname}</p>
+        <button
+          type="button"
+          onClick={handleGoHome}
+          className="min-h-12 rounded-xl bg-accent px-6 font-display text-sm font-bold text-canvas"
+        >
+          Back to Hub
+        </button>
+      </div>
+    );
+  }
+
+  return <MotionConfig reducedMotion="user">{content}</MotionConfig>;
+}

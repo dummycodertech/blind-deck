@@ -1,0 +1,128 @@
+import type { PackIndexEntry } from "../schemas/pack.ts";
+import { SoundToggle } from "./SoundToggle.tsx";
+
+// >>> TYPES
+interface HomeViewProps {
+  packs: readonly PackIndexEntry[];
+  loading: boolean;
+  error: string | null;
+  onRetry: () => void;
+  onSelectPack: (slug: string) => void;
+}
+
+// >>> COMPONENT
+export function HomeView({
+  packs,
+  loading,
+  error,
+  onRetry,
+  onSelectPack,
+}: HomeViewProps) {
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pb-8 pt-4">
+      <header className="flex items-center justify-between gap-3">
+        <div>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+            Blind Deck
+          </p>
+          <h1 className="font-display text-3xl font-extrabold leading-none tracking-tight text-card">
+            Keep 5 / Cut 5
+          </h1>
+        </div>
+        <SoundToggle />
+      </header>
+
+      <section className="mt-5 rounded-2xl border border-zinc-800 bg-surface p-4">
+        <p className="font-display text-lg font-bold leading-snug text-card">
+          Ten blind cards. Five keeps. Five cuts. No undo.
+        </p>
+        <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
+          You never see what comes next. Lock each pick as it flips, then share
+          the exact same seed link so friends face the same ten cards.
+        </p>
+      </section>
+
+      <main className="mt-6 flex flex-1 flex-col gap-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">
+            Pick a Pack
+          </h2>
+          <span className="font-mono text-[11px] text-zinc-500">
+            Solo Round ~ 60 s
+          </span>
+        </div>
+
+        {loading && (
+          <div className="rounded-2xl border border-zinc-800 bg-surface p-6 text-center font-mono text-sm text-zinc-400">
+            Loading packs...
+          </div>
+        )}
+
+        {error !== null && !loading && (
+          <div className="rounded-2xl border border-crimson/60 bg-surface p-5">
+            <p className="font-display text-base font-bold text-card">
+              Could not load packs
+            </p>
+            <p className="mt-1 text-sm text-zinc-400">{error}</p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-4 min-h-12 w-full rounded-xl bg-accent px-4 font-display text-sm font-bold text-canvas"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {!loading &&
+          error === null &&
+          packs.map((pack, idx) => (
+            <button
+              key={pack.id}
+              type="button"
+              onClick={() => onSelectPack(pack.slug)}
+              className="group relative flex min-h-24 w-full flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800 bg-surface p-4 text-left transition-colors hover:border-accent active:scale-[0.99]"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 left-0 w-1.5"
+                style={{
+                  backgroundColor:
+                    idx % 3 === 0
+                      ? "#FF6B1A"
+                      : idx % 3 === 1
+                        ? "#F2B705"
+                        : "#14A66B",
+                }}
+              />
+              <div className="flex items-start justify-between gap-3 pl-2">
+                <div>
+                  <h3 className="font-display text-xl font-extrabold leading-tight text-card group-hover:text-accent">
+                    {pack.title}
+                  </h3>
+                  <p className="mt-1 text-sm leading-snug text-zinc-400">
+                    {pack.description}
+                  </p>
+                </div>
+                <span className="font-tabular shrink-0 rounded-lg bg-canvas px-2.5 py-1 font-mono text-[11px] font-bold text-gold">
+                  {pack.itemCount} cards
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between pl-2">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                  {pack.basis === "taste" ? "Taste pack (opinion)" : "Objective pack"}
+                </span>
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
+                  Play &gt;
+                </span>
+              </div>
+            </button>
+          ))}
+      </main>
+
+      <footer className="mt-8 border-t border-zinc-800 pt-4 text-center font-mono text-[11px] text-zinc-500">
+        All Phase 1 packs are taste packs. No objective score.
+      </footer>
+    </div>
+  );
+}
