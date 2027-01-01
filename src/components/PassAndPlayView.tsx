@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoomHost, type RoomHost } from "../adapters/host/roomHost.ts";
+import { twoBucketEngine } from "../engine/twoBucket.ts";
 import { loadEntityPack } from "../lib/packs.ts";
 import { generateSeed } from "../lib/seed.ts";
 import { playCue, vibrate } from "../lib/sound.ts";
@@ -8,6 +9,9 @@ import type { RoomView } from "../room-core/types.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
 import { AuctionPassAndPlay } from "./AuctionPassAndPlay.tsx";
+import { GameTopBar } from "./game/GameTopBar.tsx";
+import { KeepCutDesk } from "./modes/KeepCutDesk.tsx";
+import { getPassPlayColor, PassPlayHandoff } from "./modes/PassPlayHandoff.tsx";
 import { MonogramCard } from "./MonogramCard.tsx";
 import { RoomResults } from "./RoomResults.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
@@ -325,42 +329,45 @@ export function PassAndPlayView({ packs, onHome }: PassAndPlayViewProps) {
     );
   }
 
-  // >>> COLLECTING WITH "PASS TO <NAME>" PRIVACY COVER (FORCED MOVES AUTO-LOCKED & SKIPPED)
+  // >>> COLLECTING WITH ZERO-PEEK DEVICE HANDOFF CURTAIN & DEALER DESK
   if (hostView.phase === "collecting") {
-    const nextUnlocked = localPlayers.find(
+    const nextUnlockedIdx = localPlayers.findIndex(
       (entry) => rawState.pendingChoices[entry.playerId] === undefined,
     );
+    const nextUnlocked = nextUnlockedIdx >= 0 ? localPlayers[nextUnlockedIdx] : undefined;
     if (nextUnlocked !== undefined) {
       const turnKey = `collect:${hostView.turn}:${nextUnlocked.playerId}`;
       const viewerView = buildRoomView(rawState, nextUnlocked.playerId);
+      const playerColor = getPassPlayColor(nextUnlockedIdx);
 
       if (revealedForTurnKey !== turnKey) {
         return (
-          <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col items-center justify-center gap-5 overflow-hidden px-4 text-center">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-gold">
-              Card {hostView.turn + 1} / {hostView.totalItems}
-            </p>
-            <h1 className="font-display text-4xl font-extrabold text-card">
-              Pass to {nextUnlocked.name}
-            </h1>
-            <p className="text-sm text-zinc-400">
-              Keep the screen hidden until {nextUnlocked.name} holds the phone.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setRevealedForTurnKey(turnKey);
-                playCue("flip", soundEnabled);
-              }}
-              className="min-h-14 w-full max-w-xs rounded-xl bg-accent px-6 font-display text-base font-extrabold uppercase tracking-wide text-canvas"
-            >
-              I am {nextUnlocked.name}
-            </button>
-          </div>
+          <PassPlayHandoff
+            playerIndex={nextUnlockedIdx}
+            playerName={nextUnlocked.name}
+            totalPlayers={localPlayers.length}
+            cardNumber={hostView.turn + 1}
+            totalCards={hostView.totalItems}
+            subtitle={`Player ${nextUnlockedIdx + 1} of ${localPlayers.length}  |  Same 10-card seed`}
+            buttonLabel="Ready — Deal My Cards"
+            onReady={() => {
+              setRevealedForTurnKey(turnKey);
+              playCue("flip", soundEnabled);
+            }}
+          />
         );
       }
 
       if (viewerView.phase === "collecting") {
+        const playerTwoBucket = rawState.playerStates[nextUnlocked.playerId];
+        const ownBoard =
+          playerTwoBucket !== undefined
+            ? twoBucketEngine.view(playerTwoBucket, nextUnlocked.playerId)
+            : null;
+        const lockedCount = localPlayers.filter(
+          (entry) => rawState.pendingChoices[entry.playerId] !== undefined,
+        ).length;
+
         const submit = (bucket: "keep" | "cut") => {
           playCue("lock", soundEnabled);
           vibrate(18, soundEnabled);
@@ -373,66 +380,37 @@ export function PassAndPlayView({ packs, onHome }: PassAndPlayViewProps) {
         };
 
         return (
-          <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
-            <header className="flex shrink-0 items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={handleResetToSetup}
-                className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase text-card"
-              >
-                Quit
-              </button>
-              <div className="text-center">
-                <div className="font-display text-sm font-extrabold text-gold">
-                  {nextUnlocked.name}
-                </div>
-                <div className="font-tabular font-mono text-xs text-zinc-300">
-                  CARD {viewerView.turn + 1} / {viewerView.totalItems}
-                </div>
-              </div>
-              <SoundToggle />
-            </header>
-
-            <div className="grid shrink-0 grid-cols-2 gap-2">
-              <div className="flex min-h-10 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3">
-                <span className="font-mono text-xs font-bold text-crimson">CUT</span>
-                <span className="font-tabular font-mono text-xs font-bold text-card">
-                  {viewerView.viewerCutCount} / 5
-                </span>
-              </div>
-              <div className="flex min-h-10 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3">
-                <span className="font-mono text-xs font-bold text-emerald">KEEP</span>
-                <span className="font-tabular font-mono text-xs font-bold text-card">
-                  {viewerView.viewerKeepCount} / 5
-                </span>
-              </div>
-            </div>
-
-            <main className="min-h-0 flex-1 py-1">
-              <MonogramCard
-                id={viewerView.currentItem.id}
-                name={viewerView.currentItem.name}
-                subtitle={viewerView.currentItem.subtitle}
-                tags={viewerView.currentItem.tags}
-              />
-            </main>
-
-            <div className="grid shrink-0 grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => submit("cut")}
-                className="min-h-14 rounded-xl bg-crimson px-4 font-display text-lg font-extrabold uppercase text-white active:scale-[0.98]"
-              >
-                CUT
-              </button>
-              <button
-                type="button"
-                onClick={() => submit("keep")}
-                className="min-h-14 rounded-xl bg-emerald px-4 font-display text-lg font-extrabold uppercase text-canvas active:scale-[0.98]"
-              >
-                KEEP
-              </button>
-            </div>
+          <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+            <GameTopBar
+              modeLabel={`${nextUnlocked.name}'s turn`}
+              modeColor={playerColor}
+              packTitle={viewerView.config.packTitle}
+              currentIndex={viewerView.turn + 1}
+              totalCount={viewerView.totalItems}
+              exitLabel="QUIT"
+              confirmExit
+              onExit={handleResetToSetup}
+              roomLockedCount={lockedCount}
+              roomTotalPlayers={localPlayers.length}
+              roomDots={localPlayers.map((entry) => ({
+                playerId: entry.playerId,
+                lockedIn: rawState.pendingChoices[entry.playerId] !== undefined,
+                connected: true,
+              }))}
+            />
+            <KeepCutDesk
+              packId={viewerView.config.packSlug}
+              currentItem={viewerView.currentItem}
+              currentIndex={viewerView.turn}
+              totalItems={viewerView.totalItems}
+              keptItems={ownBoard?.kept ?? []}
+              cutItems={ownBoard?.cut ?? []}
+              keepCount={viewerView.viewerKeepCount}
+              cutCount={viewerView.viewerCutCount}
+              forcedBucket={viewerView.viewerForced?.bucket ?? null}
+              forcedBanner={viewerView.viewerForced?.banner ?? null}
+              onPlace={submit}
+            />
           </div>
         );
       }
@@ -538,30 +516,25 @@ export function PassAndPlayView({ packs, onHome }: PassAndPlayViewProps) {
     );
   }
 
-  // >>> VOTING WITH SEQUENTIAL "PASS TO <NAME>"
+  // >>> VOTING WITH ZERO-PEEK DEVICE HANDOFF CURTAIN
   if (hostView.phase === "voting") {
-    const nextVoter = localPlayers.find(
+    const nextVoterIdx = localPlayers.findIndex(
       (entry) => rawState.votes[entry.playerId] === undefined,
     );
+    const nextVoter = nextVoterIdx >= 0 ? localPlayers[nextVoterIdx] : undefined;
     if (nextVoter !== undefined) {
       const voteKey = `vote:${nextVoter.playerId}`;
       if (revealedForTurnKey !== voteKey) {
         return (
-          <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col items-center justify-center gap-5 overflow-hidden px-4 text-center">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-gold">
-              Secret Vote
-            </p>
-            <h1 className="font-display text-4xl font-extrabold text-card">
-              Pass to {nextVoter.name}
-            </h1>
-            <button
-              type="button"
-              onClick={() => setRevealedForTurnKey(voteKey)}
-              className="min-h-14 w-full max-w-xs rounded-xl bg-accent px-6 font-display text-base font-extrabold uppercase text-canvas"
-            >
-              I am {nextVoter.name}
-            </button>
-          </div>
+          <PassPlayHandoff
+            playerIndex={nextVoterIdx}
+            playerName={nextVoter.name}
+            totalPlayers={localPlayers.length}
+            eyebrow="Secret Vote"
+            subtitle={`Player ${nextVoterIdx + 1} of ${localPlayers.length}  |  Pick the best squad`}
+            buttonLabel={`Ready — Vote as ${nextVoter.name}`}
+            onReady={() => setRevealedForTurnKey(voteKey)}
+          />
         );
       }
 

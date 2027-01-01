@@ -397,6 +397,7 @@ export function App() {
         content = (
           <KeepCutGame
             packTitle={activePack.title}
+            packSlug={activePack.slug}
             view={view}
             versionMismatch={versionMismatch}
             requestedVersion={requestedVersion}

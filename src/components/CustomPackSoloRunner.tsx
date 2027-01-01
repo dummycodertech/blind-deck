@@ -11,6 +11,8 @@ import { generateSeed } from "../lib/seed.ts";
 import { playCue, vibrate } from "../lib/sound.ts";
 import type { Pack } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
+import { GameTopBar } from "./game/GameTopBar.tsx";
+import { KeepCutDesk } from "./modes/KeepCutDesk.tsx";
 import { MonogramCard } from "./MonogramCard.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
 
@@ -104,49 +106,33 @@ export function CustomPackSoloRunner({ pack, onBack }: CustomPackSoloRunnerProps
     };
 
     return (
-      <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
-        <header className="flex shrink-0 items-center justify-between gap-2">
-          <button type="button" onClick={onBack} className="min-h-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase text-card">
-            Back
-          </button>
-          <div className="min-w-0 flex-1 text-center">
-            <div className="truncate font-display text-xs font-bold text-gold">
-              {pack.title} ({pack.source === "ai_cached" ? "AI made" : "Custom"})
-            </div>
-            <div className="font-tabular font-mono text-xs text-zinc-300">CARD {view.currentIndex + 1} / {view.totalItems}</div>
-          </div>
-          <SoundToggle />
-        </header>
-        <div className="grid shrink-0 grid-cols-2 gap-2">
-          <div className="flex min-h-10 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3 font-mono text-xs font-bold">
-            <span className="text-crimson">CUT</span><span className="font-tabular text-card">{view.cutCount}/5</span>
-          </div>
-          <div className="flex min-h-10 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3 font-mono text-xs font-bold">
-            <span className="text-emerald">KEEP</span><span className="font-tabular text-card">{view.keepCount}/5</span>
-          </div>
-        </div>
-        <main className="min-h-0 flex-1 py-1">
-          {view.currentItem !== null && (
-            <MonogramCard id={view.currentItem.id} name={view.currentItem.name} subtitle={view.currentItem.subtitle} tags={view.currentItem.tags} />
-          )}
-        </main>
-        {error !== null && <p role="alert" className="text-center font-mono text-xs text-crimson">{error}</p>}
-        {view.forced !== null ? (
-          <button
-            type="button"
-            onClick={() => {
-              if (view.forced !== null) place(view.forced.bucket);
-            }}
-            className="min-h-14 shrink-0 w-full rounded-xl bg-gold px-4 font-display text-base font-extrabold uppercase text-canvas"
-          >
-            {view.forced.banner}
-          </button>
-        ) : (
-          <div className="grid shrink-0 grid-cols-2 gap-2.5">
-            <button type="button" onClick={() => place("cut")} className="min-h-14 rounded-xl bg-crimson font-display text-lg font-extrabold uppercase text-white">CUT</button>
-            <button type="button" onClick={() => place("keep")} className="min-h-14 rounded-xl bg-emerald font-display text-lg font-extrabold uppercase text-canvas">KEEP</button>
-          </div>
-        )}
+      <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+        <GameTopBar
+          modeLabel={pack.source === "ai_cached" ? "AI made" : "Custom Keep/Cut"}
+          modeColor="#F5C438"
+          packTitle={pack.title}
+          currentIndex={view.currentIndex + 1}
+          totalCount={view.totalItems}
+          exitLabel="BACK"
+          confirmExit
+          onExit={onBack}
+        />
+        <KeepCutDesk
+          packId={pack.slug}
+          currentItem={view.currentItem}
+          currentIndex={view.currentIndex}
+          totalItems={view.totalItems}
+          keptItems={view.kept}
+          cutItems={view.cut}
+          keepCount={view.keepCount}
+          cutCount={view.cutCount}
+          keepCapacity={view.keepCapacity}
+          cutCapacity={view.cutCapacity}
+          forcedBucket={view.forced?.bucket ?? null}
+          forcedBanner={view.forced?.banner ?? null}
+          onPlace={place}
+          errorMessage={error}
+        />
       </div>
     );
   }

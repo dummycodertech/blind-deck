@@ -211,7 +211,10 @@ export function DailyDeckView({ packs, onHome }: DailyDeckViewProps) {
   if (!view.isOver || view.summary === null) {
     return (
       <KeepCutGame
-        packTitle={`Daily ${dailyDate} — ${activePack.title}`}
+        packTitle={activePack.title}
+        packSlug={activePack.slug}
+        modeLabel={`DAILY DECK | ${dailyDate}`}
+        modeColor="#F5C438"
         view={view}
         versionMismatch={false}
         requestedVersion={null}

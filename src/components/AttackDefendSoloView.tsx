@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { sampleEntityDeck } from "../engine/sampler.ts";
 import { twoBucketEngine } from "../engine/twoBucket.ts";
@@ -15,9 +14,11 @@ import { playCue, vibrate } from "../lib/sound.ts";
 import { computeSurvivalPercent } from "../room-core/rating.ts";
 import type { EntityPoolPack, PackIndexEntry } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
+import { GameTopBar } from "./game/GameTopBar.tsx";
 import { ModeShareCardModal } from "./ModeShareCardModal.tsx";
-import { MonogramCard } from "./MonogramCard.tsx";
+import { AttackDefendArena } from "./modes/AttackDefendArena.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
+import { EntityBadge } from "./ui/EntityBadge.tsx";
 
 // >>> TYPES
 interface AttackDefendSoloViewProps {
@@ -110,74 +111,86 @@ export function AttackDefendSoloView({
     setState(res.state);
   }
 
-  useEffect(() => {
-    if (state === null || twoBucketEngine.isOver(state)) return;
-    const forced = twoBucketEngine.view(state, "solo").forced;
-    function onKey(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const k = event.key.toLowerCase();
-      if (forced !== null && (k === "enter" || k === " ")) {
-        event.preventDefault();
-        place(forced.bucket);
-      } else if (k === "a" || event.key === "ArrowLeft") {
-        event.preventDefault();
-        place("cut");
-      } else if (k === "d" || event.key === "ArrowRight") {
-        event.preventDefault();
-        place("keep");
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [state, soundEnabled]);
-
   // >>> SETUP
   if (state === null || activePack === null || activeSeed === null) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-4">
+      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 px-4 pb-8 pt-4">
         <header className="flex items-center justify-between gap-2">
-          <button type="button" onClick={onHome} className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase text-card">
+          <button
+            type="button"
+            onClick={onHome}
+            className="btn-tactile-sm flex h-10 items-center gap-1.5 rounded-xl bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          >
             &lt; Hub
           </button>
           <div className="text-center">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Solo Blind Deck</div>
-            <h1 className="font-display text-xl font-extrabold text-card">Attack vs. Defend</h1>
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#EF4444]">
+              5v5 Tactical Clash
+            </div>
+            <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[var(--ink-primary)]">
+              Attack vs. Defend
+            </h1>
           </div>
           <SoundToggle />
         </header>
 
-        <section className="rounded-2xl border border-zinc-800 bg-surface p-4 text-sm text-zinc-400">
-          Ten blind cards. Put five on your shield (<strong className="text-emerald">Defend</strong>) and send five at your door (<strong className="text-crimson">Attack</strong>). No undo.
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm text-[var(--ink-secondary)]">
+          Ten blind cards. Put five on your shield (
+          <strong className="text-[#22C55E]">Defend</strong>) and send five at your door (
+          <strong className="text-[#EF4444]">Attack</strong>). No undo.
         </section>
 
-        <section className="rounded-2xl border border-zinc-800 bg-surface p-4">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">Pick a Pack</h2>
-          <div className="mt-2.5 flex flex-col gap-2">
-            {compatPacks.map((pack) => (
-              <button
-                key={pack.slug}
-                type="button"
-                onClick={() => setSelectedSlug(pack.slug)}
-                className={`flex min-h-12 items-center justify-between rounded-xl border px-3 font-display text-sm font-bold ${
-                  selectedSlug === pack.slug ? "border-accent bg-canvas text-accent" : "border-zinc-700 bg-canvas text-card"
-                }`}
-              >
-                <span>{pack.title}</span>
-                <span className="font-mono text-[10px] uppercase">{selectedSlug === pack.slug ? "Selected" : "Choose"}</span>
-              </button>
-            ))}
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+            Pick a Pack
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {compatPacks.map((pack) => {
+              const active = selectedSlug === pack.slug;
+              return (
+                <button
+                  key={pack.slug}
+                  type="button"
+                  onClick={() => setSelectedSlug(pack.slug)}
+                  className={`btn-tactile-sm flex flex-col gap-2 rounded-2xl p-3 text-left ${
+                    active
+                      ? "border-[var(--ink-primary)] bg-[var(--bg-surface-2)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <EntityBadge
+                      name={pack.title}
+                      packId={pack.slug}
+                      accentColor={active ? "#EF4444" : undefined}
+                      size="sm"
+                    />
+                    <span className="font-tabular font-mono text-[10px] font-bold text-[var(--ink-muted)]">
+                      {pack.itemCount}
+                    </span>
+                  </div>
+                  <span className="line-clamp-2 font-display text-sm font-extrabold leading-tight text-[var(--ink-primary)]">
+                    {pack.title}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {error !== null && <p role="alert" className="text-center font-mono text-xs text-crimson">{error}</p>}
+        {error !== null && (
+          <p role="alert" className="text-center font-mono text-xs text-[var(--accent-cut)]">
+            {error}
+          </p>
+        )}
 
         <button
           type="button"
           disabled={loading || compatPacks.length === 0}
           onClick={() => void startRound(selectedSlug, generateSeed(), null, true)}
-          className="mt-auto min-h-14 w-full rounded-xl bg-accent px-4 font-display text-base font-extrabold uppercase text-canvas disabled:opacity-40"
+          className="btn-tactile mt-auto min-h-14 w-full rounded-2xl bg-[var(--accent-brand)] px-4 font-display text-base font-extrabold uppercase tracking-wide text-[#161412] disabled:opacity-40"
         >
-          {loading ? "Shuffling..." : "Start Round"}
+          {loading ? "Shuffling..." : "Enter 5v5 Arena"}
         </button>
       </div>
     );
@@ -185,7 +198,7 @@ export function AttackDefendSoloView({
 
   const view = twoBucketEngine.view(state, "solo");
 
-  // >>> RESULTS
+  // >>> RESULTS (SYMMETRICAL 5V5 SHOWDOWN)
   if (view.isOver && view.summary !== null) {
     const survival =
       view.summary.basis === "objective"
@@ -196,62 +209,107 @@ export function AttackDefendSoloView({
     });
 
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-4">
+      <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-4 px-4 pb-10 pt-4">
         <header className="flex items-center justify-between gap-2">
-          <button type="button" onClick={onHome} className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase text-card">
+          <button
+            type="button"
+            onClick={onHome}
+            className="btn-tactile-sm flex h-10 items-center gap-1.5 rounded-xl bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          >
             &lt; Hub
           </button>
           <div className="text-center">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Showdown</div>
-            <h1 className="font-display text-xl font-extrabold text-card">{activePack.title}</h1>
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent-gold)]">
+              5v5 Showdown
+            </div>
+            <h1 className="font-display text-xl font-extrabold text-[var(--ink-primary)]">
+              {activePack.title}
+            </h1>
           </div>
           <SoundToggle />
         </header>
 
-        <section className="rounded-2xl border border-gold bg-surface p-4 text-center">
-          <p className="font-tabular font-mono text-xs text-gold">
+        <section className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 text-center shadow-[0_5px_0_#090807]">
+          <p className="font-tabular font-mono text-xs font-bold tracking-widest text-[var(--accent-gold)]">
             {view.summary.sequence.join(" ")}  |  SEED {activeSeed}
           </p>
           {survival !== null ? (
-            <p className="font-tabular mt-2 font-display text-3xl font-extrabold text-emerald">
+            <p className="font-tabular mt-2 font-display text-3xl font-extrabold text-[#22C55E]">
               {survival}% Survival Estimate
             </p>
           ) : (
-            <p className="mt-2 text-xs text-zinc-400">
-              Taste pack: decide with friends who survives.
+            <p className="mt-1.5 font-sans text-xs text-[var(--ink-secondary)]">
+              Taste pack: argue with friends about who survives this 5v5.
             </p>
           )}
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setShareOpen(true)} className="min-h-12 rounded-xl bg-accent px-3 font-display text-sm font-extrabold uppercase text-canvas">
+          <div className="mx-auto mt-4 grid max-w-md grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShareOpen(true)}
+              className="btn-tactile min-h-12 rounded-xl bg-[var(--accent-brand)] px-3 font-display text-sm font-extrabold uppercase text-[#161412]"
+            >
               Share Card
             </button>
-            <button type="button" onClick={() => void startRound(activePack.slug, generateSeed(), null, true)} className="min-h-12 rounded-xl bg-gold px-3 font-display text-sm font-bold text-canvas">
+            <button
+              type="button"
+              onClick={() => void startRound(activePack.slug, generateSeed(), null, true)}
+              className="btn-tactile min-h-12 rounded-xl bg-[var(--accent-gold)] px-3 font-display text-sm font-extrabold uppercase text-[#161412]"
+            >
               New Seed
             </button>
           </div>
         </section>
 
-        {[
-          { heading: "Defending you", items: view.summary.kept, tone: "emerald" as const },
-          { heading: "Coming for you", items: view.summary.cut, tone: "crimson" as const },
-        ].map((group) => (
-          <section key={group.heading} className="flex flex-col gap-2 rounded-2xl border border-zinc-800 bg-surface p-3.5">
-            <h2 className={`font-mono text-xs font-bold uppercase tracking-[0.16em] ${group.tone === "emerald" ? "text-emerald" : "text-crimson"}`}>
-              {group.heading} (5)
-            </h2>
-            {group.items.map((item) => (
-              <MonogramCard
-                key={item.id}
-                id={item.id}
-                name={item.name}
-                subtitle={item.subtitle}
-                tags={item.tags}
-                compact
-                highlight={item.sabotage === true ? "trap" : group.tone === "emerald" ? "keep" : "cut"}
-              />
-            ))}
-          </section>
-        ))}
+        <main className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {[
+            { heading: "Defending You", items: view.summary.kept, accent: "#22C55E" },
+            { heading: "Coming For You", items: view.summary.cut, accent: "#EF4444" },
+          ].map((group) => (
+            <section
+              key={group.heading}
+              className="flex flex-col gap-2 rounded-2xl border bg-[#161412] p-3.5 shadow-[0_5px_0_#090807]"
+              style={{ borderColor: `${group.accent}55` }}
+            >
+              <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-[0.14em]" style={{ color: group.accent }}>
+                <span>{group.heading}</span>
+                <span>{group.items.length} / 5</span>
+              </div>
+              {group.items.map((item) => (
+                <div
+                  key={item.id}
+                  className={`flex items-center gap-2.5 rounded-xl border p-2 ${
+                    item.sabotage === true
+                      ? "border-[#EF4444] bg-[#EF4444]/14"
+                      : "border-white/10 bg-[#24211E]"
+                  }`}
+                >
+                  <EntityBadge
+                    name={item.name}
+                    packId={activePack.slug}
+                    tags={item.tags}
+                    accentColor={item.sabotage === true ? "#EF4444" : group.accent}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-display text-sm font-extrabold text-[#F5F0E6]">
+                      {item.name}
+                    </div>
+                    {item.subtitle !== undefined && (
+                      <div className="truncate font-sans text-xs text-[#A8A095]">
+                        {item.subtitle}
+                      </div>
+                    )}
+                  </div>
+                  {item.sabotage === true && (
+                    <span className="shrink-0 rounded bg-[#EF4444] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">
+                      TRAP
+                    </span>
+                  )}
+                </div>
+              ))}
+            </section>
+          ))}
+        </main>
 
         {shareOpen && (
           <ModeShareCardModal
@@ -277,90 +335,39 @@ export function AttackDefendSoloView({
     );
   }
 
-  // >>> ACTIVE DECISION (NO-SCROLL 360x640)
+  // >>> ACTIVE 5V5 ARENA
   return (
-    <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
-      <header className="flex shrink-0 items-center justify-between gap-2">
-        <button type="button" onClick={() => setState(null)} className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase text-card">
-          Quit
-        </button>
-        <div className="min-w-0 flex-1 text-center">
-          <div className="truncate font-display text-xs font-bold text-zinc-300">{activePack.title}</div>
-          <div className="font-tabular font-mono text-xs font-bold text-gold">
-            CARD {view.currentIndex + 1} / {view.totalItems}
-          </div>
-        </div>
-        <SoundToggle />
-      </header>
+    <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+      <GameTopBar
+        modeLabel="Attack vs. Defend"
+        modeColor="#EF4444"
+        packTitle={activePack.title}
+        currentIndex={view.currentIndex + 1}
+        totalCount={view.totalItems}
+        exitLabel="EXIT"
+        confirmExit
+        onExit={() => setState(null)}
+      />
 
       {versionMismatch && (
-        <div className="shrink-0 rounded-lg border border-gold/60 bg-surface px-3 py-1 text-center font-mono text-[10px] font-bold text-gold">
+        <div className="shrink-0 border-b border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/12 px-3 py-1 text-center font-mono text-[10px] font-bold text-[var(--accent-gold)]">
           Pack version differs from link; deck may differ.
         </div>
       )}
 
-      <div className="grid shrink-0 grid-cols-2 gap-2">
-        <div className="flex min-h-10 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3">
-          <span className="font-mono text-xs font-bold text-crimson">ATTACK</span>
-          <span className="font-tabular font-mono text-xs font-bold text-card">{view.cutCount} / 5</span>
-        </div>
-        <div className="flex min-h-10 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3">
-          <span className="font-mono text-xs font-bold text-emerald">DEFEND</span>
-          <span className="font-tabular font-mono text-xs font-bold text-card">{view.keepCount} / 5</span>
-        </div>
-      </div>
-
-      <main className="relative flex min-h-0 flex-1 items-center justify-center py-0.5" style={{ perspective: "1000px" }}>
-        <AnimatePresence mode="wait">
-          {view.currentItem !== null && (
-            <motion.div
-              key={`${view.currentIndex}-${view.currentItem.id}`}
-              initial={{ rotateY: -86, opacity: 0 }}
-              animate={{ rotateY: 0, opacity: 1 }}
-              exit={{ rotateY: 75, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="h-full w-full"
-            >
-              <MonogramCard
-                id={view.currentItem.id}
-                name={view.currentItem.name}
-                subtitle={view.currentItem.subtitle}
-                tags={view.currentItem.tags}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
-
-      {error !== null && <p role="alert" className="shrink-0 text-center font-mono text-xs text-crimson">{error}</p>}
-
-      {view.forced !== null ? (
-        <div className="flex shrink-0 flex-col gap-1.5">
-          <div className="rounded-lg border border-gold bg-surface px-3 py-1 text-center font-mono text-[11px] font-bold uppercase text-gold">
-            {view.forced.banner}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (view.forced !== null) place(view.forced.bucket);
-            }}
-            className={`min-h-14 w-full rounded-xl px-4 font-display text-lg font-extrabold uppercase ${
-              view.forced.bucket === "keep" ? "bg-emerald text-canvas" : "bg-crimson text-white"
-            }`}
-          >
-            {view.forced.bucket === "keep" ? "Confirm Defend" : "Confirm Attack"}
-          </button>
-        </div>
-      ) : (
-        <div className="grid shrink-0 grid-cols-2 gap-2.5">
-          <button type="button" onClick={() => place("cut")} className="min-h-14 rounded-xl bg-crimson px-4 font-display text-lg font-extrabold uppercase text-white">
-            ATTACK
-          </button>
-          <button type="button" onClick={() => place("keep")} className="min-h-14 rounded-xl bg-emerald px-4 font-display text-lg font-extrabold uppercase text-canvas">
-            DEFEND
-          </button>
-        </div>
-      )}
+      <AttackDefendArena
+        packId={activePack.slug}
+        currentItem={view.currentItem}
+        currentIndex={view.currentIndex}
+        totalItems={view.totalItems}
+        defendItems={view.kept}
+        attackItems={view.cut}
+        defendCount={view.keepCount}
+        attackCount={view.cutCount}
+        capacity={view.keepCapacity}
+        onAssign={place}
+        errorMessage={error}
+      />
     </div>
   );
 }

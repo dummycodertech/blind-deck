@@ -1,13 +1,15 @@
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
-import type { TwoBucketId } from "../engine/types.ts";
+import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import type { TwoBucketId, TwoBucketPublicItem } from "../engine/types.ts";
 import type {
   CollectingRoomView,
   CountdownRoomView,
   RevealRoomView,
 } from "../room-core/types.ts";
-import { MonogramCard } from "./MonogramCard.tsx";
-import { SoundToggle } from "./SoundToggle.tsx";
+import { GameTopBar } from "./game/GameTopBar.tsx";
+import { AttackDefendArena } from "./modes/AttackDefendArena.tsx";
+import { KeepCutDesk } from "./modes/KeepCutDesk.tsx";
+import { EntityBadge } from "./ui/EntityBadge.tsx";
 
 // >>> TYPES
 interface RoomGameProps {
@@ -40,38 +42,65 @@ function useSecondsLeft(phaseEndsAt: number | null, paused: boolean): number | n
 // >>> COMPONENT
 export function RoomGame({ view, onChoice, onLeave }: RoomGameProps) {
   const secondsLeft = useSecondsLeft(view.phaseEndsAt, view.paused);
+  const isAttackDefend = view.config.mode === "attack_defend";
+  const modeLabel = isAttackDefend ? "Attack vs. Defend" : "Keep 5 / Cut 5";
+  const modeColor = isAttackDefend ? "#EF4444" : "#22C55E";
 
-  // Keyboard shortcuts during collecting.
+  // Local client-only history of viewer's own committed cards (never leaks others).
+  const ownHistoryRef = useRef<{
+    kept: TwoBucketPublicItem[];
+    cut: TwoBucketPublicItem[];
+    recordedTurns: Set<number>;
+  }>({ kept: [], cut: [], recordedTurns: new Set<number>() });
+
+  // Reset history on new countdown.
   useEffect(() => {
-    if (view.phase !== "collecting" || view.viewerRole !== "player" || view.viewerLocked || view.paused) {
-      return;
+    if (view.phase === "countdown") {
+      ownHistoryRef.current = {
+        kept: [],
+        cut: [],
+        recordedTurns: new Set<number>(),
+      };
     }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const key = event.key.toLowerCase();
-      if (key === "c" || event.key === "ArrowLeft") {
-        event.preventDefault();
-        onChoice("cut");
-      } else if (key === "k" || event.key === "ArrowRight") {
-        event.preventDefault();
-        onChoice("keep");
+  }, [view.phase]);
+
+  // Capture viewer's own choice when synchronized reveal arrives (handles auto-locks too).
+  useEffect(() => {
+    if (view.phase !== "reveal") return;
+    if (ownHistoryRef.current.recordedTurns.has(view.turn)) return;
+    const ownEntry = view.entries.find((e) => e.playerId === view.viewerId);
+    if (ownEntry === undefined) return;
+    ownHistoryRef.current.recordedTurns.add(view.turn);
+    if (ownEntry.choice === "keep") {
+      ownHistoryRef.current.kept = [...ownHistoryRef.current.kept, view.item];
+    } else {
+      ownHistoryRef.current.cut = [...ownHistoryRef.current.cut, view.item];
+    }
+  }, [view]);
+
+  function handleLocalChoice(bucket: TwoBucketId) {
+    if (view.phase === "collecting" && !ownHistoryRef.current.recordedTurns.has(view.turn)) {
+      ownHistoryRef.current.recordedTurns.add(view.turn);
+      if (bucket === "keep") {
+        ownHistoryRef.current.kept = [...ownHistoryRef.current.kept, view.currentItem];
+      } else {
+        ownHistoryRef.current.cut = [...ownHistoryRef.current.cut, view.currentItem];
       }
     }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [view, onChoice]);
+    onChoice(bucket);
+  }
 
   // >>> COUNTDOWN VIEW
   if (view.phase === "countdown") {
     return (
       <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col items-center justify-center gap-4 overflow-hidden px-4 text-center">
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-gold">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[var(--accent-gold)]">
           {view.config.packTitle}
         </p>
-        <div className="font-tabular font-display text-8xl font-extrabold text-accent">
+        <div className="font-tabular font-display text-8xl font-extrabold text-[var(--accent-brand)]">
           {secondsLeft !== null && secondsLeft > 0 ? secondsLeft : "GO"}
         </div>
-        <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+        <p className="font-mono text-xs uppercase tracking-widest text-[var(--ink-secondary)]">
           {view.totalItems} blind cards incoming
         </p>
       </div>
@@ -85,83 +114,99 @@ export function RoomGame({ view, onChoice, onLeave }: RoomGameProps) {
       .join(". ")}.`;
 
     return (
-      <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
-        <header className="flex shrink-0 items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onLeave}
-            className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-card"
-          >
-            Leave
-          </button>
-          <div className="text-center">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
-              Synchronized Reveal
-            </div>
-            <div className="font-tabular font-mono text-xs font-bold text-card">
-              CARD {view.turn + 1} / {view.totalItems}
-            </div>
-          </div>
-          <SoundToggle />
-        </header>
+      <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+        <GameTopBar
+          modeLabel={modeLabel}
+          modeColor={modeColor}
+          packTitle={view.config.packTitle}
+          currentIndex={view.turn + 1}
+          totalCount={view.totalItems}
+          exitLabel="LEAVE"
+          onExit={onLeave}
+          secondsLeft={secondsLeft}
+        />
 
-        <div className="shrink-0 rounded-xl border border-zinc-800 bg-surface px-3 py-2.5">
-          <p className="font-display text-lg font-extrabold leading-tight text-card">
-            {view.item.name}
-          </p>
-          {view.viewerRoundMatchPercent !== null && (
-            <p className="font-tabular mt-0.5 font-mono text-[11px] text-gold">
-              Round match: {view.viewerRoundMatchPercent}%
-              {view.viewerMatchPercent !== null
-                ? `  |  Overall: ${view.viewerMatchPercent}%`
-                : ""}
-            </p>
-          )}
-        </div>
-
-        {view.viewerForcedBanner !== null && (
-          <div className="shrink-0 rounded-lg border border-gold bg-surface px-3 py-1 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
-            {view.viewerForcedBanner}
-          </div>
-        )}
-
-        <main className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden py-1">
-          {view.entries.map((entry, idx) => (
-            <motion.div
-              key={entry.playerId}
-              initial={{ opacity: 0, rotateX: -70 }}
-              animate={{ opacity: 1, rotateX: 0 }}
-              transition={{ delay: idx * 0.12, duration: 0.3 }}
-              className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-surface px-3 py-2"
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate font-display text-sm font-bold text-card">
-                  {entry.name}
-                </span>
-                {entry.forced && (
-                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-gold">
-                    Forced
-                  </span>
-                )}
+        <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-3 overflow-hidden px-3 py-3 sm:px-5">
+          <div className="card-paper flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5">
+            <EntityBadge
+              name={view.item.name}
+              packId={view.config.packSlug}
+              tags={view.item.tags}
+              accentColor={modeColor}
+              size="sm"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E685F]">
+                Synchronized Reveal
               </div>
-              <span
-                className={`rounded-lg px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider ${
-                  entry.choice === "keep"
-                    ? "bg-emerald text-canvas"
-                    : "bg-crimson text-white"
-                }`}
-              >
-                {entry.choice === "keep" ? "KEEP" : "CUT"}
-              </span>
-            </motion.div>
-          ))}
-        </main>
+              <p className="truncate font-display text-lg font-extrabold leading-tight text-[#161412]">
+                {view.item.name}
+              </p>
+              {view.viewerRoundMatchPercent !== null && (
+                <p className="font-tabular font-mono text-[10px] font-bold text-[#5A544C]">
+                  Round match: {view.viewerRoundMatchPercent}%
+                  {view.viewerMatchPercent !== null
+                    ? `  |  Overall: ${view.viewerMatchPercent}%`
+                    : ""}
+                </p>
+              )}
+            </div>
+          </div>
 
-        <div className="shrink-0 text-center font-mono text-xs text-zinc-400">
-          Next card in{" "}
-          <span className="font-tabular font-bold text-gold">
-            {secondsLeft ?? 0} s
-          </span>
+          {view.viewerForcedBanner !== null && (
+            <div className="shrink-0 rounded-xl border border-[var(--accent-gold)]/60 bg-[var(--bg-surface)] px-3 py-1.5 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--accent-gold)]">
+              {view.viewerForcedBanner}
+            </div>
+          )}
+
+          <main className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto py-0.5">
+            {view.entries.map((entry, idx) => {
+              const isKeepSide = entry.choice === "keep";
+              const label = isAttackDefend
+                ? isKeepSide
+                  ? "DEFEND"
+                  : "ATTACK"
+                : isKeepSide
+                  ? "KEEP"
+                  : "CUT";
+              return (
+                <motion.div
+                  key={entry.playerId}
+                  initial={{ opacity: 0, rotateX: -70 }}
+                  animate={{ opacity: 1, rotateX: 0 }}
+                  transition={{ delay: idx * 0.12, duration: 0.3 }}
+                  className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 shadow-[0_3px_0_#090807]"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-display text-sm font-bold text-[var(--ink-primary)]">
+                      {entry.name}
+                    </span>
+                    {entry.forced && (
+                      <span className="rounded bg-[var(--bg-surface-2)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[var(--accent-gold)]">
+                        Forced
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`rounded-lg px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider ${
+                      isKeepSide
+                        ? "bg-[#22C55E] text-[#161412]"
+                        : "bg-[#EF4444] text-white"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </motion.div>
+              );
+            })}
+          </main>
+
+          <div className="shrink-0 text-center font-mono text-xs text-[var(--ink-secondary)]">
+            Next card in{" "}
+            <span className="font-tabular font-bold text-[var(--accent-gold)]">
+              {secondsLeft ?? 0} s
+            </span>
+          </div>
         </div>
 
         <div aria-live="polite" aria-atomic="true" className="sr-only">
@@ -171,151 +216,98 @@ export function RoomGame({ view, onChoice, onLeave }: RoomGameProps) {
     );
   }
 
-  // >>> COLLECTING VIEW (NO-SCROLL 360x640)
+  // >>> COLLECTING VIEW (ARENA FOR ATTACK/DEFEND, DEALER DESK FOR KEEP/CUT)
   const lockedCount = view.players.filter((p) => p.lockedIn).length;
   const isPlayer = view.viewerRole === "player";
+  const boardDisabled = !isPlayer || view.paused || view.viewerLocked;
+  const lockedMessage = !isPlayer
+    ? "Spectating — waiting for players to lock in"
+    : view.viewerLocked
+      ? view.viewerForced !== null
+        ? `${view.viewerForced.banner} (Auto-locked) — Waiting for room`
+        : "Locked In — Waiting for Room"
+      : null;
+
+  const roomStrip = (
+    <div className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5">
+      <span className="font-tabular shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--ink-secondary)]">
+        Locked {lockedCount}/{view.players.length}
+      </span>
+      {view.players.map((p) => (
+        <span
+          key={p.playerId}
+          className={`max-w-28 shrink-0 truncate rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
+            p.lockedIn
+              ? "bg-[var(--accent-gold)] text-[#161412]"
+              : !p.connected
+                ? "border border-[var(--accent-cut)] text-[var(--accent-cut)]"
+                : "border border-white/12 text-[var(--ink-secondary)]"
+          }`}
+        >
+          {p.name}
+          {!p.connected ? " [OFF]" : ""}
+        </span>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
-      <header className="flex shrink-0 items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onLeave}
-          className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-card"
-        >
-          Leave
-        </button>
-
-        <div className="min-w-0 flex-1 text-center">
-          <div className="truncate font-display text-xs font-bold text-zinc-300">
-            {view.config.packTitle}
-          </div>
-          <div className="font-tabular font-mono text-xs font-bold text-gold">
-            CARD {view.turn + 1} / {view.totalItems}
-            {secondsLeft !== null && !view.paused ? `  |  ${secondsLeft}s` : ""}
-          </div>
-        </div>
-
-        <SoundToggle />
-      </header>
+    <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+      <GameTopBar
+        modeLabel={modeLabel}
+        modeColor={modeColor}
+        packTitle={view.config.packTitle}
+        currentIndex={view.turn + 1}
+        totalCount={view.totalItems}
+        exitLabel="LEAVE"
+        onExit={onLeave}
+        roomLockedCount={lockedCount}
+        roomTotalPlayers={view.players.length}
+        roomDots={view.players}
+        secondsLeft={view.paused ? null : secondsLeft}
+      />
 
       {view.paused && (
         <div
           role="status"
-          className="shrink-0 rounded-lg border border-gold bg-surface px-3 py-1 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-gold"
+          className="shrink-0 border-b border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/12 px-3 py-1 text-center font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-gold)]"
         >
           Paused: waiting for players to reconnect
         </div>
       )}
 
-      {/* >>> LOCK-IN STATUS STRIP (NEVER SHOWS CHOICES) */}
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-xl border border-zinc-800 bg-surface px-2.5 py-2">
-        <span className="font-tabular mr-1 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-          Locked {lockedCount}/{view.players.length}
-        </span>
-        {view.players.map((p) => (
-          <span
-            key={p.playerId}
-            className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
-              p.lockedIn
-                ? "bg-gold text-canvas"
-                : !p.connected
-                  ? "border border-crimson text-crimson"
-                  : "border border-zinc-700 text-zinc-400"
-            }`}
-          >
-            {p.name.slice(0, 6)}
-            {p.lockedIn ? " [OK]" : !p.connected ? " [OFF]" : ""}
-          </span>
-        ))}
-      </div>
-
-      {/* >>> VIEWER COUNTERS */}
-      {isPlayer && (
-        <div className="grid shrink-0 grid-cols-2 gap-2">
-          <div className="flex min-h-10 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3">
-            <span className="font-mono text-xs font-bold text-crimson">CUT</span>
-            <span className="font-tabular font-mono text-xs font-bold text-card">
-              {view.viewerCutCount} / 5
-            </span>
-          </div>
-          <div className="flex min-h-10 items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3">
-            <span className="font-mono text-xs font-bold text-emerald">KEEP</span>
-            <span className="font-tabular font-mono text-xs font-bold text-card">
-              {view.viewerKeepCount} / 5
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* >>> CARD STAGE */}
-      <main
-        className="relative flex min-h-0 flex-1 items-center justify-center py-0.5"
-        style={{ perspective: "1000px" }}
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${view.turn}-${view.currentItem.id}`}
-            initial={{ rotateY: -86, opacity: 0, scale: 0.96 }}
-            animate={{
-              rotateY: 0,
-              opacity: 1,
-              scale: 1,
-              transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
-            }}
-            exit={{
-              rotateY: 75,
-              opacity: 0,
-              scale: 0.94,
-              transition: { duration: 0.16, ease: "easeIn" },
-            }}
-            className="backface-hidden h-full w-full"
-          >
-            <MonogramCard
-              id={view.currentItem.id}
-              name={view.currentItem.name}
-              subtitle={view.currentItem.subtitle}
-              tags={view.currentItem.tags}
-            />
-          </motion.div>
-        </AnimatePresence>
-      </main>
-
-      {/* >>> CONTROLS */}
-      {!isPlayer ? (
-        <div className="shrink-0 rounded-xl border border-zinc-800 bg-surface px-4 py-3 text-center font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
-          Spectating — waiting for players to lock in
-        </div>
-      ) : view.viewerLocked ? (
-        <div className="flex shrink-0 flex-col gap-1.5">
-          {view.viewerForced !== null && (
-            <div className="rounded-lg border border-gold bg-surface px-3 py-1 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
-              {view.viewerForced.banner} (Auto-locked)
-            </div>
-          )}
-          <div className="flex min-h-14 items-center justify-center rounded-xl border border-gold bg-surface px-4 font-display text-base font-extrabold uppercase tracking-wide text-gold">
-            Locked In — Waiting for Room
-          </div>
-        </div>
+      {isAttackDefend ? (
+        <AttackDefendArena
+          packId={view.config.packSlug}
+          currentItem={view.currentItem}
+          currentIndex={view.turn}
+          totalItems={view.totalItems}
+          defendItems={ownHistoryRef.current.kept}
+          attackItems={ownHistoryRef.current.cut}
+          defendCount={view.viewerKeepCount}
+          attackCount={view.viewerCutCount}
+          onAssign={handleLocalChoice}
+          disabled={boardDisabled}
+          lockedMessage={lockedMessage}
+          roomStrip={roomStrip}
+        />
       ) : (
-        <div className="grid shrink-0 grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            disabled={view.paused}
-            onClick={() => onChoice("cut")}
-            className="min-h-14 rounded-xl bg-crimson px-4 font-display text-lg font-extrabold uppercase tracking-wide text-white active:scale-[0.98] disabled:opacity-40"
-          >
-            CUT
-          </button>
-          <button
-            type="button"
-            disabled={view.paused}
-            onClick={() => onChoice("keep")}
-            className="min-h-14 rounded-xl bg-emerald px-4 font-display text-lg font-extrabold uppercase tracking-wide text-canvas active:scale-[0.98] disabled:opacity-40"
-          >
-            KEEP
-          </button>
-        </div>
+        <KeepCutDesk
+          packId={view.config.packSlug}
+          currentItem={view.currentItem}
+          currentIndex={view.turn}
+          totalItems={view.totalItems}
+          keptItems={ownHistoryRef.current.kept}
+          cutItems={ownHistoryRef.current.cut}
+          keepCount={view.viewerKeepCount}
+          cutCount={view.viewerCutCount}
+          forcedBucket={view.viewerForced?.bucket ?? null}
+          forcedBanner={view.viewerForced?.banner ?? null}
+          onPlace={handleLocalChoice}
+          disabled={boardDisabled}
+          lockedMessage={lockedMessage}
+          roomStrip={roomStrip}
+        />
       )}
 
       <div aria-live="polite" aria-atomic="true" className="sr-only">
