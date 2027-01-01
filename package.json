@@ -14,6 +14,10 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "validate:packs": "node scripts/validate-packs.ts",
+    "catalog:export": "node scripts/export-catalog.ts",
+    "search:embeddings": "npm run catalog:export && node scripts/build-embeddings.mjs",
+    "images:fetch": "npm run catalog:export && uv run scripts/fetch_pack_images.py",
+    "images:smoke": "npm run catalog:export && uv run scripts/fetch_pack_images.py --pack ipl-legends,iconic-pokemon,indian-street-food --limit 5",
     "room-server": "node adapters/node/server.ts"
   },
   "dependencies": {

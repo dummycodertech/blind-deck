@@ -7,9 +7,18 @@ interface PackEmbeddingEntry {
   vector: number[];
 }
 
+interface RawPackEntry {
+  id?: unknown;
+  packId?: unknown;
+  vector?: unknown;
+}
+
 interface EmbeddingsPayload {
   model?: string;
-  embeddings: PackEmbeddingEntry[];
+  dimensions?: number;
+  generatedAt?: string;
+  packs?: RawPackEntry[];
+  embeddings?: RawPackEntry[];
 }
 
 type WorkerRequest =
@@ -59,20 +68,28 @@ async function fetchEmbeddings(): Promise<PackEmbeddingEntry[] | null> {
     if (!contentType.includes("json")) {
       return null;
     }
-    const payload = (await response.json()) as Partial<EmbeddingsPayload> | null;
-    if (
-      payload === null ||
-      !Array.isArray(payload.embeddings) ||
-      payload.embeddings.length === 0
-    ) {
+    const payload = (await response.json()) as EmbeddingsPayload | null;
+    const rawList = Array.isArray(payload?.packs)
+      ? payload.packs
+      : Array.isArray(payload?.embeddings)
+        ? payload.embeddings
+        : [];
+    if (rawList.length === 0) {
       return null;
     }
-    return payload.embeddings.filter(
-      (entry): entry is PackEmbeddingEntry =>
-        typeof entry.packId === "string" &&
-        Array.isArray(entry.vector) &&
-        entry.vector.length > 0,
-    );
+    const entries: PackEmbeddingEntry[] = [];
+    for (const raw of rawList) {
+      const id =
+        typeof raw.id === "string"
+          ? raw.id
+          : typeof raw.packId === "string"
+            ? raw.packId
+            : null;
+      if (id !== null && Array.isArray(raw.vector) && raw.vector.length > 0) {
+        entries.push({ packId: id, vector: raw.vector as number[] });
+      }
+    }
+    return entries.length > 0 ? entries : null;
   } catch {
     return null;
   }

@@ -26,3 +26,8 @@ desktop.ini
 *.swo
 
 .vercel
+
+# >>> ASSET PIPELINE ARTIFACTS
+scripts/.catalog-export.json
+scripts/image-audit.html
+scripts/.missing-images.json
