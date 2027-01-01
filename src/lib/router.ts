@@ -1,10 +1,16 @@
 import { RoomCodeSchema } from "../protocol/messages.ts";
-import { parseKeepCutUrl, type KeepCutUrlParams } from "./seed.ts";
+import {
+  parseAuctionUrl,
+  parseKeepCutUrl,
+  type AuctionUrlParams,
+  type KeepCutUrlParams,
+} from "./seed.ts";
 
 // >>> ROUTE TYPES
 export type AppRoute =
   | { name: "home" }
   | { name: "keep_cut"; params: KeepCutUrlParams }
+  | { name: "auction"; params: AuctionUrlParams }
   | { name: "room"; code: string }
   | { name: "daily" }
   | { name: "pass_and_play" }
@@ -27,6 +33,12 @@ export function parseRoute(pathname: string, search: string): AppRoute {
     return {
       name: "keep_cut",
       params: parseKeepCutUrl(search),
+    };
+  }
+  if (normalized === "/play/auction") {
+    return {
+      name: "auction",
+      params: parseAuctionUrl(search),
     };
   }
   if (normalized === "/daily") {

@@ -72,3 +72,40 @@ export function hasPackVersionMismatch(
 ): boolean {
   return requestedVersion !== null && requestedVersion !== loadedVersion;
 }
+
+// >>> AUCTION URL HELPERS
+export interface AuctionUrlParams extends KeepCutUrlParams {
+  bidding: "open" | "sealed";
+  fast: boolean;
+}
+
+export function buildAuctionUrl(
+  slug: string,
+  version: number,
+  seed: string,
+  options?: { bidding?: "open" | "sealed"; fast?: boolean; origin?: string },
+): string {
+  const params = new URLSearchParams();
+  params.set("pack", slug);
+  params.set("v", String(version));
+  params.set("seed", seed);
+  if (options?.bidding === "sealed") {
+    params.set("bidding", "sealed");
+  }
+  if (options?.fast === true) {
+    params.set("fast", "1");
+  }
+  const path = `/play/auction?${params.toString()}`;
+  const origin = options?.origin;
+  return origin !== undefined && origin.length > 0
+    ? `${origin.replace(/\/+$/, "")}${path}`
+    : path;
+}
+
+export function parseAuctionUrl(search: string): AuctionUrlParams {
+  const base = parseKeepCutUrl(search);
+  const params = new URLSearchParams(search);
+  const bidding = params.get("bidding") === "sealed" ? "sealed" : "open";
+  const fast = params.get("fast") === "1";
+  return { ...base, bidding, fast };
+}

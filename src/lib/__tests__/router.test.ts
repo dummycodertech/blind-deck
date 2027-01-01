@@ -46,10 +46,25 @@ describe("parseRoute", () => {
     expect(parseRoute("/pass-and-play/", "")).toEqual({ name: "pass_and_play" });
   });
 
+  it("parses /play/auction with bidding and fast flags", () => {
+    expect(
+      parseRoute("/play/auction", "?pack=ipl-legends&v=2&seed=AUCTION1&bidding=sealed&fast=1"),
+    ).toEqual({
+      name: "auction",
+      params: {
+        pack: "ipl-legends",
+        version: 2,
+        seed: "AUCTION1",
+        bidding: "sealed",
+        fast: true,
+      },
+    });
+  });
+
   it("maps unknown paths to not_found", () => {
-    expect(parseRoute("/play/auction", "")).toEqual({
+    expect(parseRoute("/play/unknown", "")).toEqual({
       name: "not_found",
-      pathname: "/play/auction",
+      pathname: "/play/unknown",
     });
   });
 });

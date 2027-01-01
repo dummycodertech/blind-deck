@@ -1,5 +1,5 @@
 // >>> TYPES
-export type SoundCue = "flip" | "lock" | "forced";
+export type SoundCue = "flip" | "lock" | "outbid" | "forced";
 
 // >>> AUDIO CONTEXT MANAGEMENT
 let audioCtx: AudioContext | null = null;
@@ -70,6 +70,9 @@ export function playCue(cue: SoundCue, enabled: boolean): void {
     } else if (cue === "lock") {
       playTone(ctx, 420, 620, 0.08, 0.1, "square");
       playTone(ctx, 640, 880, 0.1, 0.08, "triangle", 0.055);
+    } else if (cue === "outbid") {
+      playTone(ctx, 560, 320, 0.08, 0.09, "square");
+      playTone(ctx, 420, 260, 0.12, 0.09, "sawtooth", 0.06);
     } else if (cue === "forced") {
       playTone(ctx, 220, 165, 0.14, 0.11, "sawtooth");
       playTone(ctx, 190, 130, 0.16, 0.09, "sawtooth", 0.11);
