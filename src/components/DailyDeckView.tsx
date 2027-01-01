@@ -20,9 +20,9 @@ import { playCue, vibrate } from "../lib/sound.ts";
 import type { EntityPoolPack, PackIndexEntry } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
 import { KeepCutGame } from "./KeepCutGame.tsx";
-import { MonogramCard } from "./MonogramCard.tsx";
-import { ShareCardModal } from "./ShareCardModal.tsx";
+import { ResultSharePoster } from "./share/ResultSharePoster.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
+import { EntityBadge } from "./ui/EntityBadge.tsx";
 
 // >>> TYPES
 interface DailyDeckViewProps {
@@ -43,7 +43,6 @@ export function DailyDeckView({ packs, onHome }: DailyDeckViewProps) {
   const [choices, setChoices] = useState<TwoBucketId[]>([]);
   const [lastActionError, setLastActionError] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     if (packs.length === 0) {
@@ -236,108 +235,94 @@ export function DailyDeckView({ packs, onHome }: DailyDeckViewProps) {
   );
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-4">
+    <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-5 px-4 pb-10 pt-4">
       <header className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onHome}
-          className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase tracking-wider text-card"
+          className="btn-tactile-sm flex h-10 items-center rounded-xl bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)]"
         >
           &lt; Hub
         </button>
         <div className="text-center">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
+          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5C438]">
             Daily Deck ({dailyDate})
           </div>
-          <h1 className="font-display text-xl font-extrabold text-card">
+          <h1 className="font-display text-xl font-extrabold text-[var(--ink-primary)]">
             {activePack.title}
           </h1>
         </div>
         <SoundToggle />
       </header>
 
-      <section className="rounded-2xl border border-gold/70 bg-surface p-4">
-        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
-          Locked for today
-        </p>
-        <input
-          ref={copyInputRef}
-          type="text"
-          readOnly
-          aria-label="Daily result text"
-          value={dailyText}
-          onFocus={(event) => event.currentTarget.select()}
-          className="font-tabular mt-2 min-h-12 w-full rounded-xl border border-zinc-700 bg-canvas px-3 font-mono text-xs font-bold text-card"
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr] lg:items-start">
+        <ResultSharePoster
+          packTitle={activePack.title}
+          packId={activePack.slug}
+          seed={dailyDate}
+          shareUrl={shareUrl}
+          subtitle={`DAILY ${dailyDate}`}
+          model={{ kind: "keep_cut", summary: view.summary, dailyDate }}
+          onSwitchMode={onHome}
         />
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => void handleCopyDaily(dailyText)}
-            className="min-h-12 rounded-xl bg-accent px-3 font-display text-sm font-extrabold uppercase text-canvas"
-          >
-            Copy Result
-          </button>
-          <button
-            type="button"
-            onClick={() => setShareOpen(true)}
-            className="min-h-12 rounded-xl bg-gold px-3 font-display text-sm font-bold text-canvas"
-          >
-            Share Card
-          </button>
+
+        <div className="flex flex-col gap-4">
+          <section className="rounded-2xl border border-[#F5C438]/50 bg-[var(--bg-surface)] p-4">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#F5C438]">
+              Locked For Today (Share Text)
+            </p>
+            <input
+              ref={copyInputRef}
+              type="text"
+              readOnly
+              aria-label="Daily result text"
+              value={dailyText}
+              onFocus={(event) => event.currentTarget.select()}
+              className="font-tabular mt-2 min-h-11 w-full rounded-xl border border-white/12 bg-[var(--bg-canvas)] px-3 font-mono text-xs font-bold text-[var(--ink-primary)]"
+            />
+            <button
+              type="button"
+              onClick={() => void handleCopyDaily(dailyText)}
+              className="btn-tactile mt-2.5 min-h-11 w-full rounded-xl bg-[#F5C438] px-3 font-display text-sm font-extrabold uppercase text-[#161412]"
+            >
+              Copy Daily Text
+            </button>
+            {copyStatus !== null && (
+              <p aria-live="polite" className="mt-1.5 text-center font-mono text-xs text-[#F5C438]">
+                {copyStatus}
+              </p>
+            )}
+          </section>
+
+          {[
+            { heading: "Kept (5)", items: view.summary.kept, color: "#22C55E", strike: false },
+            { heading: "Missed (5)", items: view.summary.cut, color: "#EF4444", strike: true },
+          ].map((group) => (
+            <section
+              key={group.heading}
+              className="flex flex-col gap-2 rounded-2xl border bg-[#161412] p-3.5"
+              style={{ borderColor: `${group.color}40` }}
+            >
+              <h2 className="font-mono text-xs font-bold uppercase tracking-[0.14em]" style={{ color: group.color }}>
+                {group.heading}
+              </h2>
+              {group.items.map((item) => (
+                <div
+                  key={item.id}
+                  className={`flex items-center gap-2.5 rounded-xl border p-2 ${
+                    item.sabotage === true ? "border-[#EF4444] bg-[#EF4444]/14" : "border-white/10 bg-[#24211E]"
+                  } ${group.strike ? "opacity-75" : ""}`}
+                >
+                  <EntityBadge name={item.name} packId={activePack.slug} tags={item.tags} accentColor={item.sabotage === true ? "#EF4444" : group.color} size="xs" />
+                  <span className={`truncate font-display text-sm font-extrabold text-[#F5F0E6] ${group.strike ? "line-through" : ""}`}>
+                    {item.name}
+                  </span>
+                </div>
+              ))}
+            </section>
+          ))}
         </div>
-        {copyStatus !== null && (
-          <p aria-live="polite" className="mt-1.5 text-center font-mono text-xs text-gold">
-            {copyStatus}
-          </p>
-        )}
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald">
-          Kept (5)
-        </h2>
-        {view.summary.kept.map((item) => (
-          <MonogramCard
-            key={item.id}
-            id={item.id}
-            name={item.name}
-            subtitle={item.subtitle}
-            tags={item.tags}
-            compact
-            highlight={item.sabotage === true ? "trap" : "keep"}
-          />
-        ))}
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-crimson">
-          Missed (5)
-        </h2>
-        {view.summary.cut.map((item) => (
-          <MonogramCard
-            key={item.id}
-            id={item.id}
-            name={item.name}
-            subtitle={item.subtitle}
-            tags={item.tags}
-            compact
-            highlight={item.sabotage === true ? "trap" : "cut"}
-          />
-        ))}
-      </section>
-
-      {shareOpen && (
-        <ShareCardModal
-          data={{
-            packTitle: `Daily ${dailyDate} - ${activePack.title}`,
-            packBasis: view.summary.basis,
-            seed: dailyDate,
-            shareUrl,
-            summary: view.summary,
-          }}
-          onClose={() => setShareOpen(false)}
-        />
-      )}
+      </div>
     </div>
   );
 }

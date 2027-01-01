@@ -9,6 +9,8 @@ import type {
 import { MODE_VISUAL_META } from "../styles/palette.ts";
 import { GameTopBar } from "./game/GameTopBar.tsx";
 import { BlindRankingBoard } from "./modes/BlindRankingBoard.tsx";
+import { BudgetBuilderMarket } from "./modes/BudgetBuilderMarket.tsx";
+import { PickACaseVault } from "./modes/PickACaseVault.tsx";
 import { TierListBoard } from "./modes/TierListBoard.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
@@ -286,163 +288,124 @@ export function RoomPhase4Game({
     );
   }
 
-  return (
-    <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
-      <header className="flex shrink-0 items-center justify-between gap-2">
-        <button type="button" onClick={onLeave} className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase text-card">
-          Leave
-        </button>
-        <div className="min-w-0 flex-1 text-center">
-          <div className="truncate font-display text-xs font-bold text-zinc-300">{view.config.packTitle}</div>
-          <div className="font-tabular font-mono text-xs font-bold text-gold">
-            {view.turn + 1} / {view.totalItems}
-            {secondsLeft !== null && !view.paused ? `  |  ${secondsLeft}s` : ""}
-          </div>
-        </div>
-        <SoundToggle />
-      </header>
-
-      {view.paused && (
-        <div role="status" className="shrink-0 rounded-lg border border-gold bg-surface px-3 py-1 text-center font-mono text-[10px] font-bold uppercase text-gold">
-          Paused: waiting for players to reconnect
-        </div>
-      )}
-
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-xl border border-zinc-800 bg-surface px-2.5 py-1.5">
-        <span className="font-tabular mr-1 font-mono text-[10px] font-bold text-zinc-400">
-          Locked {lockedCount}/{view.players.length}
+  // Room status strip shared across Pick A Case and Budget Builder collecting screens
+  const modeDef = getModeDef(view.config.mode);
+  const modeMeta = MODE_VISUAL_META[view.config.mode];
+  const sharedRoomStrip = (
+    <div className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5">
+      <span className="font-tabular shrink-0 font-mono text-[10px] font-bold uppercase text-[var(--ink-secondary)]">
+        Locked {lockedCount}/{view.players.length}
+      </span>
+      {view.players.map((p) => (
+        <span
+          key={p.playerId}
+          className={`max-w-28 shrink-0 truncate rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
+            p.lockedIn
+              ? "bg-[var(--accent-gold)] text-[#161412]"
+              : !p.connected
+                ? "border border-[var(--accent-cut)] text-[var(--accent-cut)]"
+                : "border border-white/12 text-[var(--ink-secondary)]"
+          }`}
+        >
+          {p.name}
         </span>
-        {view.players.map((p) => (
-          <span
-            key={p.playerId}
-            className={`max-w-28 truncate rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
-              p.lockedIn
-                ? "bg-gold text-canvas"
-                : !p.connected
-                  ? "border border-crimson text-crimson"
-                  : "border border-zinc-700 text-zinc-400"
-            }`}
-          >
-            {p.name}
-          </span>
-        ))}
-      </div>
-
-      {/* >>> BRIEFCASE MODE */}
-      {view.briefcase !== undefined && (
-        <>
-          <div className="shrink-0 text-center font-mono text-xs text-zinc-300">
-            {view.briefcase.currentLabel} —{" "}
-            {view.viewerLocked
-              ? "Case locked! Waiting for room..."
-              : view.briefcase.openedCaseIndex === null
-                ? "Open 1 closed case"
-                : `Case ${view.briefcase.openedCaseIndex + 1} open — Lock or Swap`}
-          </div>
-          <main className="grid min-h-0 flex-1 grid-cols-2 gap-2 py-0.5">
-            {view.briefcase.cases.map((c) => {
-              const isOpen = c.status === "opened";
-              return (
-                <button
-                  key={c.caseIndex}
-                  type="button"
-                  disabled={!isPlayer || view.paused || view.viewerLocked || isOpen}
-                  onClick={() =>
-                    onAction(
-                      view.turn,
-                      view.briefcase?.openedCaseIndex === null
-                        ? { type: "openCase", caseIndex: c.caseIndex }
-                        : { type: "swapCase", caseIndex: c.caseIndex },
-                    )
-                  }
-                  className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 text-center ${
-                    isOpen ? "border-gold bg-card text-[#151515]" : "border-zinc-700 bg-surface text-card"
-                  }`}
-                >
-                  <span className="font-tabular font-mono text-[10px] font-bold text-gold">
-                    {isOpen ? `OPEN #${c.caseNumber}` : `CASE ${c.caseNumber}`}
-                  </span>
-                  <span className="mt-1 font-display text-sm font-extrabold leading-tight">
-                    {isOpen && c.item !== null
-                      ? c.item.name
-                      : view.briefcase?.openedCaseIndex !== null
-                        ? "Tap to Swap"
-                        : "Tap to Open"}
-                  </span>
-                </button>
-              );
-            })}
-          </main>
-          {isPlayer && !view.viewerLocked && view.briefcase.openedCaseIndex !== null && (
-            <button
-              type="button"
-              disabled={view.paused}
-              onClick={() => onAction(view.turn, { type: "lockCase" })}
-              className="min-h-14 shrink-0 w-full rounded-xl bg-emerald px-4 font-display text-base font-extrabold uppercase text-canvas"
-            >
-              Lock Case {view.briefcase.openedCaseIndex + 1}
-            </button>
-          )}
-        </>
-      )}
-
-      {/* >>> BUDGET MODE */}
-      {view.budget !== undefined && (
-        <>
-          <div className="grid shrink-0 grid-cols-2 gap-2">
-            <div className="rounded-xl border border-zinc-800 bg-surface px-3 py-1">
-              <span className="font-mono text-[10px] uppercase text-zinc-400">Wallet</span>
-              <div className="font-tabular font-mono text-lg font-bold text-emerald">
-                ${view.budget.wallet}
-              </div>
-            </div>
-            <div className="rounded-xl border border-zinc-800 bg-surface px-3 py-1">
-              <span className="font-mono text-[10px] uppercase text-zinc-400">Max This Level</span>
-              <div className="font-tabular font-mono text-lg font-bold text-gold">
-                ${view.budget.maxAffordable}
-              </div>
-            </div>
-          </div>
-
-          {!isPlayer ? (
-            <div className="flex flex-1 items-center justify-center rounded-xl border border-zinc-800 bg-surface font-mono text-xs uppercase text-zinc-400">
-              Spectating — {view.budget.currentLabel}
-            </div>
-          ) : view.viewerLocked ? (
-            <div className="flex flex-1 items-center justify-center rounded-xl border border-gold bg-surface font-mono text-xs font-bold uppercase text-gold">
-              Choice Locked — Waiting for Room
-            </div>
-          ) : (
-            <main className="flex min-h-0 flex-1 flex-col gap-1.5 py-0.5">
-              {view.budget.options.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  disabled={view.paused || !opt.affordable}
-                  onClick={() => onAction(view.turn, { type: "buyOption", optionId: opt.id })}
-                  className={`flex min-h-12 flex-1 items-center justify-between gap-2 rounded-xl border px-3 text-left ${
-                    opt.affordable
-                      ? "border-zinc-700 bg-card text-[#151515]"
-                      : "border-zinc-800 bg-surface text-zinc-500 opacity-60"
-                  }`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-display text-sm font-extrabold">{opt.name}</div>
-                    {!opt.affordable && opt.disabledLabel !== null && (
-                      <div className="font-mono text-[9px] font-bold uppercase text-crimson">
-                        {opt.disabledLabel}
-                      </div>
-                    )}
-                  </div>
-                  <span className="font-tabular shrink-0 rounded-lg bg-canvas px-2.5 py-1.5 font-mono text-xs font-bold text-gold">
-                    ${opt.cost}
-                  </span>
-                </button>
-              ))}
-            </main>
-          )}
-        </>
-      )}
+      ))}
     </div>
   );
+
+  // >>> BRIEFCASE MODE (METALLIC VAULT)
+  if (view.briefcase !== undefined) {
+    return (
+      <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+        <GameTopBar
+          modeLabel={modeDef.label}
+          modeColor="#38BDF8"
+          packTitle={view.config.packTitle}
+          currentIndex={view.turn + 1}
+          totalCount={view.totalItems}
+          progressLabel="ROUND"
+          exitLabel="LEAVE"
+          onExit={onLeave}
+          roomLockedCount={lockedCount}
+          roomTotalPlayers={view.players.length}
+          roomDots={view.players}
+          secondsLeft={view.paused ? null : secondsLeft}
+        />
+        {view.paused && (
+          <div role="status" className="shrink-0 border-b border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/12 px-3 py-1 text-center font-mono text-[10px] font-bold uppercase text-[var(--accent-gold)]">
+            Paused: waiting for players to reconnect
+          </div>
+        )}
+        <PickACaseVault
+          packId={view.config.packSlug}
+          roundIndex={view.turn}
+          totalRounds={view.totalItems}
+          currentLabel={view.briefcase.currentLabel ?? ""}
+          cases={view.briefcase.cases}
+          openedCaseIndex={view.briefcase.openedCaseIndex}
+          disabled={!isPlayer || view.paused || view.viewerLocked}
+          lockedMessage={
+            !isPlayer
+              ? "Spectating"
+              : view.viewerLocked
+                ? "Case locked! Waiting for room..."
+                : null
+          }
+          roomStrip={sharedRoomStrip}
+          onOpenCase={(caseIndex) => onAction(view.turn, { type: "openCase", caseIndex })}
+          onSwapCase={(caseIndex) => onAction(view.turn, { type: "swapCase", caseIndex })}
+          onLockCase={() => onAction(view.turn, { type: "lockCase" })}
+        />
+      </div>
+    );
+  }
+
+  // >>> BUDGET MODE (MARKET SHELF)
+  if (view.budget !== undefined) {
+    return (
+      <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+        <GameTopBar
+          modeLabel={modeDef.label}
+          modeColor={modeMeta.accent}
+          packTitle={view.config.packTitle}
+          currentIndex={view.turn + 1}
+          totalCount={view.totalItems}
+          progressLabel="LEVEL"
+          exitLabel="LEAVE"
+          onExit={onLeave}
+          roomLockedCount={lockedCount}
+          roomTotalPlayers={view.players.length}
+          roomDots={view.players}
+          secondsLeft={view.paused ? null : secondsLeft}
+        />
+        {view.paused && (
+          <div role="status" className="shrink-0 border-b border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/12 px-3 py-1 text-center font-mono text-[10px] font-bold uppercase text-[var(--accent-gold)]">
+            Paused: waiting for players to reconnect
+          </div>
+        )}
+        <BudgetBuilderMarket
+          packId={view.config.packSlug}
+          startingBudget={view.config.budgetLimit ?? 15}
+          wallet={view.budget.wallet}
+          maxAffordable={view.budget.maxAffordable}
+          currentLevelIndex={view.turn}
+          totalLevels={view.totalItems}
+          currentLabel={view.budget.currentLabel ?? ""}
+          options={view.budget.options}
+          disabled={!isPlayer || view.paused || view.viewerLocked}
+          lockedMessage={
+            !isPlayer
+              ? "Spectating"
+              : view.viewerLocked
+                ? "Choice locked — Waiting for room"
+                : null
+          }
+          roomStrip={sharedRoomStrip}
+          onBuy={(optionId) => onAction(view.turn, { type: "buyOption", optionId })}
+        />
+      </div>
+    );
+  }
+
+  return null;
 }

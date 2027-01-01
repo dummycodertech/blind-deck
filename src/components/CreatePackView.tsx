@@ -23,6 +23,56 @@ import type {
   SlotOption,
 } from "../schemas/pack.ts";
 import { SoundToggle } from "./SoundToggle.tsx";
+import { EntityBadge } from "./ui/EntityBadge.tsx";
+
+const THEME_MOTIFS = [
+  { key: "emblem", label: "Classic" },
+  { key: "ipl-sports", label: "Sports" },
+  { key: "anime-manga", label: "Anime" },
+  { key: "fast-food-diner", label: "Diner" },
+  { key: "superhero-comic", label: "Comic" },
+  { key: "movies-cinema", label: "Cinema" },
+] as const;
+
+function parseRichBulkLines(raw: string, existingIds: readonly string[]): EntityItem[] {
+  const taken = new Set<string>(existingIds);
+  const out: EntityItem[] = [];
+  const lines = raw.split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) continue;
+    if (!trimmed.includes("|")) {
+      const simple = parseBulkLinesToItems(trimmed, Array.from(taken));
+      for (const item of simple) {
+        taken.add(item.id);
+        out.push(item);
+      }
+      continue;
+    }
+    const parts = trimmed.split("|").map((p) => p.trim());
+    const name = (parts[0] ?? "").slice(0, 60);
+    if (name.length === 0) continue;
+    const subtitle = parts[1] !== undefined && parts[1].length > 0 ? parts[1].slice(0, 120) : undefined;
+    const tags =
+      parts[2] !== undefined && parts[2].length > 0
+        ? parts[2]
+            .split(",")
+            .map((t) => t.trim().slice(0, 20))
+            .filter((t) => t.length > 0)
+            .slice(0, 3)
+        : [];
+    const id = slugifyIdentifier(name, "item", Array.from(taken));
+    taken.add(id);
+    out.push({
+      id,
+      name,
+      ...(subtitle !== undefined ? { subtitle } : {}),
+      tier: 3,
+      tags,
+    });
+  }
+  return out;
+}
 
 // >>> TYPES
 interface CreatePackViewProps {
@@ -89,6 +139,8 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
   const [shareWarning, setShareWarning] = useState(false);
   const [pasteJson, setPasteJson] = useState("");
   const [showPasteImport, setShowPasteImport] = useState(false);
+  const [themeMotifKey, setThemeMotifKey] = useState<string>("emblem");
+  const [editorTab, setEditorTab] = useState<"editor" | "bulk">("bulk");
 
   const serverUrl = getRoomServerUrl();
   const [aiTopic, setAiTopic] = useState("");
@@ -232,7 +284,7 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
   }, []);
 
   function handleBulkAdd() {
-    const added = parseBulkLinesToItems(
+    const added = parseRichBulkLines(
       bulkText,
       items.map((item) => item.id),
     );
@@ -242,6 +294,7 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
     }
     setItems((prev) => [...prev, ...added].slice(0, 100));
     setBulkText("");
+    setEditorTab("editor");
     setStatus(`Added ${added.length} item(s). Tap T1-T5 or TRAP on each row.`);
   }
 
@@ -386,27 +439,44 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
     );
   }
 
+  const previewItem =
+    modeType === "entity_pool" && items[0] !== undefined
+      ? {
+          name: items[0].name,
+          subtitle: items[0].subtitle ?? "First card in your custom deck",
+          tags: items[0].tags.length > 0 ? items[0].tags : [basis.toUpperCase()],
+        }
+      : {
+          name: title.trim() || "Untitled Deck",
+          subtitle: description.trim() || "Private blind deck for friends.",
+          tags: [basis.toUpperCase(), modeType === "entity_pool" ? "POOL" : "BLUEPRINT"],
+        };
+  const previewPackId = `${themeMotifKey}:${slugifyIdentifier(title, "custom-pack")}`;
+
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-10 pt-4">
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-4 pb-12 pt-4 sm:px-6">
       {/* >>> HEADER */}
       <header className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onHome}
-          className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase text-card"
+          className="btn-tactile-sm flex h-10 items-center rounded-xl bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--ink-secondary)]"
         >
           &lt; Hub
         </button>
         <div className="text-center">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
-            Private Creative Mode
+          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-gold)]">
+            Live Card Studio
           </div>
-          <h1 className="font-display text-xl font-extrabold text-card">
+          <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[var(--ink-primary)]">
             Create Pack
           </h1>
         </div>
         <SoundToggle />
       </header>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4">
 
       {/* >>> AI PACK GENERATOR (SERVER-CONFIGURED ONLY) */}
       {serverUrl !== null && (
@@ -523,9 +593,31 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
           aria-label="Pack description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Short description (max 140 chars)"
+          placeholder="Short hook (max 140 chars)"
           className="min-h-12 w-full rounded-xl border border-zinc-700 bg-canvas px-3 text-sm text-card"
         />
+
+        <div>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            Badge Theme Motif (Preview)
+          </span>
+          <div className="no-scrollbar mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5">
+            {THEME_MOTIFS.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => setThemeMotifKey(m.key)}
+                className={`h-9 shrink-0 rounded-lg border px-2.5 font-mono text-[10px] font-bold uppercase ${
+                  themeMotifKey === m.key
+                    ? "border-gold bg-gold text-canvas"
+                    : "border-zinc-700 bg-canvas text-zinc-300"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="grid grid-cols-2 gap-2">
           {(["taste", "objective"] as const).map((b) => (
@@ -563,30 +655,53 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
       {/* >>> ENTITY POOL BUILDER */}
       {modeType === "entity_pool" && (
         <section className="flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-surface p-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">
-              Bulk Paste Items (10-100)
-            </h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex rounded-xl border border-white/10 bg-canvas p-1">
+              <button
+                type="button"
+                onClick={() => setEditorTab("bulk")}
+                className={`rounded-lg px-3 py-1 font-mono text-[10px] font-bold uppercase ${
+                  editorTab === "bulk" ? "bg-accent text-canvas" : "text-zinc-400"
+                }`}
+              >
+                Bulk Paste
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditorTab("editor")}
+                className={`rounded-lg px-3 py-1 font-mono text-[10px] font-bold uppercase ${
+                  editorTab === "editor" ? "bg-accent text-canvas" : "text-zinc-400"
+                }`}
+              >
+                Items ({items.length})
+              </button>
+            </div>
             <span className="font-tabular font-mono text-xs font-bold text-gold">
               {items.length} / 100
             </span>
           </div>
-          <textarea
-            rows={4}
-            aria-label="Bulk paste items, one per line"
-            value={bulkText}
-            onChange={(e) => setBulkText(e.target.value)}
-            placeholder={"One item per line...\nItem One\nItem Two"}
-            className="w-full rounded-xl border border-zinc-700 bg-canvas p-3 text-sm text-card placeholder:text-zinc-600"
-          />
-          <button
-            type="button"
-            onClick={handleBulkAdd}
-            className="min-h-12 w-full rounded-xl bg-emerald px-4 font-display text-sm font-extrabold uppercase text-canvas"
-          >
-            Add Lines to Pool
-          </button>
 
+          {editorTab === "bulk" && (
+            <>
+              <textarea
+                rows={5}
+                aria-label="Bulk paste items, one per line"
+                value={bulkText}
+                onChange={(e) => setBulkText(e.target.value)}
+                placeholder={"1 item per line: Name | Subtitle | Tag1, Tag2\nVirat Kohli | Chase master | Bat, India\nGully Uncle | Bowl underarm | Trap"}
+                className="w-full rounded-xl border border-zinc-700 bg-canvas p-3 text-sm text-card placeholder:text-zinc-600"
+              />
+              <button
+                type="button"
+                onClick={handleBulkAdd}
+                className="btn-tactile min-h-12 w-full rounded-xl bg-emerald px-4 font-display text-sm font-extrabold uppercase text-canvas"
+              >
+                Add Lines to Pool
+              </button>
+            </>
+          )}
+
+          {editorTab === "editor" && (
           <div className="flex flex-col gap-2">
             {items.map((item, idx) => (
               <div
@@ -652,6 +767,7 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
               </div>
             ))}
           </div>
+          )}
         </section>
       )}
 
@@ -1020,6 +1136,79 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
           ))}
         </section>
       )}
+        </div>
+
+        {/* >>> RIGHT COLUMN: STICKY LIVE TRADING-CARD & PACK PREVIEW */}
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_5px_0_#090807]">
+            <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent-gold)]">
+              Live Card Preview
+            </div>
+
+            <div className="card-paper overflow-hidden rounded-2xl">
+              <div
+                className="flex h-28 flex-col items-center justify-center p-3"
+                style={{
+                  backgroundColor: "#1B1917",
+                  backgroundImage:
+                    "radial-gradient(circle at 50% 55%, rgba(245, 196, 56, 0.16), transparent 65%)",
+                }}
+              >
+                <EntityBadge
+                  name={previewItem.name}
+                  packId={previewPackId}
+                  tags={previewItem.tags}
+                  size="lg"
+                />
+              </div>
+              <div className="p-4 text-[#161412]">
+                <div className="flex flex-wrap gap-1">
+                  {previewItem.tags.slice(0, 2).map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded bg-[#161412]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <h3 className="mt-2 truncate font-display text-2xl font-extrabold leading-tight tracking-[-0.03em]">
+                  {previewItem.name}
+                </h3>
+                <p className="mt-1 line-clamp-2 font-sans text-xs text-[#5A544C]">
+                  {previewItem.subtitle}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[0_5px_0_#090807]">
+            <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
+              Hub Pack Tile Preview
+            </div>
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/12 bg-[#161412] p-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <EntityBadge
+                  name={title.trim() || "Untitled Deck"}
+                  packId={previewPackId}
+                  size="md"
+                />
+                <span className="font-tabular rounded-md border border-white/10 bg-[#24211E] px-2 py-0.5 font-mono text-[10px] font-bold text-[#A8A095]">
+                  {modeType === "entity_pool" ? `${items.length} CARDS` : `${slots.length} SLOTS`}
+                </span>
+              </div>
+              <div className="min-w-0">
+                <div className="truncate font-display text-base font-extrabold text-[#F5F0E6]">
+                  {title.trim() || "Untitled Deck"}
+                </div>
+                <div className="mt-0.5 line-clamp-2 font-sans text-xs text-[#A8A095]">
+                  {description.trim() || "Private blind deck for friends."}
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

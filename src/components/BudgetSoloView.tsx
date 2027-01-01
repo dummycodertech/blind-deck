@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { budgetEngine, validateBudgetConfig } from "../engine/budget.ts";
 import { sampleBudgetDeck } from "../engine/sampler.ts";
@@ -14,8 +13,15 @@ import {
 import { playCue, vibrate } from "../lib/sound.ts";
 import type { PackIndexEntry, SlotBlueprintPack } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
-import { ModeShareCardModal } from "./ModeShareCardModal.tsx";
+import { GameTopBar } from "./game/GameTopBar.tsx";
+import {
+  BudgetBuilderMarket,
+  getPriceTagStyle,
+  type BudgetCompletedLevel,
+} from "./modes/BudgetBuilderMarket.tsx";
+import { ResultSharePoster } from "./share/ResultSharePoster.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
+import { EntityBadge } from "./ui/EntityBadge.tsx";
 
 // >>> TYPES
 interface BudgetSoloViewProps {
@@ -44,7 +50,6 @@ export function BudgetSoloView({
   const [state, setState] = useState<BudgetState | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
   const startedKeyRef = useRef<string | null>(null);
 
   async function startRound(
@@ -56,7 +61,6 @@ export function BudgetSoloView({
   ) {
     setLoading(true);
     setError(null);
-    setShareOpen(false);
     try {
       const pack = await loadBlueprintPack(slug);
       const sampled = sampleBudgetDeck(pack, seed);
@@ -122,50 +126,71 @@ export function BudgetSoloView({
   // >>> SETUP
   if (state === null || activePack === null || activeSeed === null) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-4">
+      <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 px-4 pb-8 pt-4">
         <header className="flex items-center justify-between gap-2">
-          <button type="button" onClick={onHome} className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase text-card">
+          <button
+            type="button"
+            onClick={onHome}
+            className="btn-tactile-sm flex h-10 items-center rounded-xl bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--ink-secondary)]"
+          >
             &lt; Hub
           </button>
           <div className="text-center">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Solo Blueprint</div>
-            <h1 className="font-display text-xl font-extrabold text-card">Budget Builder</h1>
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#A855F7]">
+              Draft Market Shelf
+            </div>
+            <h1 className="font-display text-2xl font-extrabold text-[var(--ink-primary)]">
+              Budget Builder
+            </h1>
           </div>
           <SoundToggle />
         </header>
 
-        <section className="rounded-2xl border border-zinc-800 bg-surface p-4 text-sm text-zinc-400">
-          Four blind levels. Five options priced <strong className="text-gold">$1-$5</strong>. Always keep <strong className="text-emerald">$1 per remaining level</strong>.
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm text-[var(--ink-secondary)]">
+          Four blind levels. Options priced <strong className="text-[#F5C438]">$1-$5</strong>. Always keep <strong className="text-[#A855F7]">$1 per remaining level</strong>.
         </section>
 
-        <section className="rounded-2xl border border-zinc-800 bg-surface p-4">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">Pick a Pack</h2>
-          <div className="mt-2.5 flex flex-col gap-2">
-            {compatPacks.map((pack) => (
-              <button
-                key={pack.slug}
-                type="button"
-                onClick={() => setSelectedSlug(pack.slug)}
-                className={`flex min-h-12 items-center justify-between rounded-xl border px-3 font-display text-sm font-bold ${
-                  selectedSlug === pack.slug ? "border-accent bg-canvas text-accent" : "border-zinc-700 bg-canvas text-card"
-                }`}
-              >
-                <span>{pack.title}</span>
-                <span className="font-mono text-[10px] uppercase">{selectedSlug === pack.slug ? "Selected" : pack.basis}</span>
-              </button>
-            ))}
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+            Pick a Pack
+          </h2>
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {compatPacks.map((pack) => {
+              const active = selectedSlug === pack.slug;
+              return (
+                <button
+                  key={pack.slug}
+                  type="button"
+                  onClick={() => setSelectedSlug(pack.slug)}
+                  className={`btn-tactile-sm flex flex-col gap-2 rounded-2xl p-3 text-left ${
+                    active
+                      ? "border-[var(--ink-primary)] bg-[var(--bg-surface-2)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                  }`}
+                >
+                  <EntityBadge name={pack.title} packId={pack.slug} accentColor={active ? "#A855F7" : undefined} size="sm" />
+                  <span className="line-clamp-2 font-display text-sm font-extrabold text-[var(--ink-primary)]">
+                    {pack.title}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {error !== null && <p role="alert" className="text-center font-mono text-xs text-crimson">{error}</p>}
+        {error !== null && (
+          <p role="alert" className="text-center font-mono text-xs text-[#EF4444]">
+            {error}
+          </p>
+        )}
 
         <button
           type="button"
           disabled={loading || compatPacks.length === 0}
           onClick={() => void startRound(selectedSlug, generateSeed(), urlParams.budget, null, true)}
-          className="mt-auto min-h-14 w-full rounded-xl bg-accent px-4 font-display text-base font-extrabold uppercase text-canvas disabled:opacity-40"
+          className="btn-tactile mt-auto min-h-14 w-full rounded-2xl bg-[#A855F7] px-4 font-display text-base font-extrabold uppercase text-[#F5F0E6] disabled:opacity-40"
         >
-          {loading ? "Loading Levels..." : "Start Game"}
+          {loading ? "Loading Market..." : "Open Market"}
         </button>
       </div>
     );
@@ -173,7 +198,7 @@ export function BudgetSoloView({
 
   const view = budgetEngine.view(state, "solo");
 
-  // >>> RESULTS
+  // >>> RESULTS WITH RESULT SHARE POSTER
   if (view.isOver && view.summary !== null) {
     const shareUrl = buildModeUrl("budget", activePack.slug, activePack.version, activeSeed, {
       budget: view.summary.startingBudget,
@@ -181,166 +206,148 @@ export function BudgetSoloView({
     });
 
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 pb-8 pt-4">
+      <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-5 px-4 pb-10 pt-4">
         <header className="flex items-center justify-between gap-2">
-          <button type="button" onClick={onHome} className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase text-card">
+          <button
+            type="button"
+            onClick={onHome}
+            className="btn-tactile-sm flex h-10 items-center rounded-xl bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--ink-secondary)]"
+          >
             &lt; Hub
           </button>
           <div className="text-center">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Budget Builder</div>
-            <h1 className="font-display text-xl font-extrabold text-card">{activePack.title}</h1>
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#A855F7]">
+              Final Build
+            </div>
+            <h1 className="font-display text-xl font-extrabold text-[var(--ink-primary)]">
+              {activePack.title}
+            </h1>
           </div>
           <SoundToggle />
         </header>
 
-        <section className="rounded-2xl border border-gold bg-surface p-4 text-center">
-          <p className="font-tabular font-mono text-xs text-gold">
-            SPENT ${view.summary.totalSpend} / ${view.summary.startingBudget}
-            {view.summary.totalPower !== null ? `  |  POWER ${view.summary.totalPower}` : ""}
-          </p>
-          {view.summary.basis === "taste" && (
-            <p className="mt-1.5 text-[11px] text-zinc-400">
-              Taste pack: prices are the deck&apos;s opinion, not fact.
-            </p>
-          )}
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setShareOpen(true)} className="min-h-12 rounded-xl bg-accent px-3 font-display text-sm font-extrabold uppercase text-canvas">
-              Share Card
-            </button>
-            <button type="button" onClick={() => void startRound(activePack.slug, generateSeed(), view.summary?.startingBudget ?? null, null, true)} className="min-h-12 rounded-xl bg-gold px-3 font-display text-sm font-bold text-canvas">
-              New Seed
-            </button>
-          </div>
-        </section>
-
-        <main className="flex flex-col gap-2">
-          {view.summary.picks.map((pick) => {
-            const isCheapest = view.summary?.cheapestPickIds.includes(pick.option.id) ?? false;
-            const isSteal = view.summary?.valueStealIds.includes(pick.option.id) ?? false;
-            return (
-              <section key={pick.slotId} className="rounded-2xl border border-zinc-800 bg-surface p-3.5">
-                <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold">
-                  <span className="uppercase text-gold">{pick.label}</span>
-                  <div className="flex gap-1.5">
-                    {isCheapest && <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-300">Cheapest picks</span>}
-                    {isSteal && <span className="rounded bg-emerald px-1.5 py-0.5 text-canvas">Value steal</span>}
-                  </div>
-                </div>
-                <div className="mt-1 flex items-baseline justify-between gap-2">
-                  <span className="font-display text-lg font-extrabold text-card">{pick.option.name}</span>
-                  <span className="font-tabular font-mono text-sm font-bold text-gold">
-                    ${pick.option.cost}
-                    {view.summary?.totalPower !== null && pick.option.powerScore !== undefined
-                      ? ` | Pwr ${pick.option.powerScore}`
-                      : ""}
-                  </span>
-                </div>
-                {pick.option.subtitle !== undefined && (
-                  <p className="text-xs text-zinc-400">{pick.option.subtitle}</p>
-                )}
-              </section>
-            );
-          })}
-        </main>
-
-        {shareOpen && (
-          <ModeShareCardModal
-            data={{
-              modeLabel: "Budget Builder",
-              packTitle: activePack.title,
-              basis: view.summary.basis,
-              seed: activeSeed,
-              shareUrl,
-              headline:
-                view.summary.totalPower !== null
-                  ? `Spent $${view.summary.totalSpend}/${view.summary.startingBudget} | Power ${view.summary.totalPower}`
-                  : `Spent $${view.summary.totalSpend}/${view.summary.startingBudget}`,
-              sections: view.summary.picks.map((p) => ({
-                heading: p.label,
-                accent: view.summary?.valueStealIds.includes(p.option.id) ? "emerald" : "gold",
-                lines: [`${p.option.name} ($${p.option.cost})`],
-              })),
-            }}
-            onClose={() => setShareOpen(false)}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr] lg:items-start">
+          <ResultSharePoster
+            packTitle={activePack.title}
+            packId={activePack.slug}
+            seed={activeSeed}
+            shareUrl={shareUrl}
+            subtitle={
+              view.summary.totalPower !== null
+                ? `SPENT $${view.summary.totalSpend}/$${view.summary.startingBudget} | POWER ${view.summary.totalPower}`
+                : `SPENT $${view.summary.totalSpend}/$${view.summary.startingBudget}`
+            }
+            model={{ kind: "budget", summary: view.summary }}
+            onPlayAgain={() =>
+              void startRound(
+                activePack.slug,
+                generateSeed(),
+                view.summary?.startingBudget ?? null,
+                null,
+                true,
+              )
+            }
+            playAgainLabel="New Seed"
+            onSwitchMode={onHome}
           />
-        )}
+
+          <div className="flex flex-col gap-2.5">
+            {view.summary.picks.map((pick) => {
+              const isCheapest = view.summary?.cheapestPickIds.includes(pick.option.id) ?? false;
+              const isSteal = view.summary?.valueStealIds.includes(pick.option.id) ?? false;
+              const tag = getPriceTagStyle(pick.option.cost);
+              return (
+                <section
+                  key={pick.slotId}
+                  className="card-deal-in flex items-center gap-3 rounded-2xl border border-white/12 bg-[#1F1C19] p-3.5 shadow-[0_4px_0_#090807]"
+                >
+                  <EntityBadge name={pick.option.name} packId={activePack.slug} accentColor={tag.bg} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold">
+                      <span className="uppercase text-[#C084FC]">{pick.label}</span>
+                      {isCheapest && (
+                        <span className="rounded bg-white/10 px-1.5 py-0.5 text-[#D4CFC7]">
+                          Cheapest
+                        </span>
+                      )}
+                      {isSteal && (
+                        <span className="rounded bg-[#22C55E] px-1.5 py-0.5 text-[#161412]">
+                          Value Steal
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 truncate font-display text-base font-extrabold text-[#F5F0E6]">
+                      {pick.option.name}
+                    </div>
+                    {pick.option.subtitle !== undefined && (
+                      <p className="truncate font-sans text-xs text-[#A8A095]">
+                        {pick.option.subtitle}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span
+                      className="font-tabular rounded-md px-2 py-0.5 font-mono text-xs font-bold"
+                      style={{ backgroundColor: tag.bg, color: tag.ink }}
+                    >
+                      ${pick.option.cost}
+                    </span>
+                    {view.summary?.totalPower !== null && pick.option.powerScore !== undefined && (
+                      <span className="font-tabular font-mono text-[10px] font-bold text-[#22C55E]">
+                        Pwr {pick.option.powerScore}
+                      </span>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </div>
       </div>
     );
   }
 
-  // >>> ACTIVE DECISION (NO-SCROLL 360x640)
+  const completedLevels: BudgetCompletedLevel[] = state.picks.map((pick) => ({
+    slotId: pick.slotId,
+    label: pick.label,
+    name: pick.option.name,
+    cost: pick.option.cost,
+  }));
+
+  // >>> ACTIVE MARKET SHELF
   return (
-    <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
-      <header className="flex shrink-0 items-center justify-between gap-2">
-        <button type="button" onClick={() => setState(null)} className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase text-card">
-          Quit
-        </button>
-        <div className="min-w-0 flex-1 text-center">
-          <div className="truncate font-display text-xs font-bold text-zinc-300">{activePack.title}</div>
-          <div className="font-tabular font-mono text-xs font-bold text-gold">
-            LEVEL {view.currentIndex + 1} / {view.totalLevels}: {view.currentLabel}
-          </div>
-        </div>
-        <SoundToggle />
-      </header>
+    <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+      <GameTopBar
+        modeLabel="Budget Builder"
+        modeColor="#A855F7"
+        packTitle={activePack.title}
+        currentIndex={view.currentIndex + 1}
+        totalCount={view.totalLevels}
+        progressLabel="LEVEL"
+        exitLabel="EXIT"
+        confirmExit
+        onExit={() => setState(null)}
+      />
 
       {versionMismatch && (
-        <div className="shrink-0 rounded-lg border border-gold/60 bg-surface px-3 py-1 text-center font-mono text-[10px] font-bold text-gold">
+        <div className="shrink-0 border-b border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/12 px-3 py-1 text-center font-mono text-[10px] font-bold text-[var(--accent-gold)]">
           Pack version differs from link; slots may differ.
         </div>
       )}
 
-      <div className="grid shrink-0 grid-cols-2 gap-2">
-        <div className="rounded-xl border border-zinc-800 bg-surface px-3 py-1.5">
-          <span className="font-mono text-[10px] uppercase text-zinc-400">Wallet</span>
-          <div className="font-tabular font-mono text-xl font-bold text-emerald">${view.wallet}</div>
-        </div>
-        <div className="rounded-xl border border-zinc-800 bg-surface px-3 py-1.5">
-          <span className="font-mono text-[10px] uppercase text-zinc-400">Max This Level</span>
-          <div className="font-tabular font-mono text-xl font-bold text-gold">${view.maxAffordable}</div>
-        </div>
-      </div>
-
-      {error !== null && <p role="alert" className="shrink-0 text-center font-mono text-xs text-crimson">{error}</p>}
-
-      <main className="flex min-h-0 flex-1 flex-col gap-2 py-0.5">
-        {view.options.map((opt, idx) => (
-          <motion.button
-            key={opt.id}
-            type="button"
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: idx * 0.05, duration: 0.2 }}
-            disabled={!opt.affordable}
-            onClick={() => handleBuy(opt.id)}
-            className={`flex min-h-14 flex-1 items-center justify-between gap-2 rounded-2xl border px-3.5 text-left ${
-              opt.affordable
-                ? "border-zinc-700 bg-card text-[#151515] hover:border-accent"
-                : "border-zinc-800 bg-surface text-zinc-500 opacity-60"
-            }`}
-          >
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-display text-base font-extrabold leading-tight">
-                {opt.name}
-              </div>
-              {opt.affordable && opt.subtitle !== undefined ? (
-                <div className="truncate text-[11px] text-zinc-600">{opt.subtitle}</div>
-              ) : opt.disabledLabel !== null ? (
-                <div className="font-mono text-[10px] font-bold uppercase text-crimson">
-                  {opt.disabledLabel}
-                </div>
-              ) : null}
-            </div>
-            <span
-              className={`font-tabular shrink-0 rounded-xl px-3 py-2 font-mono text-sm font-bold ${
-                opt.affordable ? "bg-canvas text-gold" : "bg-zinc-900 text-zinc-500"
-              }`}
-            >
-              ${opt.cost}
-            </span>
-          </motion.button>
-        ))}
-      </main>
+      <BudgetBuilderMarket
+        packId={activePack.slug}
+        startingBudget={state.config.budget}
+        wallet={view.wallet}
+        maxAffordable={view.maxAffordable}
+        currentLevelIndex={view.currentIndex}
+        totalLevels={view.totalLevels}
+        currentLabel={view.currentLabel ?? ""}
+        options={view.options}
+        completedLevels={completedLevels}
+        errorMessage={error}
+        onBuy={handleBuy}
+      />
     </div>
   );
 }

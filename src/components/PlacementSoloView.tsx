@@ -27,9 +27,9 @@ import {
   type TierLetter,
 } from "../styles/palette.ts";
 import { GameTopBar } from "./game/GameTopBar.tsx";
-import { ModeShareCardModal } from "./ModeShareCardModal.tsx";
 import { BlindRankingBoard } from "./modes/BlindRankingBoard.tsx";
 import { TierListBoard } from "./modes/TierListBoard.tsx";
+import { ResultSharePoster } from "./share/ResultSharePoster.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
 
@@ -94,7 +94,6 @@ export function PlacementSoloView({
   const [state, setState] = useState<PlacementState | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
   const startedKeyRef = useRef<string | null>(null);
 
   async function startRound(
@@ -106,7 +105,6 @@ export function PlacementSoloView({
   ) {
     setLoading(true);
     setError(null);
-    setShareOpen(false);
     try {
       const pack = await loadEntityPack(slug);
       const config = buildConfig(mode, size, pack.basis);
@@ -309,42 +307,28 @@ export function PlacementSoloView({
           <SoundToggle />
         </header>
 
-        <section className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 text-center shadow-[0_5px_0_#090807]">
-          <p className="font-tabular font-mono text-xs font-bold tracking-widest text-[var(--accent-gold)]">
-            SEED {activeSeed}
-          </p>
-          {view.summary.chaosScore !== null && (
-            <p className="font-tabular mt-1 font-display text-3xl font-extrabold text-[var(--accent-brand)]">
-              Chaos Score: {view.summary.chaosScore}%
-            </p>
-          )}
-          {view.summary.topTrapBadge && (
-            <p className="mt-2 inline-block rounded-lg border border-[var(--accent-cut)] bg-[var(--accent-cut)]/15 px-3 py-1 font-mono text-xs font-bold uppercase text-[#FF8A8A]">
-              Trap Badge: {view.summary.topTrapItemName} at {isTierMode ? "S" : "#1"}
-            </p>
-          )}
-          {view.summary.basis === "taste" && (
-            <p className="mt-1.5 font-sans text-xs text-[var(--ink-secondary)]">
-              Taste pack: rankings reflect your call, not objective truth.
-            </p>
-          )}
-          <div className="mx-auto mt-4 grid max-w-md grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShareOpen(true)}
-              className="btn-tactile min-h-12 rounded-xl bg-[var(--accent-brand)] px-3 font-display text-sm font-extrabold uppercase text-[#161412]"
-            >
-              Share Card
-            </button>
-            <button
-              type="button"
-              onClick={() => void startRound(activePack.slug, generateSeed(), tierSize, null, true)}
-              className="btn-tactile min-h-12 rounded-xl bg-[var(--accent-gold)] px-3 font-display text-sm font-extrabold uppercase text-[#161412]"
-            >
-              New Seed
-            </button>
-          </div>
-        </section>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr] lg:items-start">
+          <ResultSharePoster
+            packTitle={activePack.title}
+            packId={activePack.slug}
+            seed={activeSeed}
+            shareUrl={shareUrl}
+            subtitle={
+              view.summary.chaosScore !== null
+                ? `CHAOS SCORE ${view.summary.chaosScore}%`
+                : view.summary.topTrapBadge
+                  ? `TRAP AT ${isTierMode ? "S" : "#1"}: ${view.summary.topTrapItemName}`
+                  : `${view.summary.deckSize} CARDS RANKED BLIND`
+            }
+            model={
+              isTierMode
+                ? { kind: "tier_list", summary: view.summary, modeLabel: modeDef.label }
+                : { kind: "ranking", summary: view.summary, modeLabel: modeDef.label }
+            }
+            onPlayAgain={() => void startRound(activePack.slug, generateSeed(), tierSize, null, true)}
+            playAgainLabel="New Seed"
+            onSwitchMode={onHome}
+          />
 
         {/* Results Board matching authentic mode visual */}
         {isTierMode ? (
@@ -460,30 +444,7 @@ export function PlacementSoloView({
             })}
           </main>
         )}
-
-        {shareOpen && (
-          <ModeShareCardModal
-            data={{
-              modeLabel: modeDef.label,
-              packTitle: activePack.title,
-              basis: view.summary.basis,
-              seed: activeSeed,
-              shareUrl,
-              headline:
-                view.summary.chaosScore !== null
-                  ? `Chaos Score: ${view.summary.chaosScore}%`
-                  : view.summary.topTrapBadge
-                    ? `Trap at ${isTierMode ? "S" : "#1"}: ${view.summary.topTrapItemName}`
-                    : `${view.summary.deckSize} cards ranked blind`,
-              sections: view.summary.slots.map((slot) => ({
-                heading: slot.label,
-                accent: slot.items.some((i) => i.sabotage === true) ? "crimson" : "emerald",
-                lines: slot.items.map((i) => i.name),
-              })),
-            }}
-            onClose={() => setShareOpen(false)}
-          />
-        )}
+        </div>
       </div>
     );
   }

@@ -1,12 +1,12 @@
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type {
   AuctionClientAction,
   CollectingRoomView,
   RevealRoomView,
 } from "../room-core/types.ts";
-import { MonogramCard } from "./MonogramCard.tsx";
-import { SoundToggle } from "./SoundToggle.tsx";
+import { GameTopBar } from "./game/GameTopBar.tsx";
+import { AuctionFloor } from "./modes/AuctionFloor.tsx";
+import { EntityBadge } from "./ui/EntityBadge.tsx";
 
 // >>> TYPES
 interface RoomAuctionGameProps {
@@ -44,33 +44,13 @@ export function RoomAuctionGame({
 }: RoomAuctionGameProps) {
   const secondsLeft = useSecondsLeft(view.phaseEndsAt, view.paused);
   const auction = view.auction;
-  const [bidAmount, setBidAmount] = useState(1);
-
-  useEffect(() => {
-    if (auction === undefined || view.phase !== "collecting") {
-      return;
-    }
-    const maxBid = auction.viewerMaxLegalBid ?? 0;
-    const minBid =
-      auction.bidding === "sealed"
-        ? 0
-        : auction.isOpeningBid
-          ? 1
-          : auction.currentBid + 1;
-    setBidAmount((prev) => {
-      if (minBid > maxBid) return maxBid;
-      return Math.max(minBid, Math.min(maxBid, prev));
-    });
-  }, [auction, view.phase]);
 
   if (auction === undefined) {
     return null;
   }
 
   function nameFor(playerId: string): string {
-    return (
-      view.participants.find((p) => p.id === playerId)?.name ?? playerId
-    );
+    return view.participants.find((p) => p.id === playerId)?.name ?? playerId;
   }
 
   function participantFor(playerId: string) {
@@ -83,322 +63,176 @@ export function RoomAuctionGame({
   ];
   const isSeatedBidder = seatedIds.includes(view.viewerId);
 
-  // >>> REVEAL VIEW (3 S AWARD REVEAL)
+  // >>> REVEAL VIEW (AWARD SOLD! STAMP)
   if (view.phase === "reveal") {
     const last = auction.lastAward;
     const winnerName = last !== null ? nameFor(last.winnerId) : "Unknown";
 
     return (
-      <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-3 overflow-hidden px-3 py-3">
-        <header className="flex shrink-0 items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onLeave}
-            className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-card"
-          >
-            Leave
-          </button>
-          <div className="text-center">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
-              Awarded
+      <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+        <GameTopBar
+          modeLabel={`Auction | ${auction.bidding}`}
+          modeColor="#F5C438"
+          packTitle={view.config.packTitle}
+          currentIndex={view.turn + 1}
+          totalCount={view.totalItems}
+          progressLabel="LOT"
+          exitLabel="LEAVE"
+          onExit={onLeave}
+          secondsLeft={secondsLeft}
+        />
+
+        <main className="mx-auto flex min-h-0 w-full max-w-lg flex-1 flex-col items-center justify-center gap-4 px-4 py-4">
+          {view.viewerForcedBanner !== null && (
+            <div className="w-full rounded-xl border border-[#F5C438]/60 bg-[#1B1917] px-3 py-1.5 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-[#F5C438]">
+              {view.viewerForcedBanner}
             </div>
-            <div className="font-tabular font-mono text-xs font-bold text-card">
-              ITEM {view.turn + 1} / {view.totalItems}
+          )}
+
+          <div className="relative w-full max-w-sm overflow-hidden rounded-3xl border-2 border-[#F5C438] bg-[#F4EFE6] p-5 text-[#161412] shadow-[0_8px_0_#090807]">
+            <div className="flex items-center gap-3.5">
+              <EntityBadge
+                name={view.item.name}
+                packId={view.config.packSlug}
+                tags={view.item.tags}
+                accentColor="#F5C438"
+                size="lg"
+              />
+              <div className="min-w-0 flex-1">
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#6E685F]">
+                  LOT #{String(view.turn + 1).padStart(2, "0")}
+                </span>
+                <h2 className="font-display text-2xl font-extrabold leading-tight">
+                  {view.item.name}
+                </h2>
+                {view.item.subtitle !== undefined && (
+                  <p className="mt-0.5 text-xs text-[#5A544C]">{view.item.subtitle}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="pointer-events-none absolute right-3 top-3 stamp-slap rounded-md border-4 border-[#161412] bg-[#F5C438] px-3 py-0.5 font-display text-xl font-extrabold uppercase tracking-wider text-[#161412]">
+              SOLD!
             </div>
           </div>
-          <SoundToggle />
-        </header>
 
-        {view.viewerForcedBanner !== null && (
-          <div className="shrink-0 rounded-lg border border-gold bg-surface px-3 py-1 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
-            {view.viewerForcedBanner}
-          </div>
-        )}
-
-        <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
-          <div className="w-full max-w-sm">
-            <MonogramCard
-              id={view.item.id}
-              name={view.item.name}
-              subtitle={view.item.subtitle}
-              tags={view.item.tags}
-              highlight="keep"
-            />
-          </div>
-
-          <section className="w-full rounded-2xl border border-gold bg-surface p-4 text-center">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-              Winner
+          <section className="w-full max-w-sm rounded-2xl border border-[#F5C438]/40 bg-[#1B1814] p-4 text-center shadow-[0_5px_0_#090807]">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C438]">
+              Awarded To
             </p>
-            <p className="mt-1 font-display text-2xl font-extrabold text-card">
+            <p className="mt-1 font-display text-2xl font-extrabold text-[#F5F0E6]">
               {winnerName}
               {last?.winnerId === view.viewerId ? " (You)" : ""}
             </p>
-            <p className="font-tabular mt-1.5 font-mono text-sm font-bold text-emerald">
+            <p className="font-tabular mt-1 font-mono text-sm font-bold text-[#22C55E]">
               {last?.price !== null && last?.price !== undefined
-                ? `Winning price: $${last.price}`
-                : "Price hidden until showdown"}
+                ? `Winning bid: $${last.price}`
+                : "Price sealed until showdown"}
             </p>
             {auction.bidding === "open" && last?.tiedPriority && (
-              <p className="mt-1 font-mono text-[10px] uppercase text-zinc-400">
+              <p className="mt-1 font-mono text-[10px] uppercase text-[#A8A095]">
                 Won on tie priority
               </p>
             )}
           </section>
-        </main>
 
-        <div className="shrink-0 text-center font-mono text-xs text-zinc-400">
-          Next item in{" "}
-          <span className="font-tabular font-bold text-gold">
-            {secondsLeft ?? 0} s
-          </span>
-        </div>
+          <p className="font-mono text-xs text-[#A8A095]">
+            Next lot in{" "}
+            <span className="font-tabular font-bold text-[#F5C438]">
+              {secondsLeft ?? 0} s
+            </span>
+          </p>
+        </main>
       </div>
     );
   }
 
-  // >>> COLLECTING VIEW (NO-SCROLL 360x640)
-  const minBid =
-    auction.bidding === "sealed"
-      ? 0
-      : auction.isOpeningBid
-        ? 1
-        : auction.currentBid + 1;
-  const maxBid = auction.viewerMaxLegalBid ?? 0;
+  // >>> COLLECTING VIEW
   const isMyTurn =
     isSeatedBidder &&
     (auction.bidding === "sealed"
       ? !auction.viewerHasSealedBid
       : auction.turnPlayerId === view.viewerId);
+  const mySlot = auction.players.find((s) => s.playerId === view.viewerId);
+  const waitingMessage = !isSeatedBidder
+    ? auction.bidding === "open"
+      ? `Watching — Current $${auction.currentBid} (${auction.turnPlayerId !== null ? nameFor(auction.turnPlayerId) : ""}'s turn)`
+      : "Watching — Secret bids in progress (you vote at showdown)"
+    : auction.bidding === "sealed"
+      ? "Secret bid locked — Waiting for opponent"
+      : `Waiting for ${auction.turnPlayerId !== null ? nameFor(auction.turnPlayerId) : "opponent"}...`;
 
   return (
-    <div className="mx-auto flex h-dvh max-h-dvh w-full max-w-lg flex-col gap-2 overflow-hidden px-3 py-3">
-      <header className="flex shrink-0 items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onLeave}
-          className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-card"
-        >
-          Leave
-        </button>
-        <div className="min-w-0 flex-1 text-center">
-          <div className="truncate font-display text-xs font-bold text-zinc-300">
-            {view.config.packTitle} ({auction.bidding})
-          </div>
-          <div className="font-tabular font-mono text-xs font-bold text-gold">
-            ITEM {Math.min(auction.currentIndex + 1, auction.totalItems)} /{" "}
-            {auction.totalItems}
-            {secondsLeft !== null && !view.paused ? `  |  ${secondsLeft}s` : ""}
-          </div>
-        </div>
-        <SoundToggle />
-      </header>
+    <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
+      <GameTopBar
+        modeLabel={`Auction | ${auction.bidding}`}
+        modeColor="#F5C438"
+        packTitle={view.config.packTitle}
+        currentIndex={Math.min(auction.currentIndex + 1, auction.totalItems)}
+        totalCount={auction.totalItems}
+        progressLabel="LOT"
+        exitLabel="LEAVE"
+        onExit={onLeave}
+        secondsLeft={view.paused ? null : secondsLeft}
+      />
 
       {view.paused && (
         <div
           role="status"
-          className="shrink-0 rounded-lg border border-gold bg-surface px-3 py-1 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-gold"
+          className="shrink-0 border-b border-[#F5C438]/40 bg-[#F5C438]/12 px-3 py-1 text-center font-mono text-[10px] font-bold uppercase tracking-wider text-[#F5C438]"
         >
           Paused: waiting for bidder to reconnect
         </div>
       )}
 
-      {/* >>> BIDDER WALLETS & ROSTER STATUS */}
-      <div className="grid shrink-0 grid-cols-2 gap-2">
-        {auction.players.map((slot, idx) => {
+      <AuctionFloor
+        packId={view.config.packSlug}
+        bidding={auction.bidding}
+        lotIndex={auction.currentIndex}
+        totalLots={auction.totalItems}
+        rosterSize={auction.rosterSize}
+        currentItem={auction.currentItem}
+        isOpeningBid={auction.isOpeningBid}
+        currentBid={auction.currentBid}
+        highestBidderName={auction.highestBidderId !== null ? nameFor(auction.highestBidderId) : null}
+        isAutoFill={auction.isAutoFill}
+        autoFillWinnerName={auction.autoFillPlayerId !== null ? nameFor(auction.autoFillPlayerId) : null}
+        canAct={isMyTurn}
+        isSpectator={!isSeatedBidder}
+        waitingMessage={waitingMessage}
+        viewerBudget={auction.viewerBudget}
+        viewerMaxBid={auction.viewerMaxLegalBid ?? 0}
+        myRoster={mySlot?.roster ?? []}
+        competitors={auction.players.map((slot) => {
           const p = participantFor(slot.playerId);
-          const isTurn =
-            auction.bidding === "open" &&
-            auction.turnPlayerId === slot.playerId;
-          const locked =
-            auction.bidding === "sealed" && slot.hasSubmittedSealed;
-          const isSelf = slot.playerId === view.viewerId;
-
-          return (
-            <div
-              key={slot.playerId}
-              className={`rounded-xl border bg-surface px-3 py-2 ${
-                isTurn ? "border-gold" : "border-zinc-800"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-1 font-mono text-[10px] font-bold">
-                <span
-                  className={`truncate ${
-                    idx === 0 ? "text-emerald" : "text-accent"
-                  }`}
-                >
-                  {p?.name ?? slot.playerId}
-                  {isSelf ? " (You)" : ""}
-                </span>
-                <span className="font-tabular shrink-0 text-zinc-300">
-                  {slot.rosterCount}/{auction.rosterSize}
-                </span>
-              </div>
-              <div className="mt-0.5 flex items-center justify-between gap-1">
-                <span className="font-tabular font-mono text-lg font-bold text-card">
-                  {slot.budget !== null ? `$${slot.budget}` : "HIDDEN"}
-                </span>
-                <span
-                  className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${
-                    p !== undefined && !p.connected
-                      ? "bg-crimson text-white"
-                      : locked
-                        ? "bg-gold text-canvas"
-                        : isTurn
-                          ? "bg-emerald text-canvas"
-                          : "bg-zinc-800 text-zinc-400"
-                  }`}
-                >
-                  {p !== undefined && !p.connected
-                    ? "OFF"
-                    : locked
-                      ? "LOCKED"
-                      : isTurn
-                        ? "TURN"
-                        : "WAIT"}
-                </span>
-              </div>
-            </div>
-          );
+          return {
+            playerId: slot.playerId,
+            name: p?.name ?? slot.playerId,
+            isSelf: slot.playerId === view.viewerId,
+            budget: slot.budget,
+            rosterCount: slot.rosterCount,
+            connected: p?.connected ?? true,
+            isTurn: auction.bidding === "open" && auction.turnPlayerId === slot.playerId,
+            isHighBidder: auction.bidding === "open" && auction.highestBidderId === slot.playerId,
+            hasSubmittedSealed: auction.bidding === "sealed" && slot.hasSubmittedSealed,
+          };
         })}
-      </div>
-
-      {/* >>> CARD STAGE */}
-      <main
-        className="relative flex min-h-0 flex-1 items-center justify-center py-0.5"
-        style={{ perspective: "1000px" }}
-      >
-        <AnimatePresence mode="wait">
-          {auction.currentItem !== null && (
-            <motion.div
-              key={`${auction.currentIndex}-${auction.currentItem.id}`}
-              initial={{ rotateY: -80, opacity: 0 }}
-              animate={{ rotateY: 0, opacity: 1 }}
-              exit={{ rotateY: 70, opacity: 0 }}
-              transition={{ duration: 0.28 }}
-              className="h-full w-full"
-            >
-              <MonogramCard
-                id={auction.currentItem.id}
-                name={auction.currentItem.name}
-                subtitle={auction.currentItem.subtitle}
-                tags={auction.currentItem.tags}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
-
-      {/* >>> CONTROLS */}
-      {auction.isAutoFill ? (
-        isSeatedBidder ? (
-          <button
-            type="button"
-            disabled={view.paused}
-            onClick={() =>
-              onAction(auction.currentIndex, { type: "claimAutoFill" })
-            }
-            className="min-h-14 shrink-0 w-full rounded-xl bg-gold px-4 font-display text-base font-extrabold uppercase text-canvas disabled:opacity-40"
-          >
-            Flip Auto-Fill ($1)
-          </button>
-        ) : (
-          <div className="shrink-0 rounded-xl border border-zinc-800 bg-surface px-4 py-3 text-center font-mono text-xs font-bold uppercase text-gold">
-            Auto-filling {auction.autoFillPlayerId !== null ? nameFor(auction.autoFillPlayerId) : ""} at $1
-          </div>
-        )
-      ) : !isSeatedBidder ? (
-        <div className="shrink-0 rounded-xl border border-zinc-800 bg-surface px-4 py-3 text-center font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
-          {auction.bidding === "open"
-            ? `Watching — Current $${auction.currentBid} (${auction.turnPlayerId !== null ? nameFor(auction.turnPlayerId) : ""}'s turn)`
-            : "Watching — Secret bids in progress (you vote at showdown)"}
-        </div>
-      ) : !isMyTurn ? (
-        <div className="flex min-h-14 shrink-0 items-center justify-center rounded-xl border border-gold bg-surface px-4 font-mono text-xs font-bold uppercase tracking-wider text-gold">
-          {auction.bidding === "sealed"
-            ? "Secret Bid Locked — Waiting for Opponent"
-            : `Waiting for ${auction.turnPlayerId !== null ? nameFor(auction.turnPlayerId) : "opponent"}...`}
-        </div>
-      ) : (
-        <div className="flex shrink-0 flex-col gap-2">
-          <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-surface px-3 py-1.5 font-mono text-[11px]">
-            <span className="truncate text-zinc-400">
-              {auction.bidding === "open"
-                ? auction.isOpeningBid
-                  ? "You open (min $1)"
-                  : `Current $${auction.currentBid} (${auction.highestBidderId !== null ? nameFor(auction.highestBidderId) : ""})`
-                : "Secret bid (0 = pass)"}
-            </span>
-            <span className="font-tabular shrink-0 font-bold text-gold">
-              Max ${maxBid}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Decrease bid"
-              disabled={view.paused || bidAmount <= minBid}
-              onClick={() => setBidAmount((v) => Math.max(minBid, v - 1))}
-              className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface font-mono text-lg font-bold text-card disabled:opacity-40"
-            >
-              -
-            </button>
-            <div className="font-tabular flex min-h-12 flex-1 items-center justify-center rounded-xl border border-gold bg-canvas font-mono text-2xl font-bold text-gold">
-              ${bidAmount}
-            </div>
-            <button
-              type="button"
-              aria-label="Increase bid"
-              disabled={view.paused || bidAmount >= maxBid}
-              onClick={() => setBidAmount((v) => Math.min(maxBid, v + 1))}
-              className="min-h-12 min-w-12 rounded-xl border border-zinc-700 bg-surface font-mono text-lg font-bold text-card disabled:opacity-40"
-            >
-              +
-            </button>
-          </div>
-
-          <div
-            className={`grid gap-2 ${
-              auction.bidding === "open" && !auction.isOpeningBid
-                ? "grid-cols-2"
-                : "grid-cols-1"
-            }`}
-          >
-            {auction.bidding === "open" && !auction.isOpeningBid && (
-              <button
-                type="button"
-                disabled={view.paused}
-                onClick={() =>
-                  onAction(auction.currentIndex, { type: "fold" })
-                }
-                className="min-h-14 rounded-xl bg-crimson px-4 font-display text-base font-extrabold uppercase text-white disabled:opacity-40"
-              >
-                Fold
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={view.paused || maxBid < minBid}
-              onClick={() =>
-                onAction(
-                  auction.currentIndex,
-                  auction.bidding === "sealed"
-                    ? { type: "sealedBid", amount: bidAmount }
-                    : { type: "bid", amount: bidAmount },
-                )
-              }
-              className="font-tabular min-h-14 rounded-xl bg-emerald px-4 font-display text-base font-extrabold uppercase text-canvas disabled:opacity-40"
-            >
-              {auction.bidding === "sealed"
-                ? bidAmount === 0
-                  ? "Pass ($0)"
-                  : `Lock $${bidAmount}`
-                : `Bid $${bidAmount}`}
-            </button>
-          </div>
-        </div>
-      )}
+        lastAward={auction.lastAward}
+        lastAwardWinnerName={auction.lastAward !== null ? nameFor(auction.lastAward.winnerId) : null}
+        paused={view.paused}
+        secondsLeft={secondsLeft}
+        maxTimerSec={auction.bidding === "open" && !auction.isOpeningBid ? 7 : 12}
+        onBid={(amount) =>
+          onAction(
+            auction.currentIndex,
+            auction.bidding === "sealed"
+              ? { type: "sealedBid", amount }
+              : { type: "bid", amount },
+          )
+        }
+        onFold={() => onAction(auction.currentIndex, { type: "fold" })}
+        onClaimAutoFill={() => onAction(auction.currentIndex, { type: "claimAutoFill" })}
+      />
     </div>
   );
 }

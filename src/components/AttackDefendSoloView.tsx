@@ -15,8 +15,8 @@ import { computeSurvivalPercent } from "../room-core/rating.ts";
 import type { EntityPoolPack, PackIndexEntry } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
 import { GameTopBar } from "./game/GameTopBar.tsx";
-import { ModeShareCardModal } from "./ModeShareCardModal.tsx";
 import { AttackDefendArena } from "./modes/AttackDefendArena.tsx";
+import { ResultSharePoster } from "./share/ResultSharePoster.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
 
@@ -47,7 +47,6 @@ export function AttackDefendSoloView({
   const [state, setState] = useState<TwoBucketState | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
   const startedKeyRef = useRef<string | null>(null);
 
   async function startRound(
@@ -58,7 +57,6 @@ export function AttackDefendSoloView({
   ) {
     setLoading(true);
     setError(null);
-    setShareOpen(false);
     try {
       const pack = await loadEntityPack(slug);
       const sampled = sampleEntityDeck(pack, 10, "attack_defend", seed);
@@ -229,108 +227,78 @@ export function AttackDefendSoloView({
           <SoundToggle />
         </header>
 
-        <section className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 text-center shadow-[0_5px_0_#090807]">
-          <p className="font-tabular font-mono text-xs font-bold tracking-widest text-[var(--accent-gold)]">
-            {view.summary.sequence.join(" ")}  |  SEED {activeSeed}
-          </p>
-          {survival !== null ? (
-            <p className="font-tabular mt-2 font-display text-3xl font-extrabold text-[#22C55E]">
-              {survival}% Survival Estimate
-            </p>
-          ) : (
-            <p className="mt-1.5 font-sans text-xs text-[var(--ink-secondary)]">
-              Taste pack: argue with friends about who survives this 5v5.
-            </p>
-          )}
-          <div className="mx-auto mt-4 grid max-w-md grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShareOpen(true)}
-              className="btn-tactile min-h-12 rounded-xl bg-[var(--accent-brand)] px-3 font-display text-sm font-extrabold uppercase text-[#161412]"
-            >
-              Share Card
-            </button>
-            <button
-              type="button"
-              onClick={() => void startRound(activePack.slug, generateSeed(), null, true)}
-              className="btn-tactile min-h-12 rounded-xl bg-[var(--accent-gold)] px-3 font-display text-sm font-extrabold uppercase text-[#161412]"
-            >
-              New Seed
-            </button>
-          </div>
-        </section>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr] lg:items-start">
+          <ResultSharePoster
+            packTitle={activePack.title}
+            packId={activePack.slug}
+            seed={activeSeed}
+            shareUrl={shareUrl}
+            subtitle={
+              survival !== null
+                ? `SURVIVAL ESTIMATE ${survival}%`
+                : `SEQUENCE ${view.summary.sequence.join(" ")}`
+            }
+            model={{
+              kind: "attack_defend",
+              summary: view.summary,
+              survivalPercent: survival,
+            }}
+            onPlayAgain={() => void startRound(activePack.slug, generateSeed(), null, true)}
+            playAgainLabel="New Seed"
+            onSwitchMode={onHome}
+          />
 
-        <main className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {[
-            { heading: "Defending You", items: view.summary.kept, accent: "#22C55E" },
-            { heading: "Coming For You", items: view.summary.cut, accent: "#EF4444" },
-          ].map((group) => (
-            <section
-              key={group.heading}
-              className="flex flex-col gap-2 rounded-2xl border bg-[#161412] p-3.5 shadow-[0_5px_0_#090807]"
-              style={{ borderColor: `${group.accent}55` }}
-            >
-              <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-[0.14em]" style={{ color: group.accent }}>
-                <span>{group.heading}</span>
-                <span>{group.items.length} / 5</span>
-              </div>
-              {group.items.map((item) => (
-                <div
-                  key={item.id}
-                  className={`flex items-center gap-2.5 rounded-xl border p-2 ${
-                    item.sabotage === true
-                      ? "border-[#EF4444] bg-[#EF4444]/14"
-                      : "border-white/10 bg-[#24211E]"
-                  }`}
-                >
-                  <EntityBadge
-                    name={item.name}
-                    packId={activePack.slug}
-                    tags={item.tags}
-                    accentColor={item.sabotage === true ? "#EF4444" : group.accent}
-                    size="sm"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-display text-sm font-extrabold text-[#F5F0E6]">
-                      {item.name}
-                    </div>
-                    {item.subtitle !== undefined && (
-                      <div className="truncate font-sans text-xs text-[#A8A095]">
-                        {item.subtitle}
+          <main className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            {[
+              { heading: "Defending You", items: view.summary.kept, accent: "#22C55E" },
+              { heading: "Coming For You", items: view.summary.cut, accent: "#EF4444" },
+            ].map((group) => (
+              <section
+                key={group.heading}
+                className="flex flex-col gap-2 rounded-2xl border bg-[#161412] p-3.5 shadow-[0_5px_0_#090807]"
+                style={{ borderColor: `${group.accent}55` }}
+              >
+                <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-[0.14em]" style={{ color: group.accent }}>
+                  <span>{group.heading}</span>
+                  <span>{group.items.length} / 5</span>
+                </div>
+                {group.items.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`flex items-center gap-2.5 rounded-xl border p-2 ${
+                      item.sabotage === true
+                        ? "border-[#EF4444] bg-[#EF4444]/14"
+                        : "border-white/10 bg-[#24211E]"
+                    }`}
+                  >
+                    <EntityBadge
+                      name={item.name}
+                      packId={activePack.slug}
+                      tags={item.tags}
+                      accentColor={item.sabotage === true ? "#EF4444" : group.accent}
+                      size="sm"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-display text-sm font-extrabold text-[#F5F0E6]">
+                        {item.name}
                       </div>
+                      {item.subtitle !== undefined && (
+                        <div className="truncate font-sans text-xs text-[#A8A095]">
+                          {item.subtitle}
+                        </div>
+                      )}
+                    </div>
+                    {item.sabotage === true && (
+                      <span className="shrink-0 rounded bg-[#EF4444] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">
+                        TRAP
+                      </span>
                     )}
                   </div>
-                  {item.sabotage === true && (
-                    <span className="shrink-0 rounded bg-[#EF4444] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">
-                      TRAP
-                    </span>
-                  )}
-                </div>
-              ))}
-            </section>
-          ))}
-        </main>
-
-        {shareOpen && (
-          <ModeShareCardModal
-            data={{
-              modeLabel: "Attack vs. Defend",
-              packTitle: activePack.title,
-              basis: view.summary.basis,
-              seed: activeSeed,
-              shareUrl,
-              headline:
-                survival !== null
-                  ? `Survival estimate: ${survival}%`
-                  : `Sequence: ${view.summary.sequence.join(" ")}`,
-              sections: [
-                { heading: "Defending you", accent: "emerald", lines: view.summary.kept.map((i) => i.name) },
-                { heading: "Coming for you", accent: "crimson", lines: view.summary.cut.map((i) => i.name) },
-              ],
-            }}
-            onClose={() => setShareOpen(false)}
-          />
-        )}
+                ))}
+              </section>
+            ))}
+          </main>
+        </div>
       </div>
     );
   }
