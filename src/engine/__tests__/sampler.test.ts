@@ -1,0 +1,339 @@
+import { describe, expect, it } from "vitest";
+import type { EntityItem, Level } from "../../schemas/pack.ts";
+import { sampleEntityDeck } from "../sampler.ts";
+import type { DeckSize } from "../types.ts";
+
+// >>> FIXTURE HELPERS
+function makeStandardItems(): EntityItem[] {
+  const items: EntityItem[] = [];
+  for (let i = 1; i <= 6; i += 1) {
+    items.push({ id: `t5-${i}`, name: `T5 ${i}`, tier: 5, tags: [] });
+  }
+  for (let i = 1; i <= 8; i += 1) {
+    items.push({ id: `t4-${i}`, name: `T4 ${i}`, tier: 4, tags: [] });
+  }
+  for (let i = 1; i <= 8; i += 1) {
+    items.push({ id: `t3-${i}`, name: `T3 ${i}`, tier: 3, tags: [] });
+  }
+  for (let i = 1; i <= 4; i += 1) {
+    items.push({ id: `t2-${i}`, name: `T2 ${i}`, tier: 2, tags: [] });
+  }
+  for (let i = 1; i <= 4; i += 1) {
+    items.push({
+      id: `trap-${i}`,
+      name: `Trap ${i}`,
+      tier: 1,
+      sabotage: true,
+      tags: [],
+    });
+  }
+  return items;
+}
+
+function countByTier(deck: readonly EntityItem[]): Record<Level, number> {
+  const counts: Record<Level, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const item of deck) {
+    if (item.sabotage !== true) {
+      counts[item.tier] += 1;
+    }
+  }
+  return counts;
+}
+
+// >>> GOLDEN DETERMINISM AND ORDER INVARIANCE
+describe("sampleEntityDeck determinism", () => {
+  it("matches reviewed golden deck IDs for fixture@1:keep_cut:SEED2345", () => {
+    const pack = { id: "fixture", version: 1, items: makeStandardItems() };
+    const result = sampleEntityDeck(pack, 10, "keep_cut", "SEED2345");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.deck.map((item) => item.id)).toEqual([
+      "t4-4",
+      "t5-3",
+      "t4-6",
+      "t3-8",
+      "t5-6",
+      "t4-3",
+      "trap-2",
+      "t3-1",
+      "t3-4",
+      "t2-2",
+    ]);
+  });
+
+  it("produces identical output regardless of input JSON item order", () => {
+    const forward = makeStandardItems();
+    const reversed = forward.slice().reverse();
+    const interleaved = [
+      ...forward.filter((_, i) => i % 3 === 2),
+      ...forward.filter((_, i) => i % 3 === 0),
+      ...forward.filter((_, i) => i % 3 === 1),
+    ];
+
+    const a = sampleEntityDeck(
+      { id: "fixture", version: 1, items: forward },
+      10,
+      "keep_cut",
+      "ORDER234",
+    );
+    const b = sampleEntityDeck(
+      { id: "fixture", version: 1, items: reversed },
+      10,
+      "keep_cut",
+      "ORDER234",
+    );
+    const c = sampleEntityDeck(
+      { id: "fixture", version: 1, items: interleaved },
+      10,
+      "keep_cut",
+      "ORDER234",
+    );
+
+    expect(a.ok && b.ok && c.ok).toBe(true);
+    if (a.ok && b.ok && c.ok) {
+      expect(a.deck).toEqual(b.deck);
+      expect(a.deck).toEqual(c.deck);
+    }
+  });
+});
+
+// >>> CURVE TABLE AND VALIDATION
+describe("sampleEntityDeck curve table", () => {
+  const cases: Array<{
+    size: DeckSize;
+    eliteMin: number;
+    eliteMax: number;
+    traps: number;
+    weak: number;
+  }> = [
+    { size: 5, eliteMin: 1, eliteMax: 2, traps: 1, weak: 0 },
+    { size: 8, eliteMin: 1, eliteMax: 2, traps: 1, weak: 1 },
+    { size: 10, eliteMin: 1, eliteMax: 3, traps: 1, weak: 1 },
+    { size: 12, eliteMin: 2, eliteMax: 3, traps: 1, weak: 2 },
+    { size: 15, eliteMin: 2, eliteMax: 4, traps: 2, weak: 2 },
+  ];
+
+  for (const row of cases) {
+    it(`satisfies section 5.1 curve and uniqueness for size ${row.size}`, () => {
+      const pack = { id: "curve-pack", version: 1, items: makeStandardItems() };
+      const seenElites = new Set<number>();
+
+      for (let i = 0; i < 60; i += 1) {
+        const result = sampleEntityDeck(pack, row.size, "keep_cut", `CURVE${i}`);
+        expect(result.ok).toBe(true);
+        if (!result.ok) continue;
+
+        expect(result.deck).toHaveLength(row.size);
+        const ids = new Set(result.deck.map((item) => item.id));
+        expect(ids.size).toBe(row.size);
+
+        const traps = result.deck.filter((item) => item.sabotage === true).length;
+        const tiers = countByTier(result.deck);
+        const elites = tiers[5];
+        const remainder = row.size - elites - traps - row.weak;
+
+        expect(traps).toBe(row.traps);
+        expect(elites).toBeGreaterThanOrEqual(row.eliteMin);
+        expect(elites).toBeLessThanOrEqual(row.eliteMax);
+        expect(tiers[2]).toBe(row.weak);
+        expect(tiers[4]).toBe(Math.ceil(remainder / 2));
+        expect(tiers[3]).toBe(Math.floor(remainder / 2));
+        expect(tiers[1]).toBe(0);
+        seenElites.add(elites);
+      }
+
+      // Confirm elite count actually spans the full allowed range.
+      for (let e = row.eliteMin; e <= row.eliteMax; e += 1) {
+        expect(seenElites.has(e)).toBe(true);
+      }
+    });
+  }
+
+  it("returns validation errors without throwing for bad size, small pool, or duplicates", () => {
+    const pack = { id: "err-pack", version: 1, items: makeStandardItems() };
+    const badSize = sampleEntityDeck(pack, 9, "keep_cut", "BADSIZE1");
+    expect(badSize.ok).toBe(false);
+    if (!badSize.ok) expect(badSize.error.code).toBe("INVALID_DECK_SIZE");
+
+    const smallPool = sampleEntityDeck(
+      { id: "small", version: 1, items: makeStandardItems().slice(0, 7) },
+      8,
+      "keep_cut",
+      "SMALL123",
+    );
+    expect(smallPool.ok).toBe(false);
+    if (!smallPool.ok) expect(smallPool.error.code).toBe("INSUFFICIENT_ITEMS");
+
+    const dupItems = makeStandardItems();
+    dupItems[1] = { ...dupItems[1]!, id: dupItems[0]!.id }; // 30 fixture items
+    const dupResult = sampleEntityDeck(
+      { id: "dup", version: 1, items: dupItems },
+      10,
+      "keep_cut",
+      "DUP12345",
+    );
+    expect(dupResult.ok).toBe(false);
+    if (!dupResult.ok) expect(dupResult.error.code).toBe("DUPLICATE_ITEM_ID");
+  });
+});
+
+// >>> TRAP POOL AND SHORTFALL RULES
+describe("sampleEntityDeck trap and shortfall rules", () => {
+  it("routes sabotage items to the trap pool regardless of tier", () => {
+    const items: EntityItem[] = [
+      { id: "fake-elite", name: "Fake Elite", tier: 5, sabotage: true, tags: [] },
+      { id: "e1", name: "E1", tier: 5, tags: [] },
+      { id: "e2", name: "E2", tier: 5, tags: [] },
+      { id: "t4-1", name: "T4 1", tier: 4, tags: [] },
+      { id: "t3-1", name: "T3 1", tier: 3, tags: [] },
+    ];
+    const result = sampleEntityDeck(
+      { id: "disjoint", version: 1, items },
+      5,
+      "keep_cut",
+      "DISJOINT",
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const traps = result.deck.filter((item) => item.sabotage === true);
+    expect(traps.map((item) => item.id)).toEqual(["fake-elite"]);
+    expect(result.deck.filter((item) => item.sabotage !== true && item.tier === 5).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("falls back to tier 1 and then nearest lower tier when traps are absent", () => {
+    const withTier1: EntityItem[] = [
+      { id: "e1", name: "E1", tier: 5, tags: [] },
+      { id: "e2", name: "E2", tier: 5, tags: [] },
+      { id: "t4", name: "T4", tier: 4, tags: [] },
+      { id: "t3", name: "T3", tier: 3, tags: [] },
+      { id: "t1", name: "T1", tier: 1, tags: [] },
+    ];
+    const res1 = sampleEntityDeck(
+      { id: "no-trap-t1", version: 1, items: withTier1 },
+      5,
+      "keep_cut",
+      "NOTRAP01",
+    );
+    expect(res1.ok).toBe(true);
+    if (res1.ok) {
+      expect(res1.deck.some((item) => item.id === "t1")).toBe(true);
+    }
+
+    const withoutTier1: EntityItem[] = [
+      { id: "e1", name: "E1", tier: 5, tags: [] },
+      { id: "e2", name: "E2", tier: 5, tags: [] },
+      { id: "t4", name: "T4", tier: 4, tags: [] },
+      { id: "t3", name: "T3", tier: 3, tags: [] },
+      { id: "t2", name: "T2", tier: 2, tags: [] },
+    ];
+    const res2 = sampleEntityDeck(
+      { id: "no-trap-t2", version: 1, items: withoutTier1 },
+      5,
+      "keep_cut",
+      "NOTRAP02",
+    );
+    expect(res2.ok).toBe(true);
+    if (res2.ok) {
+      expect(res2.deck.some((item) => item.id === "t2")).toBe(true);
+    }
+  });
+
+  it("breaks shortfall ties toward the lower tier", () => {
+    // Size 5 has 1 trap, 1-2 elites, 0 weak, and remaining tier 4/3 items.
+    // With 0 tier 4 items, deficit for tier 4 must take tier 3 before tier 5.
+    const items: EntityItem[] = [
+      { id: "trap-1", name: "Trap", tier: 1, sabotage: true, tags: [] },
+      { id: "e1", name: "E1", tier: 5, tags: [] },
+      { id: "e2", name: "E2", tier: 5, tags: [] },
+      { id: "e3", name: "E3", tier: 5, tags: [] },
+      { id: "t3-1", name: "T3 1", tier: 3, tags: [] },
+      { id: "t3-2", name: "T3 2", tier: 3, tags: [] },
+      { id: "t3-3", name: "T3 3", tier: 3, tags: [] },
+    ];
+    const result = sampleEntityDeck(
+      { id: "tie-lower", version: 1, items },
+      5,
+      "auction",
+      "TIELOWER",
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const counts = countByTier(result.deck);
+    // All tier 4 deficit slots must pull from tier 3 instead of spare tier 5s.
+    expect(counts[3] + counts[5]).toBe(4);
+    expect(counts[5]).toBeLessThanOrEqual(2);
+    expect(counts[3]).toBeGreaterThanOrEqual(2);
+  });
+
+  it("fills remaining slots with unused traps on a trap-heavy 10-item pack", () => {
+    const items: EntityItem[] = [
+      { id: "e1", name: "E1", tier: 5, tags: [] },
+      { id: "e2", name: "E2", tier: 5, tags: [] },
+      { id: "t4-1", name: "T4 1", tier: 4, tags: [] },
+      { id: "t3-1", name: "T3 1", tier: 3, tags: [] },
+      { id: "t3-2", name: "T3 2", tier: 3, tags: [] },
+      { id: "t2-1", name: "T2 1", tier: 2, tags: [] },
+      { id: "trap-1", name: "Trap 1", tier: 1, sabotage: true, tags: [] },
+      { id: "trap-2", name: "Trap 2", tier: 1, sabotage: true, tags: [] },
+      { id: "trap-3", name: "Trap 3", tier: 1, sabotage: true, tags: [] },
+      { id: "trap-4", name: "Trap 4", tier: 1, sabotage: true, tags: [] },
+    ];
+    const result = sampleEntityDeck(
+      { id: "trap-heavy", version: 1, items },
+      10,
+      "keep_cut",
+      "HEAVY234",
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.deck).toHaveLength(10);
+    expect(new Set(result.deck.map((item) => item.id)).size).toBe(10);
+    expect(result.deck.filter((item) => item.sabotage === true)).toHaveLength(4);
+  });
+});
+
+// >>> STATISTICAL LATE-TRAP DISTRIBUTION
+describe("sampleEntityDeck late-trap distribution", () => {
+  it("places table traps in the last 40% at rate 0.70 +/- 0.03 over 5,000 seeds", () => {
+    const pack = { id: "stats-pack", version: 1, items: makeStandardItems() };
+    const trials = 5_000;
+    let lateCountTwoBucket = 0;
+    let lateCountAuction = 0;
+
+    for (let i = 0; i < trials; i += 1) {
+      const seed = `S${i.toString(36).toUpperCase()}`;
+
+      const kc = sampleEntityDeck(pack, 10, "keep_cut", seed);
+      expect(kc.ok).toBe(true);
+      if (kc.ok) {
+        const trapIndex = kc.deck.findIndex((item) => item.sabotage === true);
+        if (trapIndex >= 6) {
+          lateCountTwoBucket += 1;
+        }
+      }
+
+      const auc = sampleEntityDeck(pack, 10, "auction", seed);
+      expect(auc.ok).toBe(true);
+      if (auc.ok) {
+        const trapIndex = auc.deck.findIndex((item) => item.sabotage === true);
+        if (trapIndex >= 6) {
+          lateCountAuction += 1;
+        }
+      }
+    }
+
+    const twoBucketRate = lateCountTwoBucket / trials;
+    const auctionRate = lateCountAuction / trials;
+
+    expect(twoBucketRate).toBeGreaterThanOrEqual(0.67);
+    expect(twoBucketRate).toBeLessThanOrEqual(0.73);
+
+    // Uniform shuffle over 10 items places a trap in indices 6..9 with rate 0.40.
+    expect(auctionRate).toBeGreaterThanOrEqual(0.37);
+    expect(auctionRate).toBeLessThanOrEqual(0.43);
+  });
+});
