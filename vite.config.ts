@@ -10,10 +10,25 @@ export default defineConfig({
     include: ["src/**/__tests__/**/*.test.ts", "scripts/**/__tests__/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/engine/**/*.ts", "src/schemas/**/*.ts", "src/lib/**/*.ts"],
-      exclude: ["**/__tests__/**", "src/engine/types.ts"],
+      include: [
+        "src/engine/**/*.ts",
+        "src/room-core/**/*.ts",
+        "src/protocol/**/*.ts",
+        "src/adapters/local/**/*.ts",
+        "src/adapters/host/**/*.ts",
+        "src/schemas/**/*.ts",
+        "src/lib/**/*.ts",
+      ],
+      exclude: [
+        "**/__tests__/**",
+        "src/engine/types.ts",
+        "src/room-core/types.ts",
+      ],
       thresholds: {
         "src/engine/**": {
+          lines: 90,
+        },
+        "src/room-core/**": {
           lines: 90,
         },
       },
