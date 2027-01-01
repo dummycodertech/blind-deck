@@ -1,9 +1,11 @@
+import { RoomCodeSchema } from "../protocol/messages.ts";
 import { parseKeepCutUrl, type KeepCutUrlParams } from "./seed.ts";
 
 // >>> ROUTE TYPES
 export type AppRoute =
   | { name: "home" }
   | { name: "keep_cut"; params: KeepCutUrlParams }
+  | { name: "room"; code: string }
   | { name: "not_found"; pathname: string };
 
 // >>> ROUTE PARSING
@@ -24,6 +26,12 @@ export function parseRoute(pathname: string, search: string): AppRoute {
       name: "keep_cut",
       params: parseKeepCutUrl(search),
     };
+  }
+  if (normalized.startsWith("/room/")) {
+    const rawCode = normalized.slice("/room/".length).toUpperCase();
+    if (RoomCodeSchema.safeParse(rawCode).success) {
+      return { name: "room", code: rawCode };
+    }
   }
   return { name: "not_found", pathname: normalized };
 }

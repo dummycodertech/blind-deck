@@ -30,11 +30,18 @@ describe("parseRoute", () => {
     });
   });
 
-  it("maps unknown paths to not_found", () => {
-    expect(parseRoute("/room/AB234", "")).toEqual({
-      name: "not_found",
-      pathname: "/room/AB234",
+  it("parses valid /room/:code routes uppercased and rejects invalid codes", () => {
+    expect(parseRoute("/room/ab234", "")).toEqual({
+      name: "room",
+      code: "AB234",
     });
+    expect(parseRoute("/room/00000", "")).toEqual({
+      name: "not_found",
+      pathname: "/room/00000",
+    });
+  });
+
+  it("maps unknown paths to not_found", () => {
     expect(parseRoute("/play/auction", "")).toEqual({
       name: "not_found",
       pathname: "/play/auction",
