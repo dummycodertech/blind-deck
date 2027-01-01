@@ -1,0 +1,26 @@
+# >>> DEPENDENCIES
+node_modules/
+
+# >>> BUILD AND COVERAGE
+dist/
+coverage/
+*.tsbuildinfo
+
+# >>> ENVIRONMENT
+.env
+.env.*
+!.env.example
+
+# >>> LOGS
+*.log
+npm-debug.log*
+
+# >>> OS AND EDITOR
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

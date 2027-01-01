@@ -1,0 +1,11 @@
+# Project rules
+- Source of truth: docs/SPEC.md. Re-read the relevant section before each task.
+- Work on one phase at a time. Stop at every phase gate.
+- Create or edit one file at a time. When fixing a bug, make a targeted edit and cite file and line numbers. Do not rewrite working files.
+- No emojis in code, comments, UI copy, commit messages or logs.
+- Mark comment sections with ">>>" dividers, e.g. // >>> REDUCER
+- TypeScript strict. No `any`. No non-null assertions without a comment saying why.
+- src/engine and src/room-core are pure: no React, DOM, network, Date.now, Math.random, setTimeout.
+- Every rule change needs a test. Never delete or weaken a test to make it pass.
+- Free tiers only. No paid service, no key that needs a payment card.
+- No secrets in the repo or in client code.
