@@ -55,45 +55,52 @@ const FLAGSHIP_MODES: readonly {
 
 const SECONDARY_MODES: readonly {
   key: GameModeKey;
-  meta: string;
+  stat: string;
   accent: string;
-  tint: string;
+  washRest: string;
+  washHover: string;
 }[] = [
   {
     key: "tier_list_capped",
-    meta: "Fixed S–F slots",
-    accent: "#FF6B6B",
-    tint: "rgba(255, 107, 107, 0.12)",
+    stat: "S–F cap",
+    accent: "#FF5D5D",
+    washRest: "rgba(255, 93, 93, 0.10)",
+    washHover: "rgba(255, 93, 93, 0.18)",
   },
   {
     key: "top_5",
-    meta: "5 blind flips",
+    stat: "1–5",
     accent: "#F5C438",
-    tint: "rgba(245, 196, 56, 0.12)",
+    washRest: "rgba(245, 196, 56, 0.10)",
+    washHover: "rgba(245, 196, 56, 0.18)",
   },
   {
     key: "attack_defend",
-    meta: "5 defending · 5 attacking",
+    stat: "5v5",
     accent: "#EF4444",
-    tint: "rgba(239, 68, 68, 0.12)",
+    washRest: "rgba(239, 68, 68, 0.10)",
+    washHover: "rgba(239, 68, 68, 0.18)",
   },
   {
     key: "auction",
-    meta: "$20 open or sealed",
+    stat: "$20",
     accent: "#F59E0B",
-    tint: "rgba(245, 158, 11, 0.12)",
+    washRest: "rgba(245, 158, 11, 0.10)",
+    washHover: "rgba(245, 158, 11, 0.18)",
   },
   {
     key: "briefcase",
-    meta: "6 cases · 1 swap",
+    stat: "6 cases",
     accent: "#38BDF8",
-    tint: "rgba(56, 189, 248, 0.12)",
+    washRest: "rgba(56, 189, 248, 0.10)",
+    washHover: "rgba(56, 189, 248, 0.18)",
   },
   {
     key: "budget",
-    meta: "4 tiers · $15 wallet",
-    accent: "#A78BFA",
-    tint: "rgba(167, 139, 250, 0.12)",
+    stat: "$15",
+    accent: "#A855F7",
+    washRest: "rgba(168, 85, 247, 0.10)",
+    washHover: "rgba(168, 85, 247, 0.18)",
   },
 ];
 
@@ -209,182 +216,320 @@ function HeaderSoundButton() {
 // >>> FLAGSHIP MODE POSTERS
 function FlagshipPosterArt({ mode }: { mode: GameModeKey }) {
   if (mode === "tier_list_classic") {
-    const tiers = [
-      { letter: "S", color: "#FF5D5D" },
-      { letter: "A", color: "#FF9A3D" },
-      { letter: "B", color: "#FFD23D" },
-      { letter: "C", color: "#5FD66B" },
-    ];
     return (
-      <div className="flex h-full w-full flex-col bg-[#141210]">
-        {tiers.map((tier, idx) => (
-          <div
-            key={tier.letter}
-            className={`flex flex-1 items-center ${idx > 0 ? "border-t border-white/[0.06]" : ""}`}
-          >
-            <div
-              className="flex h-full w-11 shrink-0 items-center justify-center font-display text-[13px] font-extrabold text-[#141210]"
-              style={{ backgroundColor: tier.color }}
-            >
-              {tier.letter}
+      <div className="relative flex h-full w-full flex-col bg-[#141210]">
+        {/* Row S */}
+        <div className="flex flex-1 items-center">
+          <div className="flex h-full w-10 shrink-0 items-center justify-center bg-[#FF5D5D] font-display text-[13px] font-extrabold text-[#141210]">
+            S
+          </div>
+          <div className="flex flex-1 items-center gap-1.5 px-2.5">
+            <div className="flex h-[22px] w-[58px] items-center gap-1.5 rounded bg-[#F4EFE6] px-1.5 shadow-sm">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#FF5D5D]" />
+              <span className="h-1 flex-1 rounded-full bg-[#161412]/35" />
             </div>
-            <div className="flex flex-1 items-center px-3">
-              <div className="h-px w-full bg-white/[0.04]" />
+            <div className="flex h-[22px] w-[50px] items-center gap-1.5 rounded bg-[#2A2622] px-1.5">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#F5C438]" />
+              <span className="h-1 flex-1 rounded-full bg-[#F4EFE6]/30" />
+            </div>
+            <div className="h-[22px] w-[36px] rounded border border-dashed border-[#FF5D5D]/60 bg-[#FF5D5D]/10" />
+          </div>
+        </div>
+
+        {/* Row A */}
+        <div className="flex flex-1 items-center border-t border-white/[0.06]">
+          <div className="flex h-full w-10 shrink-0 items-center justify-center bg-[#FF9A3D] font-display text-[13px] font-extrabold text-[#141210]">
+            A
+          </div>
+          <div className="flex flex-1 items-center gap-1.5 px-2.5">
+            <div className="flex h-[22px] w-[46px] items-center gap-1.5 rounded bg-[#2A2622] px-1.5">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#FF9A3D]" />
+              <span className="h-1 flex-1 rounded-full bg-[#F4EFE6]/25" />
+            </div>
+            <div className="flex h-[22px] w-[56px] items-center gap-1.5 rounded bg-[#F4EFE6] px-1.5 shadow-sm">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#38BDF8]" />
+              <span className="h-1 flex-1 rounded-full bg-[#161412]/30" />
+            </div>
+            <div className="flex h-[22px] w-[40px] items-center gap-1.5 rounded bg-[#2A2622] px-1.5">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#A855F7]" />
+              <span className="h-1 flex-1 rounded-full bg-[#F4EFE6]/25" />
             </div>
           </div>
-        ))}
+        </div>
+
+        {/* Row B */}
+        <div className="flex flex-1 items-center border-t border-white/[0.06]">
+          <div className="flex h-full w-10 shrink-0 items-center justify-center bg-[#FFD23D] font-display text-[13px] font-extrabold text-[#141210]">
+            B
+          </div>
+          <div className="flex flex-1 items-center gap-1.5 px-2.5">
+            <div className="flex h-[22px] w-[54px] items-center gap-1.5 rounded bg-[#2A2622] px-1.5">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#22C55E]" />
+              <span className="h-1 flex-1 rounded-full bg-[#F4EFE6]/25" />
+            </div>
+            <div className="flex h-[22px] w-[44px] items-center gap-1.5 rounded bg-[#2A2622] px-1.5">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#F59E0B]" />
+              <span className="h-1 flex-1 rounded-full bg-[#F4EFE6]/25" />
+            </div>
+          </div>
+        </div>
+
+        {/* Row C */}
+        <div className="flex flex-1 items-center border-t border-white/[0.06]">
+          <div className="flex h-full w-10 shrink-0 items-center justify-center bg-[#5FD66B] font-display text-[13px] font-extrabold text-[#141210]">
+            C
+          </div>
+          <div className="flex flex-1 items-center gap-1.5 px-2.5">
+            <div className="flex h-[22px] w-[48px] items-center gap-1.5 rounded bg-[#2A2622] px-1.5">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#5FD66B]" />
+              <span className="h-1 flex-1 rounded-full bg-[#F4EFE6]/25" />
+            </div>
+          </div>
+        </div>
+
+        {/* Floating Blind ? Card */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2.5 right-3 flex h-[48px] w-[38px] rotate-[4deg] flex-col items-center justify-center rounded-lg bg-[#F4EFE6] text-[#161412] shadow-xl transition-transform duration-200 group-hover:translate-y-[-3px] group-hover:rotate-[6deg]"
+        >
+          <span className="font-display text-lg font-extrabold leading-none">?</span>
+          <span className="mt-0.5 h-0.5 w-4 rounded-full bg-[#FF5A1F]" />
+        </div>
       </div>
     );
   }
 
   if (mode === "top_10") {
     return (
-      <div className="relative flex h-full w-full items-stretch bg-[#141210] px-5 pt-3">
-        <div className="flex flex-1 flex-col justify-between overflow-hidden">
-          <div className="flex items-baseline gap-4 border-b border-white/[0.07] pb-0.5">
-            <span className="font-display text-[40px] font-extrabold leading-[0.86] tracking-[-0.04em] text-[#F5C438]">
-              1
+      <div className="relative flex h-full w-full items-stretch overflow-hidden bg-[#141210] px-5 py-3.5">
+        <div className="flex w-[76%] flex-col justify-between">
+          {/* #1 Gold */}
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#F5C438] font-display text-xs font-extrabold text-[#161412] shadow-sm">
+              #1
             </span>
-            <span className="h-px flex-1 self-center bg-[#F5C438]/25" />
+            <div className="flex h-7 flex-1 items-center gap-2 rounded-md border-l-2 border-[#F5C438] bg-[#2A2622] px-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#F5C438]" />
+              <span className="h-1.5 w-14 rounded-full bg-[#F4EFE6]/45" />
+            </div>
           </div>
-          <div className="flex items-baseline gap-4 border-b border-white/[0.06] pb-0.5">
-            <span className="font-display text-[32px] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#CBD5E1]">
-              2
+
+          {/* #2 Silver */}
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#CBD5E1] font-display text-xs font-extrabold text-[#161412]">
+              #2
             </span>
-            <span className="h-px flex-1 self-center bg-white/[0.12]" />
+            <div className="flex h-7 flex-1 items-center justify-center rounded-md border border-dashed border-[#F5C438]/45 bg-[#F5C438]/[0.06]">
+              <span className="font-mono text-[11px] font-bold text-[#F5C438]/80">?</span>
+            </div>
           </div>
-          <div className="-mb-2 flex items-baseline gap-4">
-            <span className="font-display text-[28px] font-extrabold leading-[0.9] tracking-[-0.04em] text-[#D97706]">
-              3
+
+          {/* #3 Bronze */}
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#D97706] font-display text-xs font-extrabold text-[#161412]">
+              #3
             </span>
-            <span className="h-px flex-1 self-center bg-[#D97706]/25" />
+            <div className="flex h-7 flex-1 items-center gap-2 rounded-md bg-[#24211E] px-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#D97706]/80" />
+              <span className="h-1.5 w-10 rounded-full bg-[#F4EFE6]/30" />
+            </div>
           </div>
+        </div>
+
+        {/* Bottom gradient mask hinting at #4+ */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#141210] to-transparent"
+        />
+
+        {/* Floating Blind Draw Card */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3.5 top-5 flex h-[86px] w-[62px] rotate-[-4deg] flex-col items-center justify-between rounded-xl border border-white/40 bg-[#F4EFE6] p-2 text-[#161412] shadow-2xl transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-[-2deg]"
+        >
+          <span className="h-1.5 w-full rounded-full bg-[#F5C438]" />
+          <span className="font-display text-2xl font-extrabold leading-none text-[#161412]">
+            ?
+          </span>
+          <span className="font-mono text-[8px] font-bold uppercase tracking-widest text-[#57524A]">
+            Draw
+          </span>
         </div>
       </div>
     );
   }
 
-  // keep_cut
+  // keep_cut — sculptural card-desk scene with KEPT vs CUT ink stamps
   return (
-    <div className="grid h-full w-full grid-cols-2">
-      <div className="flex items-center justify-center border-r border-white/[0.08] bg-[#16221A]">
-        <svg
-          width="34"
-          height="34"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#4ADE80"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="transition-transform duration-150 group-hover:scale-105"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
+    <div
+      className="relative flex h-full w-full items-center justify-center overflow-hidden"
+      style={{
+        background:
+          "radial-gradient(circle at 28% 50%, rgba(34, 197, 94, 0.14), transparent 55%), radial-gradient(circle at 74% 50%, rgba(239, 68, 68, 0.14), transparent 55%), linear-gradient(90deg, #131A15 0%, #1B1313 100%)",
+      }}
+    >
+      {/* Left Card: KEPT */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 -mr-2 flex h-[94px] w-[74px] rotate-[-7deg] flex-col justify-between overflow-hidden rounded-xl border border-white/40 bg-[#F4EFE6] p-2 shadow-xl transition-transform duration-200 ease-out group-hover:-translate-x-1.5 group-hover:rotate-[-10deg]"
+      >
+        <div className="h-1.5 w-full rounded-full bg-emerald-500" />
+        <div className="flex flex-col gap-1">
+          <div className="h-5 w-5 rounded-md bg-[#161412]/90" />
+          <div className="h-1.5 w-full rounded-full bg-[#161412]/25" />
+          <div className="h-1.5 w-9 rounded-full bg-[#161412]/15" />
+        </div>
+        <span className="inline-block w-fit rotate-[-8deg] rounded border-2 border-emerald-600 px-1.5 py-0.5 font-mono text-[9px] font-extrabold leading-none tracking-wider text-emerald-700">
+          KEPT
+        </span>
       </div>
-      <div className="flex items-center justify-center bg-[#231515]">
-        <svg
-          width="30"
-          height="30"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#F87171"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="transition-transform duration-150 group-hover:scale-105"
-        >
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+
+      {/* Right Card: CUT */}
+      <div
+        aria-hidden="true"
+        className="relative -ml-2 flex h-[94px] w-[74px] translate-y-2 rotate-[8deg] flex-col justify-between overflow-hidden rounded-xl border border-red-500/30 bg-[#282421] p-2 opacity-80 shadow-lg transition-transform duration-200 ease-out group-hover:translate-x-1.5 group-hover:rotate-[11deg]"
+      >
+        <div className="h-1.5 w-full rounded-full bg-red-500/60" />
+        <div className="flex flex-col gap-1 opacity-55">
+          <div className="h-5 w-5 rounded-md bg-white/15" />
+          <div className="h-1.5 w-full rounded-full bg-white/20" />
+          <div className="h-1.5 w-8 rounded-full bg-white/12" />
+        </div>
+        <span className="inline-block w-fit rotate-[10deg] rounded border-2 border-red-500 px-1.5 py-0.5 font-mono text-[9px] font-extrabold leading-none tracking-wider text-red-400">
+          CUT
+        </span>
       </div>
     </div>
   );
 }
 
-// >>> SECONDARY MODE GEOMETRIC EMBLEMS
-function SecondaryModeEmblem({ mode }: { mode: GameModeKey }) {
+// >>> SECONDARY MODE RIGHT-EDGE GAME MOTIFS
+function SecondaryModeMotif({ mode }: { mode: GameModeKey }) {
   if (mode === "tier_list_capped") {
     return (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3" y="4" width="6" height="4" rx="1" fill="currentColor" />
-        <rect x="11" y="4" width="4" height="4" rx="1" fill="currentColor" fillOpacity="0.4" />
-        <rect x="17" y="4" width="4" height="4" rx="1" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.5" />
-        <rect x="3" y="10" width="6" height="4" rx="1" fill="currentColor" />
-        <rect x="11" y="10" width="4" height="4" rx="1" fill="currentColor" fillOpacity="0.4" />
-        <rect x="3" y="16" width="6" height="4" rx="1" fill="currentColor" />
-        <rect x="11" y="16" width="4" height="4" rx="1" fill="currentColor" fillOpacity="0.4" />
-        <rect x="17" y="16" width="4" height="4" rx="1" fill="currentColor" fillOpacity="0.4" />
-      </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-1 right-2.5 flex flex-col gap-1 opacity-90 transition-transform duration-200 group-hover:-translate-y-0.5"
+      >
+        <div className="flex items-center gap-1">
+          <span className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-[#FF5D5D] font-display text-[9px] font-extrabold text-[#141210]">
+            S
+          </span>
+          <span className="h-4 w-4 rounded-[3px] bg-[#FF5D5D]/35" />
+          <span className="h-4 w-4 rounded-[3px] border border-dashed border-[#FF5D5D]/70" />
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-[#FF9A3D] font-display text-[9px] font-extrabold text-[#141210]">
+            A
+          </span>
+          <span className="h-4 w-4 rounded-[3px] border border-dashed border-[#FF9A3D]/60" />
+          <span className="h-4 w-4 rounded-[3px] border border-dashed border-[#FF9A3D]/60" />
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-[#FFD23D] font-display text-[9px] font-extrabold text-[#141210]">
+            B
+          </span>
+          <span className="h-4 w-4 rounded-[3px] bg-[#FFD23D]/35" />
+          <span className="h-4 w-4 rounded-[3px] bg-[#FFD23D]/25" />
+        </div>
+      </div>
     );
   }
+
   if (mode === "top_5") {
     return (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3" y="13" width="5" height="7" rx="1.2" fill="currentColor" fillOpacity="0.45" />
-        <rect x="9.5" y="6" width="5" height="14" rx="1.2" fill="currentColor" />
-        <rect x="16" y="10" width="5" height="10" rx="1.2" fill="currentColor" fillOpacity="0.7" />
-      </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-1 right-3 flex items-end gap-1 transition-transform duration-200 group-hover:-translate-y-0.5"
+      >
+        <div className="flex h-8 w-6 items-start justify-center rounded-t-md bg-[#CBD5E1]/80 pt-1 font-display text-[11px] font-extrabold text-[#141210]">
+          2
+        </div>
+        <div className="flex h-12 w-6 items-start justify-center rounded-t-md bg-[#F5C438] pt-1 font-display text-[12px] font-extrabold text-[#141210] shadow-md">
+          1
+        </div>
+        <div className="flex h-6 w-6 items-start justify-center rounded-t-md bg-[#D97706]/85 pt-0.5 font-display text-[11px] font-extrabold text-[#141210]">
+          3
+        </div>
+      </div>
     );
   }
+
   if (mode === "attack_defend") {
     return (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M12 3L5 6v5.5c0 4.2 3 7.9 7 9.5 4-1.6 7-5.3 7-9.5V6l-7-3z"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinejoin="round"
-        />
-        <line x1="9" y1="15" x2="15.5" y2="8.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M12.5 8.5h3v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-2 right-2.5 flex items-center gap-1.5 opacity-95 transition-transform duration-200 group-hover:scale-105"
+      >
+        <div className="grid grid-cols-1 gap-1">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={`d-${i}`} className="h-1.5 w-3.5 rounded-full bg-[#22C55E]" />
+          ))}
+        </div>
+        <div className="flex flex-col items-center">
+          <span className="h-3.5 w-px rotate-12 bg-white/20" />
+          <span className="font-mono text-[9px] font-extrabold text-[#F5F0E6]/80">VS</span>
+          <span className="h-3.5 w-px rotate-12 bg-white/20" />
+        </div>
+        <div className="grid grid-cols-1 gap-1">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={`a-${i}`} className="h-1.5 w-3.5 rounded-full bg-[#EF4444]" />
+          ))}
+        </div>
+      </div>
     );
   }
+
   if (mode === "auction") {
     return (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.9" />
-        <circle cx="12" cy="12" r="5.5" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.35" />
-        <text
-          x="12"
-          y="15.6"
-          textAnchor="middle"
-          fill="currentColor"
-          fontSize="10"
-          fontWeight="800"
-          fontFamily="var(--font-mono-stack)"
-        >
-          $
-        </text>
-      </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-3 -right-2 flex h-16 w-16 rotate-[12deg] items-center justify-center rounded-full border-4 border-dashed border-[#F59E0B]/70 bg-[#2A1F0C] shadow-lg transition-transform duration-200 group-hover:rotate-[6deg] group-hover:scale-105"
+      >
+        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F59E0B]/60 bg-[#3B2A0F]">
+          <span className="font-mono text-sm font-extrabold text-[#F5C438]">$20</span>
+        </div>
+      </div>
     );
   }
+
   if (mode === "briefcase") {
     return (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-        />
-        <rect x="3.5" y="7" width="17" height="12.5" rx="2.5" stroke="currentColor" strokeWidth="1.9" />
-        <line x1="3.5" y1="12.5" x2="20.5" y2="12.5" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.45" />
-        <rect x="10.2" y="11.2" width="3.6" height="2.6" rx="0.8" fill="currentColor" />
-      </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-1 right-2.5 flex items-end transition-transform duration-200 group-hover:-translate-y-0.5"
+      >
+        <div className="relative z-10 -mr-3 flex h-10 w-12 flex-col items-center justify-center rounded-md border border-[#38BDF8]/55 bg-[#122634] shadow-md">
+          <span className="absolute -top-2 h-2 w-4 rounded-t-sm border-x-2 border-t-2 border-[#F5C438]/75" />
+          <span className="font-mono text-[10px] font-extrabold text-[#38BDF8]">01</span>
+        </div>
+        <div className="relative flex h-9 w-11 translate-y-1 flex-col items-center justify-center rounded-md border border-[#38BDF8]/35 bg-[#0F1E29]">
+          <span className="absolute -top-1.5 h-1.5 w-3.5 rounded-t-sm border-x-2 border-t-2 border-[#F5C438]/55" />
+          <span className="font-mono text-[9px] font-bold text-[#7DD3FC]/75">04</span>
+        </div>
+      </div>
     );
   }
-  // budget
+
+  // budget — 3 fanned retail price tags ($5, $3, $1)
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3" y="16.5" width="18" height="3.5" rx="1" fill="currentColor" />
-      <rect x="3" y="12" width="13.5" height="3.5" rx="1" fill="currentColor" fillOpacity="0.72" />
-      <rect x="3" y="7.5" width="9" height="3.5" rx="1" fill="currentColor" fillOpacity="0.5" />
-      <rect x="3" y="3.5" width="4.5" height="3" rx="1" fill="currentColor" fillOpacity="0.32" />
-    </svg>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -bottom-1 right-2 flex items-end transition-transform duration-200 group-hover:-translate-y-0.5"
+    >
+      <span className="relative -mr-2 flex h-9 w-7 rotate-[-12deg] items-end justify-center rounded-t-md rounded-b-sm bg-[#F5C438] pb-1.5 font-mono text-[10px] font-extrabold text-[#141210] shadow-md">
+        <span className="absolute top-1.5 h-1 w-1 rounded-full bg-[#141210]/50" />
+        $5
+      </span>
+      <span className="relative z-10 -mr-2 flex h-11 w-7 rotate-[-2deg] items-end justify-center rounded-t-md rounded-b-sm bg-[#A855F7] pb-1.5 font-mono text-[10px] font-extrabold text-[#F5F0E6] shadow-md">
+        <span className="absolute top-1.5 h-1 w-1 rounded-full bg-[#141210]/50" />
+        $3
+      </span>
+      <span className="relative flex h-8 w-7 rotate-[10deg] items-end justify-center rounded-t-md rounded-b-sm bg-[#38BDF8] pb-1.5 font-mono text-[10px] font-extrabold text-[#141210] shadow-md">
+        <span className="absolute top-1.5 h-1 w-1 rounded-full bg-[#141210]/50" />
+        $1
+      </span>
+    </div>
   );
 }
 
@@ -577,11 +722,21 @@ export function HomeView({
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col px-4 pb-12 sm:px-6">
+      <div className="relative mx-auto flex w-full max-w-5xl flex-col px-4 pb-12 sm:px-6">
+        {/* >>> STUDIO TABLE SPOTLIGHT */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-6 -top-4 h-[340px]"
+          style={{
+            background:
+              "radial-gradient(ellipse 65% 55% at 25% 15%, rgba(255, 90, 31, 0.11), transparent 70%), radial-gradient(ellipse 50% 45% at 85% 25%, rgba(245, 196, 56, 0.05), transparent 70%)",
+          }}
+        />
+
         {/* >>> EDITORIAL HERO + QUIET PLAY STRIP */}
         <section
           aria-label="Quick start"
-          className={`grid grid-cols-1 items-end gap-8 border-b border-white/[0.07] pb-8 pt-10 sm:pb-10 sm:pt-12 ${
+          className={`relative grid grid-cols-1 items-end gap-8 border-b border-white/[0.07] pb-8 pt-10 sm:pb-10 sm:pt-12 ${
             roomsEnabled ? "lg:grid-cols-[1.25fr_0.95fr]" : ""
           }`}
         >
@@ -597,11 +752,20 @@ export function HomeView({
               <button
                 type="button"
                 onClick={onOpenDaily}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#F5F0E6] px-4 py-2.5 text-sm font-semibold text-[#141210] transition-all hover:bg-white active:translate-y-[1px]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F5F0E6] px-4 py-2.5 text-sm font-semibold text-[#141210] shadow-[0_3px_0_#A69D8F] transition-all hover:bg-white active:translate-y-[2px] active:shadow-[0_1px_0_#A69D8F]"
               >
                 <span>Play Daily Deck</span>
                 <span aria-hidden="true" className="h-3.5 w-px bg-[#141210]/20" />
-                <span className="font-mono text-xs font-medium text-[#57524A]">
+                <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#57524A]">
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="#D97706"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2l2.6 6.2L21 9l-4.8 4.4L17.5 20 12 16.6 6.5 20l1.3-6.6L3 9l6.4-.8L12 2z" />
+                  </svg>
                   {shortToday}
                 </span>
               </button>
@@ -609,7 +773,7 @@ export function HomeView({
               <button
                 type="button"
                 onClick={onOpenPassAndPlay}
-                className="inline-flex items-center gap-2 rounded-xl bg-white/[0.05] px-4 py-2.5 text-sm font-medium text-[#E6DFD3] transition-colors hover:bg-white/[0.09]"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#221F1C] px-4 py-2.5 text-sm font-medium text-[#E6DFD3] shadow-[0_3px_0_#0A0908] transition-all hover:border-white/25 hover:bg-[#282420] active:translate-y-[2px] active:shadow-[0_1px_0_#0A0908]"
               >
                 <span>Pass &amp; Play</span>
                 <span className="text-xs text-[#78716C]">(2–4)</span>
@@ -619,7 +783,10 @@ export function HomeView({
 
           {/* Right Column — Understated Play With Friends Dock */}
           {roomsEnabled && (
-            <div className="rounded-2xl border border-white/[0.08] bg-[#191715] p-4">
+            <div
+              className="rounded-2xl border border-white/[0.08] bg-[#191715] p-4"
+              style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" }}
+            >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-[#F5F0E6]">
                   Play with friends
@@ -676,7 +843,7 @@ export function HomeView({
                   type="button"
                   disabled={creatingRoom}
                   onClick={onCreateRoom}
-                  className="shrink-0 whitespace-nowrap rounded-xl bg-[#FF5A1F] px-4 py-2 text-sm font-semibold text-[#121110] transition-colors hover:bg-[#FF6A33] disabled:opacity-45"
+                  className="shrink-0 whitespace-nowrap rounded-xl bg-[#FF5A1F] px-4 py-2 text-sm font-semibold text-[#121110] shadow-[0_3px_0_#9E2F0A] transition-all hover:bg-[#FF6A33] active:translate-y-[2px] active:shadow-[0_1px_0_#9E2F0A] disabled:opacity-45"
                 >
                   {creatingRoom ? "Creating..." : "Create"}
                 </button>
@@ -691,8 +858,8 @@ export function HomeView({
           )}
         </section>
 
-        {/* >>> CHOOSE A GAME: 2-TIER EDITORIAL HIERARCHY */}
-        <section aria-label="Choose a game" className="py-8 sm:py-10">
+        {/* >>> CHOOSE A GAME: TACTILE 2-TIER STUDIO SHOWCASE */}
+        <section aria-label="Choose a game" className="relative py-8 sm:py-10">
           <div className="mb-5 flex items-baseline justify-between gap-2">
             <h2 className="font-display text-[22px] font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
               Choose a game
@@ -712,9 +879,9 @@ export function HomeView({
                   key={key}
                   type="button"
                   onClick={() => setLaunchState({ mode: key, packSlug: null })}
-                  className="group overflow-hidden rounded-2xl border border-white/[0.07] bg-[#191715] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-[#1E1C19]"
+                  className="group overflow-hidden rounded-2xl border border-white/[0.09] bg-[#1B1917] text-left shadow-[0_4px_0_#0B0A09] transition-all duration-150 hover:-translate-y-0.5 hover:border-white/[0.22] active:translate-y-[2px] active:shadow-[0_1px_0_#0B0A09]"
                 >
-                  <div className="relative h-[112px] w-full overflow-hidden border-b border-white/[0.06]">
+                  <div className="relative h-[136px] w-full overflow-hidden border-b border-white/[0.07]">
                     <FlagshipPosterArt mode={key} />
                   </div>
                   <div className="p-4">
@@ -735,9 +902,9 @@ export function HomeView({
             })}
           </div>
 
-          {/* Tier 2 — Remaining 6 Modes as Clean Horizontal Game Tiles */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {SECONDARY_MODES.map(({ key, meta, accent, tint }) => {
+          {/* Tier 2 — Remaining 6 Modes as Tactile Color-Tinted Game Cards */}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {SECONDARY_MODES.map(({ key, stat, accent, washRest, washHover }) => {
               const def = getModeDef(key);
               const visual = MODE_VISUAL_META[key];
               return (
@@ -745,25 +912,42 @@ export function HomeView({
                   key={key}
                   type="button"
                   onClick={() => setLaunchState({ mode: key, packSlug: null })}
-                  className="group flex items-start gap-3.5 rounded-2xl border border-white/[0.06] bg-[#171513] p-4 text-left transition-all duration-150 hover:border-white/[0.15] hover:bg-[#1D1A17]"
+                  className="group relative min-h-[104px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1A1816] p-4 text-left shadow-[0_3px_0_#0B0A09] transition-all duration-150 hover:-translate-y-0.5 hover:border-white/[0.18] active:translate-y-[2px] active:shadow-[0_1px_0_#0B0A09]"
                 >
+                  {/* Ambient corner color wash */}
                   <span
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: tint, color: accent }}
-                  >
-                    <SecondaryModeEmblem mode={key} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-[15.5px] font-bold leading-tight text-[var(--ink-primary)] group-hover:text-white">
-                      {def.label}
-                    </h3>
-                    <p className="mt-0.5 font-sans text-[12.5px] leading-snug text-[#9C9489]">
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-100 transition-opacity duration-200 group-hover:opacity-0"
+                    style={{
+                      background: `radial-gradient(circle at 95% 95%, ${washRest}, transparent 68%)`,
+                    }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                    style={{
+                      background: `radial-gradient(circle at 95% 95%, ${washHover}, transparent 72%)`,
+                    }}
+                  />
+
+                  <div className="relative z-10 flex flex-col gap-1.5">
+                    <div className="flex items-baseline gap-2">
+                      <h3 className="font-display text-[16px] font-bold leading-tight text-[var(--ink-primary)] group-hover:text-white">
+                        {def.label}
+                      </h3>
+                      <span
+                        className="shrink-0 font-mono text-[11px] font-medium"
+                        style={{ color: accent }}
+                      >
+                        {stat}
+                      </span>
+                    </div>
+                    <p className="max-w-[78%] font-sans text-[13px] leading-snug text-[#A8A095]">
                       {visual.hook}
                     </p>
-                    <p className="mt-1.5 font-mono text-[11px] text-[#666058]">
-                      {meta}
-                    </p>
                   </div>
+
+                  <SecondaryModeMotif mode={key} />
                 </button>
               );
             })}

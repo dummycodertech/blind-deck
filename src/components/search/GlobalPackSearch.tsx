@@ -190,6 +190,10 @@ export function HubPackSearchBar({
   totalPackCount,
 }: HubPackSearchBarProps) {
   const [focused, setFocused] = useState(false);
+  const shortcutLabel =
+    typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform)
+      ? "⌘K"
+      : "Ctrl K";
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -223,7 +227,7 @@ export function HubPackSearchBar({
             window.setTimeout(() => setFocused(false), 140);
           }}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder={`Search ${totalPackCount}+ packs, cards, or vibes... e.g. "Virat", "spicy food", "fighting"`}
+          placeholder={`Search ${totalPackCount} packs, cards, or vibes... e.g. "Virat", "spicy food", "fighting"`}
           className="min-w-0 flex-1 bg-transparent font-sans text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
         />
 
@@ -249,7 +253,7 @@ export function HubPackSearchBar({
           aria-label="Open command palette search"
           className="hidden shrink-0 items-center gap-1 rounded-lg border border-white/12 bg-[var(--bg-surface)] px-2 py-1 font-mono text-[10px] font-bold text-[var(--ink-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--ink-primary)] sm:inline-flex"
         >
-          <span>Cmd+K</span>
+          <span>{shortcutLabel}</span>
           <span className="text-[var(--ink-muted)]">/</span>
         </button>
       </div>
