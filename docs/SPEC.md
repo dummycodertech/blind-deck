@@ -63,7 +63,7 @@ UI (React) -> Transport -> Adapter -> RoomCore -> Engines -> Sampler/RNG
 - **Engines**: pure reducers holding game rules. `rng.ts` and `sampler.ts` live inside `src/engine/` (and `src/schemas/` is pure zod-only), so the purity rules in `AGENTS.md` and the >= 90% coverage target apply to them automatically.
 - **RoomCore**: pure reducer holding lobby, turns, timers, votes.
 - **Adapters**: thin host wrappers. Only they touch sockets, clocks and storage.
-- Solo and pass-and-play call the engines directly, with no server.
+- Solo calls the engines directly, with no server. Pass-and-play runs `RoomCore` in memory on one phone (capped at 4 players; skips handoff for forced moves), with no server.
 
 ### 3.1 Engine contract
 
@@ -287,6 +287,8 @@ No timers inside. `alarmAt` is always the minimum of all active deadlines (turn 
 
 Phases: `lobby -> countdown -> collecting -> reveal -> ... -> showdown -> voting -> results`
 
+- `countdown`: 3 s. `reveal`: 3 s. `showdown`: ends when the host sends `advance`, or after 60 s. `voting`: lasts 30 s and keeps all builds visible.
+
 ### 7.2 Synchronized reveals (the core feature)
 
 - Everyone sees the same item at the same moment, chooses in secret, then all choices flip together for 3 s.
@@ -294,7 +296,7 @@ Phases: `lobby -> countdown -> collecting -> reveal -> ... -> showdown -> voting
 - Default turn timer 20 s (host can set 10, 20, 30 or off). Timeout applies `autoAction`, seeded by room seed, turn and player: twoBucket and placement pick a random legal target; briefcase opens a random case and locks; budget buys the $1 option.
 - A player whose move is forced is locked in automatically.
 - Auction uses its own turn order (6.1).
-- Pass-and-play is the same lockstep on one phone, with a "Pass to <name>" cover screen before each secret choice.
+- Pass-and-play is the same lockstep on one phone (capped at 4 players), with a "Pass to <name>" cover screen before each secret choice; forced moves skip the handoff cover screen.
 
 ### 7.3 Lobby, identity, reconnect
 
@@ -302,8 +304,10 @@ Phases: `lobby -> countdown -> collecting -> reveal -> ... -> showdown -> voting
 - Names: 1-16 chars, trimmed, unique in the room.
 - Up to 8 players and 12 spectators. Auction seats 2 (in rooms with more than 2 players, the host selects the 2 seated bidders, defaulting to the first 2 ready players); others watch. Late joiners spectate until rematch.
 - Server issues a `rejoinToken`. Store it per room in localStorage (sessionStorage under the local dev transport, so two tabs are two players). A returning token restores seat, wallet and choices.
-- Disconnect: 30 s grace, then turns auto-play. Host gone for 60 s: longest-present player becomes host.
-- Delete the room and any private pack 10 minutes after the last connection closes.
+- Disconnect: 30 s grace, then turns auto-play. Disconnect events carry a `connectionId`; a new connection with the same `rejoinToken` replaces the old one, and the old socket's close is ignored. If no seated player is connected, pause the game (no turn timers or auto-actions; only the empty-room deadline runs).
+- Explicit player `leave` mid-game removes that player from auto-play, voting, and results.
+- Host gone for 60 s (silent disconnect): longest-present connected player becomes host. On explicit host `leave`, migrate immediately.
+- Set the empty-room deletion deadline when a room is created, and delete the room and any private pack 10 minutes after the last connection closes. Cap active rooms at 200.
 - Rematch with a new seed or switch mode without leaving the room.
 
 ### 7.4 Voting
@@ -317,8 +321,10 @@ Phases: `lobby -> countdown -> collecting -> reveal -> ... -> showdown -> voting
 
 zod discriminated unions.
 
-- Client: `join` (with optional `rejoinToken`), `ready`, `configure` (host), `uploadPack` (host), `start`, `action { turn, action }`, `vote`, `rematch`, `leave`
+- Client: `join` (with optional `rejoinToken`), `ready`, `configure` (host), `uploadPack` (host), `start`, `action { turn, action }`, `advance` (host, ends `showdown`), `vote`, `rematch`, `leave`
 - Server: `welcome { playerId, rejoinToken }`, `snapshot { seq, view }`, `error { code, message }`
+
+Create rooms via `POST /api/rooms` (returns a collision-checked 5-char code, enforces the 200 active-room cap and IP rate limit). Check the `Origin` header on WebSocket upgrades; in production, fail closed if `ALLOWED_ORIGINS` is unset. Rate-limit by client IP (using `CF-Connecting-IP` / trusted `X-Forwarded-For` behind Render's proxy when configured).
 
 Send a full per-player snapshot on every change (no deltas). Reject actions with a stale `turn`. Limit messages to 64 KB (sufficient for 60 KB custom pack JSON plus envelope overhead) and 10 per second per connection.
 
@@ -355,7 +361,7 @@ Look: game-show studio. Tactile, loud at decisions, calm otherwise. No purple or
 
 Share card: every finished game renders a card via the Canvas 2D API (wait for `document.fonts.ready`), exportable as PNG (with a download fallback) and as plain text. Load images with `crossOrigin="anonymous"`; wrap `canvas.toBlob()` in `try/catch` and fall back to monogram rendering on the share card if an external image taints the canvas.
 
-Daily Deck: one Keep/Cut deck per day, seed = date in Asia/Kolkata (a config constant, formatted as `YYYY-MM-DD` using `Intl.DateTimeFormat.formatToParts`), pack rotating through curated packs. Result text uses letters only, e.g. `Daily 2027-01-15  K K C K C C K C C K`.
+Daily Deck: one Keep/Cut deck per day, seed = date in Asia/Kolkata (a config constant, formatted as `YYYY-MM-DD` using `Intl.DateTimeFormat.formatToParts`), pack rotating through curated packs. Persist date, pack id, version, and choices after every pick so refreshing resumes the same round; an in-progress round keeps its start date past midnight. Result text uses letters only, e.g. `Daily 2027-01-15  K K C K C C K C C K`.
 
 ## 9. Content
 
@@ -429,7 +435,7 @@ Each phase ends with: tests, typecheck and build passing; a short report of what
 Gate: playable on a phone at 360 px; a round completes in under 90 s; the same seed link gives the same deck on two devices. At the end of Phase 1, deploy the static preview to Vercel (option B) with `vercel.json` SPA fallback so seed links open directly. The user tests it with at least 5 friends before Phase 2; target 3 of 5 asking for another round.
 
 **Phase 2: Rooms.** RoomCore, protocol, local and node adapters, lobby, synchronized reveals, rejoin, pass-and-play, Daily Deck.
-Gate: 3 phones on one Wi-Fi finish a game; locking one phone mid-game and returning restores the seat.
+Gate: 3 phones on one Wi-Fi finish a game (checked right after rooms UI, before pass-and-play and Daily Deck); locking one phone mid-game (both short and 60 s past-grace) and returning restores the seat.
 
 **Phase 3: Auction.** Engine, AI bidder, open and sealed, pass-and-play, rooms, spectators.
 Gate: property tests pass; 20 manual games with no stuck state.
