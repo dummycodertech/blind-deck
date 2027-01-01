@@ -210,10 +210,15 @@ export class LexicalPackIndex {
           matchKind = "exact";
         }
 
-        // Small deterministic tie-breaker boost for exact title hits.
+        // Small deterministic tie-breaker boost for exact title or exact card/alias hits.
+        const hasExactCard = matchedCards.some(
+          (card) => card.toLowerCase() === lowerQuery,
+        );
         const adjustedScore = nameLower.startsWith(lowerQuery)
           ? entry.score * 1.4
-          : entry.score;
+          : hasExactCard
+            ? entry.score * 1.25
+            : entry.score;
 
         return {
           packId,

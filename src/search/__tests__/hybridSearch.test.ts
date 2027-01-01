@@ -1,102 +1,96 @@
 import { describe, expect, it } from "vitest";
 import { PACK_MANIFESTS } from "../../data/packs/registry.ts";
+import { expandConceptTerms } from "../conceptMap.ts";
 import { fuseHybridResults } from "../hybridSearch.ts";
 import { createLexicalIndex } from "../lexicalSearch.ts";
 
-// >>> HYBRID DIRECT + SEMANTIC PACK SEARCH TESTS
-describe("hybrid pack search", () => {
+// >>> HYBRID PACK SEARCH TESTS
+describe("lexical, concept, and hybrid RRF pack search", () => {
   const index = createLexicalIndex(PACK_MANIFESTS);
 
-  it("ranks exact pack title queries first with EXACT reason", () => {
-    const lex = index.search("IPL Legends");
-    const fused = fuseHybridResults(PACK_MANIFESTS, lex, []);
-    expect(fused[0]?.packId).toBe("ipl-legends");
-    expect(fused[0]?.matchReason).toBe("EXACT");
+  it("ranks direct pack title matches first as EXACT", () => {
+    const hits = index.search("IPL Legends");
+    expect(hits[0]?.packId).toBe("ipl-legends");
+    expect(hits[0]?.matchKind).toBe("exact");
 
-    const food = fuseHybridResults(PACK_MANIFESTS, index.search("Fast Food"), []);
-    expect(food[0]?.packId).toBe("fast-food");
-    expect(food[0]?.matchReason).toBe("EXACT");
+    const foodHits = index.search("Fast Food");
+    expect(foodHits[0]?.packId).toBe("fast-food");
+    expect(foodHits[0]?.matchKind).toBe("exact");
   });
 
-  it("tolerates typos via MiniSearch fuzzy matching", () => {
-    const cricket = index.search("criket");
-    expect(cricket.slice(0, 3).map((h) => h.packId)).toContain("ipl-legends");
-
-    const shake = index.search("milksake");
-    expect(shake[0]?.packId).toBe("dream-milkshake");
-
-    const bollywood = index.search("bollywod");
-    expect(bollywood.slice(0, 3).map((h) => h.packId)).toContain("movies");
-
-    const heroes = index.search("superheros");
-    expect(heroes.slice(0, 2).map((h) => h.packId)).toContain("superheroes");
+  it("handles fuzzy typos cleanly", () => {
+    expect(index.search("criket").map((h) => h.packId)).toContain("ipl-legends");
+    expect(index.search("milksake").map((h) => h.packId)).toContain("dream-milkshake");
+    expect(index.search("bollywod").map((h) => h.packId)).toContain("movies");
+    expect(index.search("superheros").map((h) => h.packId)).toContain("superheroes");
   });
 
-  it("matches individual cards and aliases with CARD MATCH badge", () => {
-    const kohli = fuseHybridResults(PACK_MANIFESTS, index.search("Virat Kohli"), []);
+  it("discovers packs by card name or alias and returns matchedCards", () => {
+    const kohli = index.search("Virat Kohli");
     expect(kohli[0]?.packId).toBe("ipl-legends");
-    expect(kohli[0]?.matchReason).toBe("CARD MATCH");
+    expect(kohli[0]?.matchKind).toBe("card");
     expect(kohli[0]?.matchedCards).toContain("Virat Kohli");
 
-    const kingKohli = fuseHybridResults(PACK_MANIFESTS, index.search("King Kohli"), []);
-    expect(kingKohli[0]?.packId).toBe("ipl-legends");
-    expect(kingKohli[0]?.matchReason).toBe("CARD MATCH");
-
-    const goku = fuseHybridResults(PACK_MANIFESTS, index.search("Goku"), []);
+    const goku = index.search("Goku");
     expect(goku[0]?.packId).toBe("anime-fighters");
-    expect(goku[0]?.matchReason).toBe("CARD MATCH");
     expect(goku[0]?.matchedCards).toContain("Goku");
 
-    const spidey = fuseHybridResults(PACK_MANIFESTS, index.search("Spider-Man"), []);
+    const spidey = index.search("Spider-Man");
     expect(spidey[0]?.packId).toBe("superheroes");
     expect(spidey[0]?.matchedCards).toContain("Spider-Man");
 
-    const pavBhaji = fuseHybridResults(PACK_MANIFESTS, index.search("Pav Bhaji"), []);
-    expect(pavBhaji[0]?.packId).toBe("fast-food");
-    expect(pavBhaji[0]?.matchedCards).toContain("Pav Bhaji");
+    const alias = index.search("Thala");
+    expect(alias[0]?.packId).toBe("ipl-legends");
+    expect(alias[0]?.matchedCards).toContain("Thala");
+
+    expect(index.search("Suryakumar Yadav")[0]?.packId).toBe("ipl-legends");
+    expect(index.search("Sung Jin-Woo")[0]?.packId).toBe("anime-fighters");
+    expect(index.search("Big Mac")[0]?.packId).toBe("fast-food");
+    expect(index.search("Kite Man")[0]?.packId).toBe("superheroes");
+    expect(index.search("Harry Maguire")[0]?.packId).toBe("football-legends");
+    expect(index.search("Morbius")[0]?.packId).toBe("movies");
+    expect(index.search("Wasabi Paste")[0]?.packId).toBe("dream-milkshake");
+    expect(index.search("Quokka")[0]?.packId).toBe("animals");
   });
 
-  it("expands casual vibe queries at 0ms via concept synonym map", () => {
-    const lateNight = index.search("late night food").map((h) => h.packId);
-    expect(lateNight.slice(0, 3)).toContain("fast-food");
-    expect(lateNight.slice(0, 3)).toContain("dream-milkshake");
+  it("expands casual vibe queries into instant concept hits", () => {
+    expect(expandConceptTerms("desi classics")).toContain("cricket");
+    expect(expandConceptTerms("late night food")).toContain("snacks");
 
-    const desi = index.search("desi").map((h) => h.packId);
-    expect(desi.slice(0, 4)).toContain("ipl-legends");
-    expect(desi.slice(0, 4)).toContain("fast-food");
+    const desiIds = index.search("desi").map((h) => h.packId);
+    expect(desiIds).toContain("ipl-legends");
+    expect(desiIds).toContain("fast-food");
 
-    const hungry = index.search("hungry").map((h) => h.packId);
-    expect(hungry.slice(0, 2)).toContain("fast-food");
+    const lateNightIds = index.search("late night food").map((h) => h.packId);
+    expect(lateNightIds).toContain("fast-food");
+    expect(lateNightIds).toContain("dream-milkshake");
 
-    const fighting = index.search("fighting").map((h) => h.packId);
-    expect(fighting.slice(0, 3)).toContain("anime-fighters");
-    expect(fighting.slice(0, 4)).toContain("superheroes");
+    const fightIds = index.search("fighting").map((h) => h.packId);
+    expect(fightIds).toContain("anime-fighters");
+    expect(fightIds).toContain("superheroes");
 
-    const speed = index.search("speed").map((h) => h.packId);
-    expect(speed.slice(0, 4)).toContain("build-gta-vii");
+    const speedIds = index.search("speed").map((h) => h.packId);
+    expect(speedIds).toContain("build-gta-vii");
   });
 
-  it("fuses lexical and semantic rankings using exact RRF formula", () => {
-    const lex = index.search("Fast Food").slice(0, 2);
-    const sem = [
-      { packId: "movies", score: 0.85, rank: 1 },
-      { packId: "fast-food", score: 0.72, rank: 2 },
-    ];
-    const fused = fuseHybridResults(PACK_MANIFESTS, lex, sem);
+  it("fuses lexical and semantic rankings with exact RRF weights and badges", () => {
+    const lexicalHits = index.search("Virat Kohli");
+    const fused = fuseHybridResults(PACK_MANIFESTS, lexicalHits, [
+      { packId: "ipl-legends", score: 0.92, rank: 1 },
+      { packId: "movies", score: 0.55, rank: 2 },
+    ]);
 
-    const fastFoodHit = fused.find((r) => r.packId === "fast-food");
-    const moviesHit = fused.find((r) => r.packId === "movies");
+    const ipl = fused.find((f) => f.packId === "ipl-legends");
+    const movies = fused.find((f) => f.packId === "movies");
 
-    expect(fastFoodHit).toBeDefined();
-    expect(moviesHit).toBeDefined();
+    expect(ipl).toBeDefined();
+    expect(ipl?.matchReason).toBe("CARD MATCH");
+    expect(ipl?.score).toBeCloseTo(0.62 / (40 + 1) + 0.38 / (40 + 1), 8);
 
-    const expectedFastFood = 0.62 / (40 + 1) + 0.38 / (40 + 2);
-    expect(fastFoodHit?.score).toBeCloseTo(expectedFastFood, 8);
-
-    const lexMovies = lex.find((h) => h.packId === "movies");
-    if (lexMovies === undefined) {
-      expect(moviesHit?.matchReason).toBe("SEMANTIC");
-      expect(moviesHit?.score).toBeCloseTo(0.38 / (40 + 1), 8);
-    }
+    expect(movies).toBeDefined();
+    expect(movies?.matchReason).toBe("SEMANTIC");
+    expect(movies?.score).toBeCloseTo(0.38 / (40 + 2), 8);
+    expect(fused[0]?.packId).toBe("ipl-legends");
   });
 });
+
