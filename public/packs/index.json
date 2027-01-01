@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "ipl-legends",
+      "slug": "ipl-legends",
+      "version": 1,
+      "title": "IPL Legends",
+      "description": "Draft five franchise icons blind and live with who you cut.",
+      "basis": "taste",
+      "modeType": "entity_pool",
+      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+      "itemCount": 36
+    },
+    {
+      "id": "anime-fighters",
+      "slug": "anime-fighters",
+      "version": 1,
+      "title": "Anime Fighters",
+      "description": "Build a five-fighter squad blind with zero swaps allowed.",
+      "basis": "taste",
+      "modeType": "entity_pool",
+      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+      "itemCount": 36
+    },
+    {
+      "id": "fast-food",
+      "slug": "fast-food",
+      "version": 1,
+      "title": "Fast Food",
+      "description": "Keep five late-night orders and cut the rest forever.",
+      "basis": "taste",
+      "modeType": "entity_pool",
+      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+      "itemCount": 36
+    }
+  ]
+}
