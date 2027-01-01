@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { parseRoute } from "../router.ts";
+
+// >>> ROUTER TESTS
+describe("parseRoute", () => {
+  it("maps root and empty pathname to home", () => {
+    expect(parseRoute("/", "")).toEqual({ name: "home" });
+    expect(parseRoute("", "")).toEqual({ name: "home" });
+  });
+
+  it("parses /play/keep-cut with query parameters and optional trailing slash", () => {
+    expect(
+      parseRoute("/play/keep-cut", "?pack=ipl-legends&v=1&seed=ABCD2345"),
+    ).toEqual({
+      name: "keep_cut",
+      params: {
+        pack: "ipl-legends",
+        version: 1,
+        seed: "ABCD2345",
+      },
+    });
+
+    expect(parseRoute("/play/keep-cut/", "?pack=fast-food")).toEqual({
+      name: "keep_cut",
+      params: {
+        pack: "fast-food",
+        version: null,
+        seed: null,
+      },
+    });
+  });
+
+  it("maps unknown paths to not_found", () => {
+    expect(parseRoute("/room/AB234", "")).toEqual({
+      name: "not_found",
+      pathname: "/room/AB234",
+    });
+    expect(parseRoute("/play/auction", "")).toEqual({
+      name: "not_found",
+      pathname: "/play/auction",
+    });
+  });
+});
