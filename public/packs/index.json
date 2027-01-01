@@ -33,6 +33,105 @@
       "modeType": "entity_pool",
       "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
       "itemCount": 36
+    },
+    {
+      "id": "superheroes",
+      "slug": "superheroes",
+      "version": 1,
+      "title": "Superheroes",
+      "description": "Build a five-hero team blind before the cosmic threat arrives.",
+      "basis": "taste",
+      "modeType": "entity_pool",
+      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+      "itemCount": 36
+    },
+    {
+      "id": "football-legends",
+      "slug": "football-legends",
+      "version": 1,
+      "title": "Football Legends",
+      "description": "Pick five all-time pitch icons blind and defend your XI choices.",
+      "basis": "taste",
+      "modeType": "entity_pool",
+      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+      "itemCount": 36
+    },
+    {
+      "id": "movies",
+      "slug": "movies",
+      "version": 1,
+      "title": "Movies",
+      "description": "Keep five rewatchable classics blind and cut the rest from your shelf.",
+      "basis": "taste",
+      "modeType": "entity_pool",
+      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+      "itemCount": 36
+    },
+    {
+      "id": "dream-milkshake",
+      "slug": "dream-milkshake",
+      "version": 1,
+      "title": "Dream Milkshake",
+      "description": "Blind-blend five ingredients into one cup and hope nothing ruins it.",
+      "basis": "taste",
+      "modeType": "entity_pool",
+      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+      "itemCount": 36
+    },
+    {
+      "id": "animals",
+      "slug": "animals",
+      "version": 1,
+      "title": "Animals",
+      "description": "Draft five wild teammates blind to protect your camp or lead the pack.",
+      "basis": "taste",
+      "modeType": "entity_pool",
+      "compatibleModes": ["keep_cut", "auction", "attack_defend", "blind_top", "blind_tier"],
+      "itemCount": 36
+    },
+    {
+      "id": "build-gta-vii",
+      "slug": "build-gta-vii",
+      "version": 1,
+      "title": "Build GTA VII",
+      "description": "Assemble an open-world crime epic across five slots on a tight budget.",
+      "basis": "taste",
+      "modeType": "slot_blueprint",
+      "compatibleModes": ["briefcase", "budget"],
+      "itemCount": 5
+    },
+    {
+      "id": "build-superhero-movie",
+      "slug": "build-superhero-movie",
+      "version": 1,
+      "title": "Build a Superhero Movie",
+      "description": "Greenlight a blockbuster across five studio slots before the money runs out.",
+      "basis": "taste",
+      "modeType": "slot_blueprint",
+      "compatibleModes": ["briefcase", "budget"],
+      "itemCount": 5
+    },
+    {
+      "id": "build-dream-life",
+      "slug": "build-dream-life",
+      "version": 1,
+      "title": "Build Your Dream Life",
+      "description": "Balance home, career, travel, and weekends with a capped wallet.",
+      "basis": "taste",
+      "modeType": "slot_blueprint",
+      "compatibleModes": ["briefcase", "budget"],
+      "itemCount": 5
+    },
+    {
+      "id": "defeat-the-avengers",
+      "slug": "defeat-the-avengers",
+      "version": 1,
+      "title": "Defeat the Avengers",
+      "description": "Draft a five-part counter-squad with hidden power scores on a $15 budget.",
+      "basis": "objective",
+      "modeType": "slot_blueprint",
+      "compatibleModes": ["briefcase", "budget"],
+      "itemCount": 5
     }
   ]
 }

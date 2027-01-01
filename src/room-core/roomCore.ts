@@ -1,7 +1,21 @@
 import { auctionEngine } from "../engine/auction.ts";
+import { briefcaseEngine } from "../engine/briefcase.ts";
+import { budgetEngine } from "../engine/budget.ts";
+import { cappedPlacementEngine } from "../engine/cappedPlacement.ts";
 import { createSeededRng } from "../engine/rng.ts";
 import { twoBucketEngine } from "../engine/twoBucket.ts";
-import { KEEP_CUT_CONFIG, type AuctionAction, type AuctionState, type TwoBucketId } from "../engine/types.ts";
+import {
+  ATTACK_DEFEND_CONFIG,
+  createTierCappedConfig,
+  createTierClassicConfig,
+  KEEP_CUT_CONFIG,
+  TOP_10_CONFIG,
+  TOP_5_CONFIG,
+  type AuctionAction,
+  type AuctionState,
+  type PlacementConfig,
+  type TwoBucketId,
+} from "../engine/types.ts";
 import { getActivePlayerIds } from "./rating.ts";
 import {
   AUCTION_OPENING_MS,
@@ -19,8 +33,10 @@ import {
   ROOM_SHOWDOWN_MS,
   ROOM_VOTING_MS,
   type AuctionClientAction,
+  type Phase4ClientAction,
   type RoomConfig,
   type RoomEvent,
+  type RoomMode,
   type RoomOutbound,
   type RoomParticipant,
   type RoomPhase,
@@ -40,11 +56,62 @@ function cloneState(state: RoomState): RoomState {
     config: { ...state.config },
     participants,
     playerStates: { ...state.playerStates },
+    ...(state.placementStates !== undefined ? { placementStates: { ...state.placementStates } } : {}),
+    ...(state.briefcaseStates !== undefined ? { briefcaseStates: { ...state.briefcaseStates } } : {}),
+    ...(state.budgetStates !== undefined ? { budgetStates: { ...state.budgetStates } } : {}),
     pendingChoices: { ...state.pendingChoices },
     pendingForced: { ...state.pendingForced },
+    ...(state.pendingSlotChoices !== undefined ? { pendingSlotChoices: { ...state.pendingSlotChoices } } : {}),
+    ...(state.pendingBudgetChoices !== undefined ? { pendingBudgetChoices: { ...state.pendingBudgetChoices } } : {}),
+    ...(state.pendingBriefcaseLocked !== undefined ? { pendingBriefcaseLocked: { ...state.pendingBriefcaseLocked } } : {}),
     roundHistory: state.roundHistory.slice(),
     votes: { ...state.votes },
   };
+}
+
+function isPlacementMode(mode: RoomMode): boolean {
+  return (
+    mode === "top_5" ||
+    mode === "top_10" ||
+    mode === "tier_list_classic" ||
+    mode === "tier_list_capped"
+  );
+}
+
+function getRoundCount(state: RoomState): number {
+  if (state.config.mode === "briefcase") {
+    return state.briefcaseDeck?.length ?? 0;
+  }
+  if (state.config.mode === "budget") {
+    return state.budgetDeck?.length ?? 0;
+  }
+  return state.deck.length;
+}
+
+function buildPlacementConfig(config: RoomConfig): PlacementConfig {
+  const size = config.tierDeckSize ?? 12;
+  if (config.mode === "top_5") {
+    return { ...TOP_5_CONFIG, basis: config.packBasis };
+  }
+  if (config.mode === "top_10") {
+    return { ...TOP_10_CONFIG, basis: config.packBasis };
+  }
+  if (config.mode === "tier_list_classic") {
+    return createTierClassicConfig(size, config.packBasis);
+  }
+  return createTierCappedConfig(size, config.packBasis);
+}
+
+function isPhase4ClientAction(action: unknown): action is Phase4ClientAction {
+  if (typeof action !== "object" || action === null) return false;
+  const type = (action as Record<string, unknown>)["type"];
+  return (
+    type === "placeSlot" ||
+    type === "openCase" ||
+    type === "lockCase" ||
+    type === "swapCase" ||
+    type === "buyOption"
+  );
 }
 
 function isActiveGamePhase(phase: RoomPhase): boolean {
@@ -339,7 +406,98 @@ function allActivePlayersLocked(state: RoomState): boolean {
   if (activeIds.length === 0) {
     return false;
   }
+  if (isPlacementMode(state.config.mode)) {
+    return activeIds.every((id) => state.pendingSlotChoices?.[id] !== undefined);
+  }
+  if (state.config.mode === "briefcase") {
+    return activeIds.every((id) => state.pendingBriefcaseLocked?.[id] === true);
+  }
+  if (state.config.mode === "budget") {
+    return activeIds.every((id) => state.pendingBudgetChoices?.[id] !== undefined);
+  }
   return activeIds.every((id) => state.pendingChoices[id] !== undefined);
+}
+
+function commitPlacementTurnAndEnterReveal(state: RoomState, now: number): void {
+  const activeIds = getActivePlayerIds(state);
+  const nextStates: Record<string, NonNullable<RoomState["placementStates"]>[string]> = {
+    ...(state.placementStates ?? {}),
+  };
+  for (const playerId of activeIds) {
+    const pState = nextStates[playerId];
+    if (pState === undefined) continue;
+    const rng = createSeededRng(`${state.seed ?? ""}:plc:${state.turn}:${playerId}`);
+    const slotId =
+      state.pendingSlotChoices?.[playerId] ??
+      cappedPlacementEngine.autoAction(pState, playerId, rng).slotId;
+    const reduced = cappedPlacementEngine.reduce(pState, { type: "place", slotId });
+    if (reduced.ok) {
+      nextStates[playerId] = reduced.state;
+    }
+  }
+  state.placementStates = nextStates;
+  state.pendingSlotChoices = {};
+  state.pendingForced = {};
+  state.phase = "reveal";
+  state.phaseEndsAt = now + ROOM_REVEAL_MS;
+}
+
+function commitBudgetTurnAndEnterReveal(state: RoomState, now: number): void {
+  const activeIds = getActivePlayerIds(state);
+  const nextStates: Record<string, NonNullable<RoomState["budgetStates"]>[string]> = {
+    ...(state.budgetStates ?? {}),
+  };
+  const forcedByPlayer: Record<string, boolean> = {};
+  for (const playerId of activeIds) {
+    const bState = nextStates[playerId];
+    if (bState === undefined) continue;
+    const rng = createSeededRng(`${state.seed ?? ""}:bud:${state.turn}:${playerId}`);
+    const optionId =
+      state.pendingBudgetChoices?.[playerId] ??
+      budgetEngine.autoAction(bState, playerId, rng).optionId;
+    const reduced = budgetEngine.reduce(bState, { type: "buy", optionId });
+    if (reduced.ok) {
+      nextStates[playerId] = reduced.state;
+    }
+    forcedByPlayer[playerId] = state.pendingForced[playerId] === true;
+  }
+  state.budgetStates = nextStates;
+  state.roundHistory.push({
+    itemId: state.budgetDeck?.[state.turn]?.slotId ?? `level-${state.turn}`,
+    choices: {},
+    forcedByPlayer,
+  });
+  state.pendingBudgetChoices = {};
+  state.pendingForced = {};
+  state.phase = "reveal";
+  state.phaseEndsAt = now + ROOM_REVEAL_MS;
+}
+
+function commitBriefcaseTurnAndEnterReveal(state: RoomState, now: number): void {
+  state.pendingBriefcaseLocked = {};
+  state.pendingForced = {};
+  state.phase = "reveal";
+  state.phaseEndsAt = now + ROOM_REVEAL_MS;
+}
+
+function applyBriefcaseAutoLock(state: RoomState, playerId: string): void {
+  const bState = state.briefcaseStates?.[playerId];
+  if (bState === undefined || state.pendingBriefcaseLocked?.[playerId] === true) {
+    return;
+  }
+  const rng = createSeededRng(`${state.seed ?? ""}:case:${state.turn}:${playerId}`);
+  const action = briefcaseEngine.autoAction(bState, playerId, rng);
+  const reduced = briefcaseEngine.reduce(bState, action);
+  if (reduced.ok) {
+    state.briefcaseStates = {
+      ...(state.briefcaseStates ?? {}),
+      [playerId]: reduced.state,
+    };
+    state.pendingBriefcaseLocked = {
+      ...(state.pendingBriefcaseLocked ?? {}),
+      [playerId]: true,
+    };
+  }
 }
 
 function commitTurnAndEnterReveal(state: RoomState, now: number): void {
@@ -386,6 +544,86 @@ function enterCollecting(state: RoomState, now: number): void {
     if (!awardedImmediately && state.auctionState != null) {
       state.phaseEndsAt = getAuctionTurnDeadline(state.auctionState, now);
     }
+    return;
+  }
+
+  if (isPlacementMode(state.config.mode)) {
+    state.pendingSlotChoices = {};
+    const activeIds = getActivePlayerIds(state);
+    for (const playerId of activeIds) {
+      const p = state.participants[playerId];
+      const pState = state.placementStates?.[playerId];
+      if (p === undefined || pState === undefined) continue;
+      const forcedSlotId = cappedPlacementEngine.view(pState, playerId).forcedSlotId;
+      if (forcedSlotId !== null) {
+        state.pendingSlotChoices[playerId] = forcedSlotId;
+        state.pendingForced[playerId] = true;
+      } else if (p.autoPlay && !p.connected) {
+        const rng = createSeededRng(`${state.seed ?? ""}:plc:${state.turn}:${playerId}`);
+        state.pendingSlotChoices[playerId] = cappedPlacementEngine.autoAction(
+          pState,
+          playerId,
+          rng,
+        ).slotId;
+        state.pendingForced[playerId] = false;
+      }
+    }
+    if (allActivePlayersLocked(state)) {
+      commitPlacementTurnAndEnterReveal(state, now);
+      return;
+    }
+    state.phaseEndsAt =
+      state.config.turnTimerSec === null
+        ? null
+        : now + state.config.turnTimerSec * 1_000;
+    return;
+  }
+
+  if (state.config.mode === "briefcase") {
+    state.pendingBriefcaseLocked = {};
+    const activeIds = getActivePlayerIds(state);
+    for (const playerId of activeIds) {
+      const p = state.participants[playerId];
+      if (p !== undefined && p.autoPlay && !p.connected) {
+        applyBriefcaseAutoLock(state, playerId);
+      }
+    }
+    if (allActivePlayersLocked(state)) {
+      commitBriefcaseTurnAndEnterReveal(state, now);
+      return;
+    }
+    state.phaseEndsAt =
+      state.config.turnTimerSec === null
+        ? null
+        : now + state.config.turnTimerSec * 1_000;
+    return;
+  }
+
+  if (state.config.mode === "budget") {
+    state.pendingBudgetChoices = {};
+    const activeIds = getActivePlayerIds(state);
+    for (const playerId of activeIds) {
+      const p = state.participants[playerId];
+      const bState = state.budgetStates?.[playerId];
+      if (p === undefined || bState === undefined) continue;
+      if (p.autoPlay && !p.connected) {
+        const rng = createSeededRng(`${state.seed ?? ""}:bud:${state.turn}:${playerId}`);
+        state.pendingBudgetChoices[playerId] = budgetEngine.autoAction(
+          bState,
+          playerId,
+          rng,
+        ).optionId;
+        state.pendingForced[playerId] = true;
+      }
+    }
+    if (allActivePlayersLocked(state)) {
+      commitBudgetTurnAndEnterReveal(state, now);
+      return;
+    }
+    state.phaseEndsAt =
+      state.config.turnTimerSec === null
+        ? null
+        : now + state.config.turnTimerSec * 1_000;
     return;
   }
 
@@ -673,6 +911,9 @@ export function roomReduce(
       target.autoPlay = false;
       delete next.pendingChoices[event.playerId];
       delete next.pendingForced[event.playerId];
+      if (next.pendingSlotChoices !== undefined) delete next.pendingSlotChoices[event.playerId];
+      if (next.pendingBudgetChoices !== undefined) delete next.pendingBudgetChoices[event.playerId];
+      if (next.pendingBriefcaseLocked !== undefined) delete next.pendingBriefcaseLocked[event.playerId];
       delete next.votes[event.playerId];
       for (const [voterId, votedFor] of Object.entries(next.votes)) {
         if (votedFor === event.playerId) {
@@ -691,7 +932,15 @@ export function roomReduce(
       if (activeIds.length <= 1) {
         enterResults(next);
       } else if (!isAuctionMode(next) && next.phase === "collecting" && allActivePlayersLocked(next)) {
-        commitTurnAndEnterReveal(next, now);
+        if (isPlacementMode(next.config.mode)) {
+          commitPlacementTurnAndEnterReveal(next, now);
+        } else if (next.config.mode === "briefcase") {
+          commitBriefcaseTurnAndEnterReveal(next, now);
+        } else if (next.config.mode === "budget") {
+          commitBudgetTurnAndEnterReveal(next, now);
+        } else {
+          commitTurnAndEnterReveal(next, now);
+        }
       } else if (next.phase === "voting") {
         const eligibleVoterIds = getEligibleVoterIds(next);
         if (eligibleVoterIds.length < 3) {
@@ -750,6 +999,8 @@ export function roomReduce(
     if (event.bidding !== undefined) next.config.bidding = event.bidding;
     if (event.rosterSize !== undefined) next.config.rosterSize = event.rosterSize;
     if (event.auctionSeatIds !== undefined) next.config.auctionSeatIds = event.auctionSeatIds;
+    if (event.tierDeckSize !== undefined) next.config.tierDeckSize = event.tierDeckSize;
+    if (event.budgetLimit !== undefined) next.config.budgetLimit = event.budgetLimit;
     return finishResult(next);
   }
 
@@ -782,10 +1033,18 @@ export function roomReduce(
     next.turn = 0;
     next.pendingChoices = {};
     next.pendingForced = {};
+    next.pendingSlotChoices = {};
+    next.pendingBudgetChoices = {};
+    next.pendingBriefcaseLocked = {};
     next.roundHistory = [];
     next.votes = {};
     next.results = null;
     next.playerStates = {};
+    next.placementStates = {};
+    next.briefcaseStates = {};
+    next.budgetStates = {};
+    next.briefcaseDeck = [];
+    next.budgetDeck = [];
     next.auctionState = null;
 
     if (next.config.mode === "auction") {
@@ -811,9 +1070,72 @@ export function roomReduce(
           p.graceUntil = now + DISCONNECT_GRACE_MS;
         }
       }
+    } else if (isPlacementMode(next.config.mode)) {
+      const pConfig = buildPlacementConfig(next.config);
+      for (const playerId of activeIds) {
+        next.placementStates[playerId] = cappedPlacementEngine.init(event.deck, pConfig);
+        const p = next.participants[playerId];
+        if (p !== undefined && !p.connected) {
+          p.graceUntil = now + DISCONNECT_GRACE_MS;
+        }
+      }
+    } else if (next.config.mode === "briefcase") {
+      const rounds = event.briefcaseDeck ?? [];
+      if (rounds.length === 0) {
+        return errorResult(
+          currentState,
+          "MISSING_DECK",
+          "Briefcase deck is missing",
+          { playerId: event.playerId },
+        );
+      }
+      next.briefcaseDeck = rounds.slice();
+      for (const playerId of activeIds) {
+        next.briefcaseStates[playerId] = briefcaseEngine.init(rounds, {
+          basis: next.config.packBasis,
+        });
+        const p = next.participants[playerId];
+        if (p !== undefined && !p.connected) {
+          p.graceUntil = now + DISCONNECT_GRACE_MS;
+        }
+      }
+    } else if (next.config.mode === "budget") {
+      const slots = event.budgetDeck ?? [];
+      if (slots.length === 0) {
+        return errorResult(
+          currentState,
+          "MISSING_DECK",
+          "Budget deck is missing",
+          { playerId: event.playerId },
+        );
+      }
+      const budget = next.config.budgetLimit ?? 15;
+      if (budget < slots.length) {
+        return errorResult(
+          currentState,
+          "INVALID_BUDGET",
+          `Budget (${budget}) must be >= ${slots.length}`,
+          { playerId: event.playerId },
+        );
+      }
+      next.budgetDeck = slots.slice();
+      for (const playerId of activeIds) {
+        next.budgetStates[playerId] = budgetEngine.init(slots, {
+          budget,
+          basis: next.config.packBasis,
+        });
+        const p = next.participants[playerId];
+        if (p !== undefined && !p.connected) {
+          p.graceUntil = now + DISCONNECT_GRACE_MS;
+        }
+      }
     } else {
+      const baseConfig =
+        next.config.mode === "attack_defend"
+          ? ATTACK_DEFEND_CONFIG
+          : KEEP_CUT_CONFIG;
       const engineConfig = {
-        ...KEEP_CUT_CONFIG,
+        ...baseConfig,
         basis: next.config.packBasis,
       };
       for (const playerId of activeIds) {
@@ -892,6 +1214,134 @@ export function roomReduce(
         playerId: event.playerId,
       });
     }
+
+    if (isPlacementMode(currentState.config.mode)) {
+      if (!isPhase4ClientAction(event.action) || event.action.type !== "placeSlot") {
+        return errorResult(currentState, "INVALID_ACTION", "Expected a placeSlot action", {
+          playerId: event.playerId,
+        });
+      }
+      if (currentState.pendingSlotChoices?.[event.playerId] !== undefined) {
+        return errorResult(currentState, "ALREADY_LOCKED", "Choice is already locked for this item", {
+          playerId: event.playerId,
+        });
+      }
+      const pState = currentState.placementStates?.[event.playerId];
+      if (pState === undefined) {
+        return errorResult(currentState, "MISSING_PLAYER_STATE", "Player state not found", {
+          playerId: event.playerId,
+        });
+      }
+      const check = cappedPlacementEngine.reduce(pState, {
+        type: "place",
+        slotId: event.action.slotId,
+      });
+      if (!check.ok) {
+        return errorResult(currentState, check.error.code, check.error.message, {
+          playerId: event.playerId,
+        });
+      }
+      const next = cloneState(currentState);
+      next.pendingSlotChoices = {
+        ...(next.pendingSlotChoices ?? {}),
+        [event.playerId]: event.action.slotId,
+      };
+      next.pendingForced[event.playerId] = false;
+      if (allActivePlayersLocked(next)) {
+        commitPlacementTurnAndEnterReveal(next, now);
+      }
+      return finishResult(next);
+    }
+
+    if (currentState.config.mode === "briefcase") {
+      if (
+        !isPhase4ClientAction(event.action) ||
+        (event.action.type !== "openCase" &&
+          event.action.type !== "lockCase" &&
+          event.action.type !== "swapCase")
+      ) {
+        return errorResult(currentState, "INVALID_ACTION", "Expected a briefcase action", {
+          playerId: event.playerId,
+        });
+      }
+      if (currentState.pendingBriefcaseLocked?.[event.playerId] === true) {
+        return errorResult(currentState, "ALREADY_LOCKED", "Case is already locked for this round", {
+          playerId: event.playerId,
+        });
+      }
+      const bState = currentState.briefcaseStates?.[event.playerId];
+      if (bState === undefined) {
+        return errorResult(currentState, "MISSING_PLAYER_STATE", "Player state not found", {
+          playerId: event.playerId,
+        });
+      }
+      const engAction =
+        event.action.type === "openCase"
+          ? { type: "open" as const, caseIndex: event.action.caseIndex }
+          : event.action.type === "lockCase"
+            ? { type: "lock" as const }
+            : { type: "swap" as const, caseIndex: event.action.caseIndex };
+      const check = briefcaseEngine.reduce(bState, engAction);
+      if (!check.ok) {
+        return errorResult(currentState, check.error.code, check.error.message, {
+          playerId: event.playerId,
+        });
+      }
+      const next = cloneState(currentState);
+      next.briefcaseStates = {
+        ...(next.briefcaseStates ?? {}),
+        [event.playerId]: check.state,
+      };
+      if (event.action.type === "lockCase" || event.action.type === "swapCase") {
+        next.pendingBriefcaseLocked = {
+          ...(next.pendingBriefcaseLocked ?? {}),
+          [event.playerId]: true,
+        };
+        if (allActivePlayersLocked(next)) {
+          commitBriefcaseTurnAndEnterReveal(next, now);
+        }
+      }
+      return finishResult(next);
+    }
+
+    if (currentState.config.mode === "budget") {
+      if (!isPhase4ClientAction(event.action) || event.action.type !== "buyOption") {
+        return errorResult(currentState, "INVALID_ACTION", "Expected a buyOption action", {
+          playerId: event.playerId,
+        });
+      }
+      if (currentState.pendingBudgetChoices?.[event.playerId] !== undefined) {
+        return errorResult(currentState, "ALREADY_LOCKED", "Choice is already locked for this level", {
+          playerId: event.playerId,
+        });
+      }
+      const bState = currentState.budgetStates?.[event.playerId];
+      if (bState === undefined) {
+        return errorResult(currentState, "MISSING_PLAYER_STATE", "Player state not found", {
+          playerId: event.playerId,
+        });
+      }
+      const check = budgetEngine.reduce(bState, {
+        type: "buy",
+        optionId: event.action.optionId,
+      });
+      if (!check.ok) {
+        return errorResult(currentState, check.error.code, check.error.message, {
+          playerId: event.playerId,
+        });
+      }
+      const next = cloneState(currentState);
+      next.pendingBudgetChoices = {
+        ...(next.pendingBudgetChoices ?? {}),
+        [event.playerId]: event.action.optionId,
+      };
+      next.pendingForced[event.playerId] = false;
+      if (allActivePlayersLocked(next)) {
+        commitBudgetTurnAndEnterReveal(next, now);
+      }
+      return finishResult(next);
+    }
+
     if (currentState.pendingChoices[event.playerId] !== undefined) {
       return errorResult(currentState, "ALREADY_LOCKED", "Choice is already locked for this card", {
         playerId: event.playerId,
@@ -905,8 +1355,8 @@ export function roomReduce(
       });
     }
 
-    if (isAuctionClientAction(event.action)) {
-      return errorResult(currentState, "INVALID_ACTION", "Auction action is not valid in Keep/Cut", {
+    if (isAuctionClientAction(event.action) || isPhase4ClientAction(event.action)) {
+      return errorResult(currentState, "INVALID_ACTION", "Action is not valid in Keep/Cut or Attack/Defend", {
         playerId: event.playerId,
       });
     }
@@ -1030,10 +1480,18 @@ export function roomReduce(
     next.phase = "lobby";
     next.seed = null;
     next.deck = [];
+    next.briefcaseDeck = [];
+    next.budgetDeck = [];
     next.playerStates = {};
+    next.placementStates = {};
+    next.briefcaseStates = {};
+    next.budgetStates = {};
     next.turn = 0;
     next.pendingChoices = {};
     next.pendingForced = {};
+    next.pendingSlotChoices = {};
+    next.pendingBudgetChoices = {};
+    next.pendingBriefcaseLocked = {};
     next.roundHistory = [];
     next.votes = {};
     next.results = null;
@@ -1094,6 +1552,37 @@ export function roomReduce(
       if (next.phase === "collecting") {
         if (isAuctionMode(next) && next.auctionState != null) {
           applyAuctionAutoPlayIfNeeded(next, now);
+        } else if (isPlacementMode(next.config.mode)) {
+          const pState = next.placementStates?.[playerId];
+          if (pState !== undefined && next.pendingSlotChoices?.[playerId] === undefined) {
+            const rng = createSeededRng(`${next.seed ?? ""}:plc:${next.turn}:${playerId}`);
+            next.pendingSlotChoices = {
+              ...(next.pendingSlotChoices ?? {}),
+              [playerId]: cappedPlacementEngine.autoAction(pState, playerId, rng).slotId,
+            };
+            next.pendingForced[playerId] = false;
+            if (allActivePlayersLocked(next)) {
+              commitPlacementTurnAndEnterReveal(next, now);
+            }
+          }
+        } else if (next.config.mode === "briefcase") {
+          applyBriefcaseAutoLock(next, playerId);
+          if (allActivePlayersLocked(next)) {
+            commitBriefcaseTurnAndEnterReveal(next, now);
+          }
+        } else if (next.config.mode === "budget") {
+          const bState = next.budgetStates?.[playerId];
+          if (bState !== undefined && next.pendingBudgetChoices?.[playerId] === undefined) {
+            const rng = createSeededRng(`${next.seed ?? ""}:bud:${next.turn}:${playerId}`);
+            next.pendingBudgetChoices = {
+              ...(next.pendingBudgetChoices ?? {}),
+              [playerId]: budgetEngine.autoAction(bState, playerId, rng).optionId,
+            };
+            next.pendingForced[playerId] = true;
+            if (allActivePlayersLocked(next)) {
+              commitBudgetTurnAndEnterReveal(next, now);
+            }
+          }
         } else if (next.pendingChoices[playerId] === undefined) {
           next.pendingChoices[playerId] = seededAutoBucket(next, playerId);
           next.pendingForced[playerId] = false;
@@ -1142,6 +1631,37 @@ export function roomReduce(
         } else {
           next.phaseEndsAt = getAuctionTurnDeadline(aState, now);
         }
+      } else if (isPlacementMode(next.config.mode)) {
+        for (const playerId of getActivePlayerIds(next)) {
+          const pState = next.placementStates?.[playerId];
+          if (pState !== undefined && next.pendingSlotChoices?.[playerId] === undefined) {
+            const rng = createSeededRng(`${next.seed ?? ""}:plc:${next.turn}:${playerId}`);
+            next.pendingSlotChoices = {
+              ...(next.pendingSlotChoices ?? {}),
+              [playerId]: cappedPlacementEngine.autoAction(pState, playerId, rng).slotId,
+            };
+            next.pendingForced[playerId] = false;
+          }
+        }
+        commitPlacementTurnAndEnterReveal(next, now);
+      } else if (next.config.mode === "briefcase") {
+        for (const playerId of getActivePlayerIds(next)) {
+          applyBriefcaseAutoLock(next, playerId);
+        }
+        commitBriefcaseTurnAndEnterReveal(next, now);
+      } else if (next.config.mode === "budget") {
+        for (const playerId of getActivePlayerIds(next)) {
+          const bState = next.budgetStates?.[playerId];
+          if (bState !== undefined && next.pendingBudgetChoices?.[playerId] === undefined) {
+            const rng = createSeededRng(`${next.seed ?? ""}:bud:${next.turn}:${playerId}`);
+            next.pendingBudgetChoices = {
+              ...(next.pendingBudgetChoices ?? {}),
+              [playerId]: budgetEngine.autoAction(bState, playerId, rng).optionId,
+            };
+            next.pendingForced[playerId] = true;
+          }
+        }
+        commitBudgetTurnAndEnterReveal(next, now);
       } else {
         for (const playerId of getActivePlayerIds(next)) {
           if (next.pendingChoices[playerId] === undefined) {
@@ -1159,7 +1679,7 @@ export function roomReduce(
         } else {
           enterCollecting(next, now);
         }
-      } else if (next.turn + 1 < next.deck.length) {
+      } else if (next.turn + 1 < getRoundCount(next)) {
         next.turn += 1;
         enterCollecting(next, now);
       } else {

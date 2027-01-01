@@ -1,16 +1,29 @@
 import { RoomCodeSchema } from "../protocol/messages.ts";
+import { getModeBySlug } from "./modes.ts";
 import {
   parseAuctionUrl,
   parseKeepCutUrl,
+  parseModeUrl,
   type AuctionUrlParams,
   type KeepCutUrlParams,
+  type ModeUrlParams,
 } from "./seed.ts";
 
 // >>> ROUTE TYPES
+export type Phase4RouteMode =
+  | "attack_defend"
+  | "top_5"
+  | "top_10"
+  | "tier_list_classic"
+  | "tier_list_capped"
+  | "briefcase"
+  | "budget";
+
 export type AppRoute =
   | { name: "home" }
   | { name: "keep_cut"; params: KeepCutUrlParams }
   | { name: "auction"; params: AuctionUrlParams }
+  | { name: "mode"; mode: Phase4RouteMode; params: ModeUrlParams }
   | { name: "room"; code: string }
   | { name: "daily" }
   | { name: "pass_and_play" }
@@ -40,6 +53,21 @@ export function parseRoute(pathname: string, search: string): AppRoute {
       name: "auction",
       params: parseAuctionUrl(search),
     };
+  }
+  if (normalized.startsWith("/play/")) {
+    const slug = normalized.slice("/play/".length);
+    const modeDef = getModeBySlug(slug);
+    if (
+      modeDef !== null &&
+      modeDef.key !== "keep_cut" &&
+      modeDef.key !== "auction"
+    ) {
+      return {
+        name: "mode",
+        mode: modeDef.key,
+        params: parseModeUrl(search),
+      };
+    }
   }
   if (normalized === "/daily") {
     return { name: "daily" };

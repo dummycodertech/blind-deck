@@ -452,4 +452,74 @@ describe("createRoomHost", () => {
     expect(host.getState().auctionState?.currentBid).toBe(3);
     host.dispose();
   });
+
+  it("loads blueprint packs via loadAnyPack for briefcase/budget and samples Phase 4 entity decks", async () => {
+    const bp = {
+      schema: 1 as const,
+      id: "bp-host",
+      slug: "bp-host",
+      version: 1,
+      title: "BP Host",
+      description: "Host blueprint test.",
+      basis: "objective" as const,
+      source: "curated" as const,
+      modeType: "slot_blueprint" as const,
+      compatibleModes: ["briefcase" as const, "budget" as const],
+      defaultBudget: 15,
+      slots: [0, 1, 2, 3, 4].map((i) => ({
+        id: `s${i}`,
+        label: `Slot ${i}`,
+        options: [1, 2, 3, 4, 5, 3].map((c, j) => ({
+          id: `s${i}-o${j}`,
+          name: `Opt ${j}`,
+          cost: c as 1 | 2 | 3 | 4 | 5,
+          powerScore: c as 1 | 2 | 3 | 4 | 5,
+        })),
+      })),
+    };
+
+    const clock = makeFakeTimers(0);
+    const sent: Array<{ conn: string; msg: ServerMessage }> = [];
+    const host = createRoomHost(
+      { code: "PH499", config: DEFAULT_CONFIG },
+      {
+        timers: clock.timers,
+        loadPack: async (slug) => ({ ...makePack(slug), compatibleModes: ["keep_cut", "attack_defend", "blind_top", "blind_tier"] }),
+        loadAnyPack: async (slug) =>
+          slug === "bp-host"
+            ? bp
+            : { ...makePack(slug), compatibleModes: ["keep_cut", "attack_defend", "blind_top", "blind_tier"] },
+        send: (c, m) => sent.push({ conn: c, msg: m }),
+        generateSeed: () => "PHASE499",
+      },
+    );
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+    await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+
+    // Blueprint budget mode
+    await host.handleRawMessage("c1", JSON.stringify({ type: "configure", mode: "budget", packSlug: "bp-host", budgetLimit: 15 }));
+    await host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+    expect(host.getState().budgetDeck).toHaveLength(4);
+    expect(host.getState().phase).toBe("countdown");
+    host.dispose();
+
+    // Entity top_5 mode
+    const clock2 = makeFakeTimers(0);
+    const host2 = createRoomHost(
+      { code: "TP599", config: DEFAULT_CONFIG },
+      {
+        timers: clock2.timers,
+        loadPack: async (slug) => ({ ...makePack(slug), compatibleModes: ["keep_cut", "blind_top", "blind_tier", "attack_defend"] }),
+        send: () => {},
+        generateSeed: () => "TOP5SEED",
+      },
+    );
+    await host2.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Alice" }));
+    await host2.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
+    await host2.handleRawMessage("c1", JSON.stringify({ type: "configure", mode: "top_5", packSlug: "ipl-legends" }));
+    await host2.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+    expect(host2.getState().deck).toHaveLength(5);
+    host2.dispose();
+  });
 });

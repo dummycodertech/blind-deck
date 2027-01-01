@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "build-superhero-movie",
+  "slug": "build-superhero-movie",
+  "version": 1,
+  "title": "Build a Superhero Movie",
+  "description": "Greenlight a blockbuster across five studio slots before the money runs out.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "slot_blueprint",
+  "compatibleModes": ["briefcase", "budget"],
+  "defaultBudget": 15,
+  "slots": [
+    {
+      "id": "tone",
+      "label": "Movie Tone",
+      "options": [
+        { "id": "tone-clip", "name": "Direct-to-Video Camp", "subtitle": "Cardboard props and winking puns", "cost": 1 },
+        { "id": "tone-buddy", "name": "Snappy Buddy Action", "subtitle": "Banter first, stakes second", "cost": 2 },
+        { "id": "tone-spy", "name": "Grounded Espionage Thriller", "subtitle": "Raincoats and double-crosses", "cost": 3 },
+        { "id": "tone-noir", "name": "Gritty Crime Opera", "subtitle": "Moral dilemmas in the shadows", "cost": 4 },
+        { "id": "tone-epic", "name": "Mythic IMAX Spectacle", "subtitle": "Massive emotional payoff", "cost": 5 },
+        { "id": "tone-trap", "name": "Corporate PowerPoint Deck", "subtitle": "Forty slides of hero synergy", "cost": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "villain",
+      "label": "Main Villain",
+      "options": [
+        { "id": "vil-mirror", "name": "Evil Mirror Clone", "subtitle": "Same powers, slightly darker suit", "cost": 1 },
+        { "id": "vil-heist", "name": "Syndicate Tech Baron", "subtitle": "Gadgets and mercenary crews", "cost": 2 },
+        { "id": "vil-rival", "name": "Fallen Former Mentor", "subtitle": "Personal stakes every scene", "cost": 3 },
+        { "id": "vil-tactician", "name": "Unpowered Mastermind", "subtitle": "Breaks the hero without throwing a punch", "cost": 4 },
+        { "id": "vil-cosmic", "name": "World-Eater Cosmic Threat", "subtitle": "Philosophy plus planet-scale menace", "cost": 5 },
+        { "id": "vil-trap", "name": "Sky-Beam Cloud Vortex", "subtitle": "Just shoots blue light upward for 20 minutes", "cost": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "suit",
+      "label": "Hero Suit Design",
+      "options": [
+        { "id": "suit-hoodie", "name": "Spray-Painted Hoodie", "subtitle": "Zero protection, high charm", "cost": 1 },
+        { "id": "suit-tactical", "name": "Zip-Up Leather Jacket", "subtitle": "Practical 2000s vibe", "cost": 2 },
+        { "id": "suit-classic", "name": "Comic-Accurate Cloth Suit", "subtitle": "Bright bold primary palette", "cost": 3 },
+        { "id": "suit-mech", "name": "Articulated Tactical Armor", "subtitle": "Heavy grounded plates", "cost": 4 },
+        { "id": "suit-icon", "name": "Timeless Iconic Silhouette", "subtitle": "Instant classic poster look", "cost": 5 },
+        { "id": "suit-trap", "name": "Neon Inflatable Mascot", "subtitle": "Squeaks loudly during stealth scenes", "cost": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "setpiece",
+      "label": "Third-Act Battle",
+      "options": [
+        { "id": "set-warehouse", "name": "Empty Gray Airport Tarmac", "subtitle": "Concrete everywhere, zero cover", "cost": 1 },
+        { "id": "set-train", "name": "Runaway Rooftop Express", "subtitle": "Fast close-quarters choreography", "cost": 2 },
+        { "id": "set-bridge", "name": "Stormy Suspension Bridge", "subtitle": "Save civilians while fighting", "cost": 3 },
+        { "id": "set-mirror-city", "name": "Folding Skyscraper Canyon", "subtitle": "Gravity flips mid-duel", "cost": 4 },
+        { "id": "set-dawn", "name": "One-Take City Block Rescue", "subtitle": "Practical stunts at sunrise", "cost": 5 },
+        { "id": "set-trap", "name": "Muddy CGI Gray Crater", "subtitle": "No one can tell who hit whom", "cost": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "ending",
+      "label": "Ending & Credits",
+      "options": [
+        { "id": "end-dance", "name": "Awkward Credits Dance Break", "subtitle": "Tonal whiplash right after tragedy", "cost": 1 },
+        { "id": "end-sequel", "name": "Open-Ended Rooftop Pose", "subtitle": "Classic adventure sign-off", "cost": 2 },
+        { "id": "end-twist", "name": "Quiet Character Twist", "subtitle": "Reframes the whole first act", "cost": 3 },
+        { "id": "end-sacrifice", "name": "Earned Heroic Sacrifice", "subtitle": "Leaves the theater silent", "cost": 4 },
+        { "id": "end-complete", "name": "Self-Contained Masterpiece", "subtitle": "Satisfying arc needing zero sequels", "cost": 5 },
+        { "id": "end-trap", "name": "Five Post-Credits Homework Teasers", "subtitle": "Sets up movies that never release", "cost": 1, "sabotage": true }
+      ]
+    }
+  ]
+}

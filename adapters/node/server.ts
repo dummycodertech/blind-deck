@@ -137,6 +137,7 @@ export async function createRoomServer(
   const packStore = createServerPackStore(options.packsDir);
   const manager = createRoomManager({
     loadPack: (slug) => packStore.loadEntityPack(slug),
+    loadAnyPack: (slug) => packStore.loadAnyPack(slug),
     ...(options.maxRooms !== undefined ? { maxRooms: options.maxRooms } : {}),
     ...(options.timers !== undefined ? { timers: options.timers } : {}),
     getDefaultConfig: async (): Promise<RoomConfig> => {

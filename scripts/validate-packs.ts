@@ -6,6 +6,7 @@ import {
   PackSchema,
   type EntityPoolPack,
   type Pack,
+  type SlotBlueprintPack,
 } from "../src/schemas/pack.ts";
 
 // >>> CONSTANTS AND TYPES
@@ -73,6 +74,26 @@ export function checkEntityPoolTierMinimums(pack: EntityPoolPack): string[] {
     );
   }
 
+  return errors;
+}
+
+// >>> OBJECTIVE BLUEPRINT CHECK
+export function checkBlueprintObjectivePowerScores(
+  pack: SlotBlueprintPack,
+): string[] {
+  const errors: string[] = [];
+  if (pack.basis !== "objective") {
+    return errors;
+  }
+  for (const slot of pack.slots) {
+    for (const option of slot.options) {
+      if (option.powerScore === undefined) {
+        errors.push(
+          `Pack "${pack.slug}": objective option "${option.id}" in slot "${slot.id}" is missing powerScore`,
+        );
+      }
+    }
+  }
   return errors;
 }
 
@@ -184,6 +205,8 @@ export function validatePacksDirectory(dirPath: string): ValidationResult {
 
     if (pack.modeType === "entity_pool") {
       errors.push(...checkEntityPoolTierMinimums(pack));
+    } else {
+      errors.push(...checkBlueprintObjectivePowerScores(pack));
     }
 
     loadedPacks.set(pack.slug, pack);

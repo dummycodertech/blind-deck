@@ -13,7 +13,7 @@ import {
   DEFAULT_TURN_TIMER_SEC,
   type RoomConfig,
 } from "../../src/room-core/types.ts";
-import type { EntityPoolPack } from "../../src/schemas/pack.ts";
+import type { EntityPoolPack, Pack } from "../../src/schemas/pack.ts";
 
 // >>> CONSTANTS AND TYPES
 export const MAX_ACTIVE_ROOMS = 200;
@@ -30,6 +30,7 @@ export type CreateRoomResult =
 export interface RoomManagerDeps {
   timers?: RoomHostTimers<unknown>;
   loadPack: (slug: string) => Promise<EntityPoolPack>;
+  loadAnyPack?: (slug: string) => Promise<Pack>;
   getDefaultConfig: () => Promise<RoomConfig>;
   generateCode?: () => string;
   generateSeed?: () => string;
@@ -131,6 +132,7 @@ export function createRoomManager(deps: RoomManagerDeps) {
         {
           timers,
           loadPack: deps.loadPack,
+          ...(deps.loadAnyPack !== undefined ? { loadAnyPack: deps.loadAnyPack } : {}),
           generateSeed: makeSeed,
           generatePlayerId: () => `p_${generateNodeToken(8)}`,
           generateRejoinToken: () => generateNodeToken(16),

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "defeat-the-avengers",
+  "slug": "defeat-the-avengers",
+  "version": 1,
+  "title": "Defeat the Avengers",
+  "description": "Draft a five-part counter-squad with hidden power scores on a $15 budget.",
+  "basis": "objective",
+  "source": "curated",
+  "modeType": "slot_blueprint",
+  "compatibleModes": ["briefcase", "budget"],
+  "defaultBudget": 15,
+  "slots": [
+    {
+      "id": "leader",
+      "label": "Mastermind",
+      "options": [
+        { "id": "lead-intern", "name": "Disgruntled Lab Intern", "subtitle": "Lost the keycard twice", "cost": 1, "powerScore": 1 },
+        { "id": "lead-zemo", "name": "Patient Tactician", "subtitle": "Targets trust before armor", "cost": 2, "powerScore": 4 },
+        { "id": "lead-kingpin", "name": "City Crime Boss", "subtitle": "Controls docks and legal fronts", "cost": 3, "powerScore": 3 },
+        { "id": "lead-doom", "name": "Armored Sorcerer Monarch", "subtitle": "Science, magic, and ego", "cost": 4, "powerScore": 5 },
+        { "id": "lead-thanos", "name": "Cosmic Warlord", "subtitle": "Titan-scale battle commander", "cost": 5, "powerScore": 5 },
+        { "id": "lead-trap", "name": "Overconfident Monologuer", "subtitle": "Explains the full plan before step one", "cost": 1, "powerScore": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "heavy",
+      "label": "Heavy Hitter",
+      "options": [
+        { "id": "hvy-goon", "name": "Crowd-Control Guard", "subtitle": "Standard baton and shield", "cost": 1, "powerScore": 1 },
+        { "id": "hvy-rhino", "name": "Bulk Mech Charger", "subtitle": "Straight-line battering ram", "cost": 2, "powerScore": 2 },
+        { "id": "hvy-juggernaut", "name": "Unstoppable Brawler", "subtitle": "Momentum breaks bunker walls", "cost": 3, "powerScore": 5 },
+        { "id": "hvy-abomination", "name": "Gamma Brute", "subtitle": "Matches heavy brawlers blow for blow", "cost": 4, "powerScore": 4 },
+        { "id": "hvy-sentry", "name": "Solar Apex Sentinel", "subtitle": "Overwhelming raw force", "cost": 5, "powerScore": 5 },
+        { "id": "hvy-trap", "name": "Inflatable Sumo Suit", "subtitle": "Bounces harmlessly off shields", "cost": 1, "powerScore": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "magic",
+      "label": "Mystic / Tech Counter",
+      "options": [
+        { "id": "mag-jammer", "name": "Pocket Radio Jammer", "subtitle": "Flickers cheap earbuds only", "cost": 1, "powerScore": 1 },
+        { "id": "mag-emp", "name": "Street-Level EMP Grenade", "subtitle": "Brief suit reboot window", "cost": 2, "powerScore": 4 },
+        { "id": "mag-modok", "name": "Cybernetic Psi-Engine", "subtitle": "Reads battlefield angles fast", "cost": 3, "powerScore": 3 },
+        { "id": "mag-mordo", "name": "Relic-Armed Sorcerer", "subtitle": "Counters portals and astral tricks", "cost": 4, "powerScore": 4 },
+        { "id": "mag-magneto", "name": "Master of Magnetism", "subtitle": "Shuts down armor and shields", "cost": 5, "powerScore": 5 },
+        { "id": "mag-trap", "name": "Expired Magic Trick Kit", "subtitle": "Foam rabbits confuse nobody", "cost": 1, "powerScore": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "army",
+      "label": "Swarm / Support",
+      "options": [
+        { "id": "arm-drones", "name": "Three Hobby Drones", "subtitle": "Short battery, loud rotors", "cost": 1, "powerScore": 1 },
+        { "id": "arm-ninjas", "name": "Stealth Infiltration Cell", "subtitle": "Strikes comms and generators", "cost": 2, "powerScore": 3 },
+        { "id": "arm-sentinels", "name": "Adaptive Mech Squad", "subtitle": "Learns hero patterns mid-fight", "cost": 3, "powerScore": 4 },
+        { "id": "arm-ultron", "name": "Autonomous Android Swarm", "subtitle": "Hive-mind coordinated assault", "cost": 4, "powerScore": 5 },
+        { "id": "arm-chitauri", "name": "Orbital Fleet Armada", "subtitle": "Overwhelms sky defenses", "cost": 5, "powerScore": 5 },
+        { "id": "arm-trap", "name": "Lost Tourist Bus", "subtitle": "Blocks one crosswalk for ten minutes", "cost": 1, "powerScore": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "artifact",
+      "label": "Secret Weapon",
+      "options": [
+        { "id": "art-magnet", "name": "Hardware Store Magnet", "subtitle": "Sticks to refrigerators", "cost": 1, "powerScore": 1 },
+        { "id": "art-serum", "name": "Stabilized Power Vial", "subtitle": "Short burst enhancement", "cost": 2, "powerScore": 3 },
+        { "id": "art-nullifier", "name": "Energy Nullifier Lance", "subtitle": "Disables armor reactors", "cost": 3, "powerScore": 4 },
+        { "id": "art-cosmic-cube", "name": "Reality Distortion Cube", "subtitle": "Bends terrain and odds", "cost": 4, "powerScore": 5 },
+        { "id": "art-gauntlet", "name": "Infinity-Class Gauntlet", "subtitle": "Ultimate endgame threat", "cost": 5, "powerScore": 5 },
+        { "id": "art-trap", "name": "Cardboard Replica Shield", "subtitle": "Folds on the first sneeze", "cost": 1, "powerScore": 1, "sabotage": true }
+      ]
+    }
+  ]
+}

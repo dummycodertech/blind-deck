@@ -29,9 +29,18 @@ export const AuctionClientActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("claimAutoFill") }),
 ]);
 
+export const Phase4ClientActionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("placeSlot"), slotId: z.string().min(1).max(16) }),
+  z.object({ type: z.literal("openCase"), caseIndex: z.number().int().min(0).max(5) }),
+  z.object({ type: z.literal("lockCase") }),
+  z.object({ type: z.literal("swapCase"), caseIndex: z.number().int().min(0).max(5) }),
+  z.object({ type: z.literal("buyOption"), optionId: IdentifierSchema }),
+]);
+
 export const RoomActionPayloadSchema = z.union([
   TwoBucketActionSchema,
   AuctionClientActionSchema,
+  Phase4ClientActionSchema,
 ]);
 
 // >>> CLIENT MESSAGES
@@ -58,12 +67,26 @@ export const ReadyMessageSchema = z.object({
 
 export const ConfigureMessageSchema = z.object({
   type: z.literal("configure"),
-  mode: z.enum(["keep_cut", "auction"]).optional(),
+  mode: z
+    .enum([
+      "keep_cut",
+      "attack_defend",
+      "auction",
+      "top_5",
+      "top_10",
+      "tier_list_classic",
+      "tier_list_capped",
+      "briefcase",
+      "budget",
+    ])
+    .optional(),
   packSlug: IdentifierSchema.optional(),
   turnTimerSec: TurnTimerSecSchema.optional(),
   bidding: z.enum(["open", "sealed"]).optional(),
   rosterSize: z.union([z.literal(4), z.literal(5)]).optional(),
   auctionSeatIds: z.tuple([z.string().min(1).max(64), z.string().min(1).max(64)]).nullable().optional(),
+  tierDeckSize: z.union([z.literal(12), z.literal(15)]).optional(),
+  budgetLimit: z.number().int().min(4).max(50).optional(),
 });
 
 export const UploadPackMessageSchema = z.object({

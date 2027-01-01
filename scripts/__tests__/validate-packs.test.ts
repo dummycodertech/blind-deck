@@ -216,4 +216,59 @@ describe("validatePacksDirectory", () => {
     writeJson(dirMissing, "index.json", makeIndex(pack));
     expect(validatePacksDirectory(dirMissing).ok).toBe(false);
   });
+
+  it("rejects objective blueprint packs missing powerScore on any option", () => {
+    const dir = createTempDir();
+    const makeSlot = (id: string, omitPower: boolean) => ({
+      id,
+      label: id,
+      options: [1, 2, 3, 4, 5, 3].map((cost, i) => ({
+        id: `${id}-${i + 1}`,
+        name: `Opt ${i + 1}`,
+        cost,
+        ...(omitPower && i === 0 ? {} : { powerScore: cost }),
+      })),
+    });
+    const bp = {
+      schema: 1,
+      id: "bp-obj",
+      slug: "bp-obj",
+      version: 1,
+      title: "Obj BP",
+      description: "Missing power score.",
+      basis: "objective",
+      source: "curated",
+      modeType: "slot_blueprint",
+      compatibleModes: ["budget"],
+      defaultBudget: 15,
+      slots: [
+        makeSlot("s1", true),
+        makeSlot("s2", false),
+        makeSlot("s3", false),
+        makeSlot("s4", false),
+      ],
+    };
+    const idx = {
+      schema: 1,
+      packs: [
+        {
+          id: "bp-obj",
+          slug: "bp-obj",
+          version: 1,
+          title: "Obj BP",
+          description: "Missing power score.",
+          basis: "objective",
+          modeType: "slot_blueprint",
+          compatibleModes: ["budget"],
+          itemCount: 4,
+        },
+      ],
+    };
+    writeJson(dir, "bp-obj.json", bp);
+    writeJson(dir, "index.json", idx);
+
+    const result = validatePacksDirectory(dir);
+    expect(result.ok).toBe(false);
+    expect(result.errors.some((msg) => msg.includes("missing powerScore"))).toBe(true);
+  });
 });

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { EntityItem, Level } from "../../schemas/pack.ts";
-import { sampleEntityDeck } from "../sampler.ts";
+import type { BlueprintSlot, EntityItem, Level } from "../../schemas/pack.ts";
+import {
+  sampleBriefcaseDeck,
+  sampleBudgetDeck,
+  sampleEntityDeck,
+} from "../sampler.ts";
 import type { DeckSize } from "../types.ts";
 
 // >>> FIXTURE HELPERS
@@ -342,5 +346,124 @@ describe("sampleEntityDeck late-trap distribution", () => {
     // Uniform shuffle over 10 items places a trap in indices 6..9 with rate 0.40.
     expect(auctionRate).toBeGreaterThanOrEqual(0.37);
     expect(auctionRate).toBeLessThanOrEqual(0.43);
+  });
+});
+
+// >>> BLUEPRINT SAMPLER TESTS (SECTION 5.2)
+function makeSlot(
+  id: string,
+  label: string,
+  extra?: { id: string; cost: Level; sabotage?: boolean },
+): BlueprintSlot {
+  const options = [1, 2, 3, 4, 5].map((cost) => ({
+    id: `${id}-c${cost}`,
+    name: `${label} ${cost}`,
+    cost: cost as Level,
+  }));
+  if (extra !== undefined) {
+    options.push({
+      id: extra.id,
+      name: `${label} Extra`,
+      cost: extra.cost,
+      ...(extra.sabotage !== undefined ? { sabotage: extra.sabotage } : {}),
+    });
+  } else {
+    options.push({
+      id: `${id}-extra`,
+      name: `${label} Extra`,
+      cost: 3 as Level,
+    });
+  }
+  return { id, label, options };
+}
+
+describe("blueprint deck samplers", () => {
+  it("samples 4 ordered slots with costs 1..5 ascending for budget and ignores option order", () => {
+    const slots = [
+      makeSlot("s1", "One"),
+      makeSlot("s2", "Two"),
+      makeSlot("s3", "Three"),
+      makeSlot("s4", "Four"),
+      makeSlot("s5", "Five"),
+    ];
+    const reversedSlots = slots.map((slot) => ({
+      ...slot,
+      options: slot.options.slice().reverse(),
+    }));
+
+    const a = sampleBudgetDeck({ id: "bp", version: 1, slots }, "BUDGET01");
+    const b = sampleBudgetDeck({ id: "bp", version: 1, slots: reversedSlots }, "BUDGET01");
+    expect(a.ok && b.ok).toBe(true);
+    if (!a.ok || !b.ok) return;
+
+    expect(a.deck).toEqual(b.deck);
+    expect(a.deck).toHaveLength(4);
+
+    // Original slot order must be preserved.
+    const slotOrder = a.deck.map((s) => slots.findIndex((x) => x.id === s.slotId));
+    expect(slotOrder).toEqual(slotOrder.slice().sort((x, y) => x - y));
+
+    for (const sampledSlot of a.deck) {
+      expect(sampledSlot.options.map((o) => o.cost)).toEqual([1, 2, 3, 4, 5]);
+    }
+  });
+
+  it("picks 6 briefcase cases prioritizing sabotage, then cost 2-4, then remaining unused", () => {
+    const slots: BlueprintSlot[] = [
+      makeSlot("sab", "Sabotage", { id: "sab-trap", cost: 1, sabotage: true }),
+      makeSlot("mid", "Mid", { id: "mid-4", cost: 4 }),
+      makeSlot("fb", "Fallback", { id: "fb-5", cost: 5 }),
+      {
+        id: "sab-vs-mid",
+        label: "Priority",
+        options: [
+          { id: "p-1", name: "P1", cost: 1 },
+          { id: "p-2", name: "P2", cost: 2 },
+          { id: "p-3", name: "P3", cost: 3 },
+          { id: "p-4", name: "P4", cost: 4 },
+          { id: "p-5", name: "P5", cost: 5 },
+          { id: "p-mid-extra", name: "PM", cost: 3 },
+          { id: "p-trap", name: "PT", cost: 1, sabotage: true },
+        ],
+      },
+    ];
+
+    const res = sampleBriefcaseDeck({ id: "case", version: 1, slots }, "CASE0001");
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    expect(res.deck).toHaveLength(4);
+    for (const round of res.deck) {
+      expect(round.cases).toHaveLength(6);
+      const costs = round.cases.map((c) => c.cost);
+      for (const req of [1, 2, 3, 4, 5] as const) {
+        expect(costs).toContain(req);
+      }
+    }
+
+    // Sabotage beats mid-cost extra.
+    const priorityRound = res.deck[3]!; // length === 4
+    expect(priorityRound.cases.some((c) => c.id === "p-trap")).toBe(true);
+    // Fallback picks cost 5 when no sabotage or cost 2-4 extra exists.
+    const fallbackRound = res.deck[2]!; // length === 4
+    expect(fallbackRound.cases.some((c) => c.id === "fb-5")).toBe(true);
+  });
+
+  it("returns validation errors for too few slots or missing cost", () => {
+    const shortPack = { id: "short", version: 1, slots: [makeSlot("a", "A")] };
+    expect(sampleBudgetDeck(shortPack, "ERR1").ok).toBe(false);
+    expect(sampleBriefcaseDeck(shortPack, "ERR1").ok).toBe(false);
+
+    const missingCostSlots = [
+      makeSlot("a", "A"),
+      makeSlot("b", "B"),
+      makeSlot("c", "C"),
+      {
+        id: "d",
+        label: "D",
+        options: [1, 2, 3, 4].map((c) => ({ id: `d-${c}`, name: `D${c}`, cost: c as Level })),
+      },
+    ];
+    expect(sampleBudgetDeck({ id: "mc", version: 1, slots: missingCostSlots }, "ERR2").ok).toBe(false);
   });
 });

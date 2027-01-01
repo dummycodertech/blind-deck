@@ -1,6 +1,20 @@
-import type { EntityItem, EntityPoolPack, Level } from "../schemas/pack.ts";
+import type {
+  BlueprintSlot,
+  EntityItem,
+  EntityPoolPack,
+  Level,
+  SlotBlueprintPack,
+  SlotOption,
+} from "../schemas/pack.ts";
 import { buildSeedString, createSeededRng, shuffle } from "./rng.ts";
-import type { DeckSize, EngineError, Rng, SamplerMode } from "./types.ts";
+import type {
+  BriefcaseRoundSample,
+  BudgetSlotSample,
+  DeckSize,
+  EngineError,
+  Rng,
+  SamplerMode,
+} from "./types.ts";
 
 // >>> TYPES AND CURVE TABLE
 export type SampleResult =
@@ -262,6 +276,190 @@ export function sampleEntityDeck(
   const deck = isTwoBucketMode(mode)
     ? placeTwoBucketDeck(tableTraps, otherItems, size, rng)
     : shuffle([...tableTraps, ...otherItems], rng);
+
+  return { ok: true, deck };
+}
+
+// >>> BLUEPRINT SAMPLERS (SECTION 5.2)
+export type BudgetSampleResult =
+  | { ok: true; deck: BudgetSlotSample[] }
+  | { ok: false; error: EngineError };
+
+export type BriefcaseSampleResult =
+  | { ok: true; deck: BriefcaseRoundSample[] }
+  | { ok: false; error: EngineError };
+
+function compareOptionById(a: SlotOption, b: SlotOption): number {
+  if (a.id < b.id) return -1;
+  if (a.id > b.id) return 1;
+  return 0;
+}
+
+function cloneOption(opt: SlotOption): SlotOption {
+  const copy: SlotOption = {
+    id: opt.id,
+    name: opt.name,
+    cost: opt.cost,
+  };
+  if (opt.subtitle !== undefined) copy.subtitle = opt.subtitle;
+  if (opt.image !== undefined) copy.image = opt.image;
+  if (opt.wikiTitle !== undefined) copy.wikiTitle = opt.wikiTitle;
+  if (opt.powerScore !== undefined) copy.powerScore = opt.powerScore;
+  if (opt.sabotage !== undefined) copy.sabotage = opt.sabotage;
+  return copy;
+}
+
+function pickOnePerCost(
+  slot: BlueprintSlot,
+  rng: Rng,
+): { ok: true; picked: SlotOption[]; remaining: SlotOption[] } | { ok: false; error: EngineError } {
+  const sortedOptions = slot.options.slice().sort(compareOptionById);
+  const byCost: Record<Level, SlotOption[]> = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  const seenIds = new Set<string>();
+
+  for (const opt of sortedOptions) {
+    if (seenIds.has(opt.id)) {
+      return {
+        ok: false,
+        error: {
+          code: "DUPLICATE_OPTION_ID",
+          message: `Duplicate option id "${opt.id}" in slot "${slot.id}"`,
+        },
+      };
+    }
+    seenIds.add(opt.id);
+    byCost[opt.cost].push(opt);
+  }
+
+  const picked: SlotOption[] = [];
+  const pickedIds = new Set<string>();
+  for (const cost of [1, 2, 3, 4, 5] as const) {
+    const pool = shuffle(byCost[cost], rng);
+    const chosen = pool[0];
+    if (chosen === undefined) {
+      return {
+        ok: false,
+        error: {
+          code: "MISSING_COST",
+          message: `Slot "${slot.id}" is missing an option with cost ${cost}`,
+        },
+      };
+    }
+    picked.push(cloneOption(chosen));
+    pickedIds.add(chosen.id);
+  }
+
+  const remaining = sortedOptions.filter((opt) => !pickedIds.has(opt.id));
+  return { ok: true, picked, remaining };
+}
+
+export function sampleBudgetDeck(
+  pack: Pick<SlotBlueprintPack, "id" | "version" | "slots">,
+  seed: string,
+): BudgetSampleResult {
+  if (pack.slots.length < 4) {
+    return {
+      ok: false,
+      error: {
+        code: "INSUFFICIENT_SLOTS",
+        message: `Budget mode needs at least 4 slots (got ${pack.slots.length})`,
+      },
+    };
+  }
+
+  const seedString = buildSeedString(pack.id, pack.version, "budget", seed);
+  const rng = createSeededRng(seedString);
+
+  let selectedIndices: number[];
+  if (pack.slots.length === 4) {
+    selectedIndices = [0, 1, 2, 3];
+  } else {
+    // Shuffle slot IDs deterministically while preserving original pack order.
+    const indexed = pack.slots.map((slot, index) => ({ id: slot.id, index }));
+    indexed.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const chosen = shuffle(indexed, rng).slice(0, 4);
+    selectedIndices = chosen.map((item) => item.index).sort((a, b) => a - b);
+  }
+
+  const deck: BudgetSlotSample[] = [];
+  for (const slotIndex of selectedIndices) {
+    const slot = pack.slots[slotIndex];
+    if (slot === undefined) continue;
+    const picked = pickOnePerCost(slot, rng);
+    if (!picked.ok) {
+      return picked;
+    }
+    deck.push({
+      slotId: slot.id,
+      label: slot.label,
+      options: picked.picked,
+    });
+  }
+
+  return { ok: true, deck };
+}
+
+export function sampleBriefcaseDeck(
+  pack: Pick<SlotBlueprintPack, "id" | "version" | "slots">,
+  seed: string,
+): BriefcaseSampleResult {
+  if (pack.slots.length < 4 || pack.slots.length > 5) {
+    return {
+      ok: false,
+      error: {
+        code: "INVALID_SLOT_COUNT",
+        message: `Briefcase mode requires 4 or 5 slots (got ${pack.slots.length})`,
+      },
+    };
+  }
+
+  const seedString = buildSeedString(pack.id, pack.version, "briefcase", seed);
+  const rng = createSeededRng(seedString);
+
+  const deck: BriefcaseRoundSample[] = [];
+  for (const slot of pack.slots) {
+    const picked = pickOnePerCost(slot, rng);
+    if (!picked.ok) {
+      return picked;
+    }
+    const remaining = picked.remaining;
+    if (remaining.length === 0) {
+      return {
+        ok: false,
+        error: {
+          code: "INSUFFICIENT_OPTIONS",
+          message: `Slot "${slot.id}" needs at least 6 options for briefcase mode`,
+        },
+      };
+    }
+
+    const sabotagePool = shuffle(
+      remaining.filter((opt) => opt.sabotage === true),
+      rng,
+    );
+    const midPool = shuffle(
+      remaining.filter((opt) => opt.cost >= 2 && opt.cost <= 4),
+      rng,
+    );
+    const fallbackPool = shuffle(remaining, rng);
+    const sixth = sabotagePool[0] ?? midPool[0] ?? fallbackPool[0];
+    if (sixth === undefined) {
+      return {
+        ok: false,
+        error: {
+          code: "INSUFFICIENT_OPTIONS",
+          message: `Slot "${slot.id}" could not pick a 6th briefcase option`,
+        },
+      };
+    }
+
+    const sixCases = shuffle([...picked.picked, cloneOption(sixth)], rng);
+    deck.push({
+      slotId: slot.id,
+      label: slot.label,
+      cases: sixCases,
+    });
+  }
 
   return { ok: true, deck };
 }

@@ -1,4 +1,4 @@
-import { loadEntityPack } from "../../lib/packs.ts";
+import { loadAnyPack, loadEntityPack } from "../../lib/packs.ts";
 import { generateSeed } from "../../lib/seed.ts";
 import {
   generateToken,
@@ -8,7 +8,7 @@ import {
   type ServerMessage,
 } from "../../protocol/messages.ts";
 import type { RoomConfig, RoomState } from "../../room-core/types.ts";
-import type { EntityPoolPack } from "../../schemas/pack.ts";
+import type { EntityPoolPack, Pack } from "../../schemas/pack.ts";
 import { createRoomHost, type RoomHost, type RoomHostTimers } from "../host/roomHost.ts";
 import type { RoomConnectionStatus, RoomTransport } from "../transport.ts";
 
@@ -104,6 +104,7 @@ export function createLocalRoomServer(options: {
   config: RoomConfig;
   createChannel?: (name: string) => BroadcastChannelLike;
   loadPack?: (slug: string) => Promise<EntityPoolPack>;
+  loadAnyPack?: (slug: string) => Promise<Pack>;
   timers?: RoomHostTimers<unknown>;
   generateSeed?: () => string;
   persistState?: boolean;
@@ -123,6 +124,7 @@ export function createLocalRoomServer(options: {
     {
       timers: (options.timers ?? defaultTimers()) as RoomHostTimers<unknown>,
       loadPack: options.loadPack ?? loadEntityPack,
+      loadAnyPack: options.loadAnyPack ?? loadAnyPack,
       generateSeed: options.generateSeed ?? generateSeed,
       send: (connectionId, message) => {
         const envelope: LocalEnvelope = {

@@ -20,10 +20,17 @@ describe("parseClientMessage", () => {
       { type: "ready", ready: true },
       { type: "configure", mode: "keep_cut", packSlug: "ipl-legends", turnTimerSec: 20 },
       { type: "configure", mode: "auction", bidding: "sealed", rosterSize: 4, auctionSeatIds: ["p1", "p2"] },
+      { type: "configure", mode: "tier_list_capped", tierDeckSize: 15 },
+      { type: "configure", mode: "budget", budgetLimit: 15 },
       { type: "configure", turnTimerSec: null },
       { type: "uploadPack", pack: { schema: 1 } },
       { type: "start" },
       { type: "action", turn: 0, action: { type: "place", bucket: "keep" } },
+      { type: "action", turn: 0, action: { type: "placeSlot", slotId: "S" } },
+      { type: "action", turn: 0, action: { type: "openCase", caseIndex: 2 } },
+      { type: "action", turn: 0, action: { type: "lockCase" } },
+      { type: "action", turn: 0, action: { type: "swapCase", caseIndex: 5 } },
+      { type: "action", turn: 0, action: { type: "buyOption", optionId: "opt-1" } },
       { type: "action", turn: 0, action: { type: "bid", amount: 5 } },
       { type: "action", turn: 0, action: { type: "fold" } },
       { type: "action", turn: 0, action: { type: "sealedBid", amount: 0 } },
@@ -45,6 +52,8 @@ describe("parseClientMessage", () => {
     expect(parseClientMessage(JSON.stringify({ type: "join", name: "   " })).ok).toBe(false);
     expect(parseClientMessage(JSON.stringify({ type: "join", name: "A".repeat(17) })).ok).toBe(false);
     expect(parseClientMessage(JSON.stringify({ type: "configure", turnTimerSec: 15 })).ok).toBe(false);
+    expect(parseClientMessage(JSON.stringify({ type: "action", turn: 0, action: { type: "openAndLock", caseIndex: 1 } })).ok).toBe(false);
+    expect(parseClientMessage(JSON.stringify({ type: "action", turn: 0, action: { type: "openCase", caseIndex: 6 } })).ok).toBe(false);
     expect(parseClientMessage(JSON.stringify({ type: "action", turn: -1, action: { type: "place", bucket: "keep" } })).ok).toBe(false);
     expect(parseClientMessage(JSON.stringify({ type: "unknown" })).ok).toBe(false);
 

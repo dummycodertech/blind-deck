@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "build-gta-vii",
+  "slug": "build-gta-vii",
+  "version": 1,
+  "title": "Build GTA VII",
+  "description": "Assemble an open-world crime epic across five slots on a tight budget.",
+  "basis": "taste",
+  "source": "curated",
+  "modeType": "slot_blueprint",
+  "compatibleModes": ["briefcase", "budget"],
+  "defaultBudget": 15,
+  "slots": [
+    {
+      "id": "setting",
+      "label": "Main City",
+      "options": [
+        { "id": "set-tiny-town", "name": "One-Light Highway Town", "subtitle": "Two diners and a gas station", "cost": 1 },
+        { "id": "set-industrial", "name": "Rust-Belt Port City", "subtitle": "Docks, rail yards, gray skies", "cost": 2 },
+        { "id": "set-desert", "name": "Sun-Baked Desert Strip", "subtitle": "Casinos and canyon roads", "cost": 3 },
+        { "id": "set-tokyo-neon", "name": "Neon Harbor Metropolis", "subtitle": "Rain-slick alleyways and drift decks", "cost": 4 },
+        { "id": "set-triple-island", "name": "Three-City Coastal Map", "subtitle": "Mountains, downtown, and archipelago", "cost": 5 },
+        { "id": "set-trap", "name": "Endless Parking Garage", "subtitle": "Seven concrete floors, zero exits", "cost": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "protagonist",
+      "label": "Lead Character",
+      "options": [
+        { "id": "pro-rookie", "name": "Unlicensed Valet Driver", "subtitle": "Scratches every bumper", "cost": 1 },
+        { "id": "pro-mechanic", "name": "Street Garage Mechanic", "subtitle": "Knows every getaway chassis", "cost": 2 },
+        { "id": "pro-hacker", "name": "Ex-Bank Systems Analyst", "subtitle": "Quiet digital heist lead", "cost": 3 },
+        { "id": "pro-detective", "name": "Burned-Out Harbor Detective", "subtitle": "Plays both sides of the badge", "cost": 4 },
+        { "id": "pro-duo", "name": "Rival Sibling Masterminds", "subtitle": "Two-perspective switching arc", "cost": 5 },
+        { "id": "pro-trap", "name": "HOA Rules Enforcer", "subtitle": "Only writes warnings about lawn height", "cost": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "heist",
+      "label": "Signature Heist",
+      "options": [
+        { "id": "heist-kiosk", "name": "Mall Arcade Coin Box", "subtitle": "Tiny loot, loud alarm", "cost": 1 },
+        { "id": "heist-convoy", "name": "Midnight Freight Train", "subtitle": "High-speed cargo jump", "cost": 2 },
+        { "id": "heist-gallery", "name": "Rooftop Art Gallery", "subtitle": "Laser grids and smoke bombs", "cost": 3 },
+        { "id": "heist-casino", "name": "Underwater Vault Casino", "subtitle": "Scuba breach during storm", "cost": 4 },
+        { "id": "heist-satellite", "name": "Orbital Launch Pad Raid", "subtitle": "Zero-plan multi-crew finale", "cost": 5 },
+        { "id": "heist-trap", "name": "Return-Policy Refund Line", "subtitle": "Wait 45 minutes with no receipt", "cost": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "vehicle",
+      "label": "Hero Vehicle",
+      "options": [
+        { "id": "veh-scooter", "name": "Rented Commuter Scooter", "subtitle": "Beep-beep max 30 km/h", "cost": 1 },
+        { "id": "veh-hatch", "name": "Tuned Used Hatchback", "subtitle": "Loud muffler, tight drift", "cost": 2 },
+        { "id": "veh-muscle", "name": "Classic V8 Muscle Coupe", "subtitle": "Heavy roar, wide slides", "cost": 3 },
+        { "id": "veh-super", "name": "Mid-Engine Hypercar", "subtitle": "Outruns choppers on bridges", "cost": 4 },
+        { "id": "veh-jetcar", "name": "Amphibious Stealth Interceptor", "subtitle": "Land, bay, and runway swap", "cost": 5 },
+        { "id": "veh-trap", "name": "Broken Shopping Cart", "subtitle": "One wheel locked hard left", "cost": 1, "sabotage": true }
+      ]
+    },
+    {
+      "id": "radio",
+      "label": "Soundtrack Vibe",
+      "options": [
+        { "id": "rad-elevator", "name": "Mall Lobby Muzak", "subtitle": "Looping pan-flute jazz", "cost": 1 },
+        { "id": "rad-rock", "name": "Garage Punk Classics", "subtitle": "Fast guitar chase fuel", "cost": 2 },
+        { "id": "rad-synth", "name": "80s Night-Drive Synth", "subtitle": "Neon highway pulse", "cost": 3 },
+        { "id": "rad-hiphop", "name": "Golden-Era Hip-Hop Station", "subtitle": "Heavy bass cruising cuts", "cost": 4 },
+        { "id": "rad-curated", "name": "Dynamic Multi-Genre Radio", "subtitle": "Reacts live to wanted level", "cost": 5 },
+        { "id": "rad-trap", "name": "Construction Drill Remix", "subtitle": "Three straight hours of static", "cost": 1, "sabotage": true }
+      ]
+    }
+  ]
+}

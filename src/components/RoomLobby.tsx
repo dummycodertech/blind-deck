@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { AuctionBidding, AuctionRosterSize } from "../engine/types.ts";
+import { isPackCompatibleWithMode } from "../lib/modes.ts";
 import type { LobbyRoomView, RoomMode, TurnTimerSec } from "../room-core/types.ts";
 import type { PackIndexEntry } from "../schemas/pack.ts";
 import { SoundToggle } from "./SoundToggle.tsx";
@@ -175,11 +176,7 @@ export function RoomLobby({
             {isHost && packs.length > 0 ? (
               <div className="mt-1.5 grid grid-cols-1 gap-2">
                 {packs
-                  .filter(
-                    (p) =>
-                      p.modeType === "entity_pool" &&
-                      p.compatibleModes.includes(view.config.mode),
-                  )
+                  .filter((p) => isPackCompatibleWithMode(p, view.config.mode))
                   .map((pack) => {
                     const active = pack.slug === view.config.packSlug;
                     return (

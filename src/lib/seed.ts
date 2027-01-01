@@ -109,3 +109,50 @@ export function parseAuctionUrl(search: string): AuctionUrlParams {
   const fast = params.get("fast") === "1";
   return { ...base, bidding, fast };
 }
+
+// >>> GENERIC MODE URL HELPERS (SECTION 8)
+export interface ModeUrlParams extends KeepCutUrlParams {
+  size: 12 | 15 | null;
+  budget: number | null;
+}
+
+export function buildModeUrl(
+  modeSlug: string,
+  packSlug: string,
+  version: number,
+  seed: string,
+  options?: { size?: 12 | 15; budget?: number; origin?: string },
+): string {
+  const params = new URLSearchParams();
+  params.set("pack", packSlug);
+  params.set("v", String(version));
+  params.set("seed", seed);
+  if (options?.size !== undefined) {
+    params.set("size", String(options.size));
+  }
+  if (options?.budget !== undefined) {
+    params.set("budget", String(options.budget));
+  }
+  const path = `/play/${modeSlug}?${params.toString()}`;
+  const origin = options?.origin;
+  return origin !== undefined && origin.length > 0
+    ? `${origin.replace(/\/+$/, "")}${path}`
+    : path;
+}
+
+export function parseModeUrl(search: string): ModeUrlParams {
+  const base = parseKeepCutUrl(search);
+  const params = new URLSearchParams(search);
+  const rawSize = params.get("size");
+  const size: 12 | 15 | null =
+    rawSize === "15" ? 15 : rawSize === "12" ? 12 : null;
+  const rawBudget = params.get("budget");
+  let budget: number | null = null;
+  if (rawBudget !== null && /^\d+$/.test(rawBudget)) {
+    const parsed = Number.parseInt(rawBudget, 10);
+    if (Number.isSafeInteger(parsed) && parsed >= 4 && parsed <= 50) {
+      budget = parsed;
+    }
+  }
+  return { ...base, size, budget };
+}

@@ -4,6 +4,18 @@ import type {
   AuctionState,
   AuctionSteal,
   AuctionView,
+  BriefcaseRoundReveal,
+  BriefcaseRoundSample,
+  BriefcaseState,
+  BriefcaseSummary,
+  BriefcaseView,
+  BudgetSlotSample,
+  BudgetState,
+  BudgetSummary,
+  BudgetView,
+  PlacementState,
+  PlacementSummary,
+  PlacementView,
   TwoBucketAction,
   TwoBucketId,
   TwoBucketPublicItem,
@@ -41,7 +53,16 @@ export type RoomPhase =
   | "results";
 
 export type TurnTimerSec = 10 | 20 | 30 | null;
-export type RoomMode = "keep_cut" | "auction";
+export type RoomMode =
+  | "keep_cut"
+  | "attack_defend"
+  | "auction"
+  | "top_5"
+  | "top_10"
+  | "tier_list_classic"
+  | "tier_list_capped"
+  | "briefcase"
+  | "budget";
 export type RoomRole = "player" | "spectator";
 
 export interface RoomConfig {
@@ -54,6 +75,8 @@ export interface RoomConfig {
   bidding?: AuctionBidding;
   rosterSize?: AuctionRosterSize;
   auctionSeatIds?: [string, string] | null;
+  tierDeckSize?: 12 | 15;
+  budgetLimit?: number;
 }
 
 export type AuctionClientAction =
@@ -61,6 +84,13 @@ export type AuctionClientAction =
   | { type: "fold" }
   | { type: "sealedBid"; amount: number }
   | { type: "claimAutoFill" };
+
+export type Phase4ClientAction =
+  | { type: "placeSlot"; slotId: string }
+  | { type: "openCase"; caseIndex: number }
+  | { type: "lockCase" }
+  | { type: "swapCase"; caseIndex: number }
+  | { type: "buyOption"; optionId: string };
 
 export interface RoomParticipant {
   id: string;
@@ -96,6 +126,10 @@ export interface RoomPlayerResult {
   remainingBudget?: number;
   biggestSteal?: AuctionSteal | null;
   prices?: number[];
+  survivalPercent?: number | null;
+  placementSummary?: PlacementSummary;
+  briefcaseSummary?: BriefcaseSummary;
+  budgetSummary?: BudgetSummary;
 }
 
 export interface RoomResults {
@@ -121,11 +155,19 @@ export interface RoomState {
   participants: Record<string, RoomParticipant>;
   seed: string | null;
   deck: EntityItem[];
+  briefcaseDeck?: BriefcaseRoundSample[];
+  budgetDeck?: BudgetSlotSample[];
   playerStates: Record<string, TwoBucketState>;
   auctionState?: AuctionState | null;
+  placementStates?: Record<string, PlacementState>;
+  briefcaseStates?: Record<string, BriefcaseState>;
+  budgetStates?: Record<string, BudgetState>;
   turn: number;
   pendingChoices: Record<string, TwoBucketId>;
   pendingForced: Record<string, boolean>;
+  pendingSlotChoices?: Record<string, string>;
+  pendingBudgetChoices?: Record<string, string>;
+  pendingBriefcaseLocked?: Record<string, boolean>;
   roundHistory: RoomRoundEntry[];
   votes: Record<string, string>;
   results: RoomResults | null;
@@ -161,9 +203,23 @@ export type RoomEvent =
       bidding?: AuctionBidding;
       rosterSize?: AuctionRosterSize;
       auctionSeatIds?: [string, string] | null;
+      tierDeckSize?: 12 | 15;
+      budgetLimit?: number;
     }
-  | { type: "start"; playerId: string; seed: string; deck: EntityItem[] }
-  | { type: "action"; playerId: string; turn: number; action: TwoBucketAction | AuctionClientAction }
+  | {
+      type: "start";
+      playerId: string;
+      seed: string;
+      deck: EntityItem[];
+      briefcaseDeck?: BriefcaseRoundSample[];
+      budgetDeck?: BudgetSlotSample[];
+    }
+  | {
+      type: "action";
+      playerId: string;
+      turn: number;
+      action: TwoBucketAction | AuctionClientAction | Phase4ClientAction;
+    }
   | { type: "advance"; playerId: string }
   | { type: "vote"; playerId: string; targetPlayerId: string }
   | { type: "rematch"; playerId: string }
@@ -270,6 +326,31 @@ export interface CollectingRoomView extends RoomViewBase {
   viewerCutCount: number;
   viewerSequence: string[];
   auction?: AuctionView;
+  placement?: PlacementView;
+  briefcase?: BriefcaseView;
+  budget?: BudgetView;
+}
+
+export interface RoomViewPlacementReveal {
+  playerId: string;
+  name: string;
+  slotId: string;
+  slotLabel: string;
+  forced: boolean;
+}
+
+export interface RoomViewBriefcaseReveal {
+  playerId: string;
+  name: string;
+  round: BriefcaseRoundReveal;
+}
+
+export interface RoomViewBudgetReveal {
+  playerId: string;
+  name: string;
+  optionName: string;
+  cost: number;
+  autoBuy: boolean;
 }
 
 export interface RevealRoomView extends RoomViewBase {
@@ -282,6 +363,9 @@ export interface RevealRoomView extends RoomViewBase {
   viewerRoundMatchPercent: number | null;
   viewerForcedBanner: string | null;
   auction?: AuctionView;
+  placementReveals?: RoomViewPlacementReveal[];
+  briefcaseReveals?: RoomViewBriefcaseReveal[];
+  budgetReveals?: RoomViewBudgetReveal[];
 }
 
 export interface ShowdownRoomView extends RoomViewBase {
@@ -290,6 +374,9 @@ export interface ShowdownRoomView extends RoomViewBase {
   voterCount: number;
   willVote: boolean;
   auctionSummary?: AuctionView;
+  placementSummaries?: Record<string, PlacementSummary>;
+  briefcaseSummaries?: Record<string, BriefcaseSummary>;
+  budgetSummaries?: Record<string, BudgetSummary>;
 }
 
 export interface VotingRoomView extends RoomViewBase {
@@ -300,6 +387,9 @@ export interface VotingRoomView extends RoomViewBase {
   viewerCanVote: boolean;
   viewerHasVoted: boolean;
   auctionSummary?: AuctionView;
+  placementSummaries?: Record<string, PlacementSummary>;
+  briefcaseSummaries?: Record<string, BriefcaseSummary>;
+  budgetSummaries?: Record<string, BudgetSummary>;
 }
 
 export interface ResultsRoomView extends RoomViewBase {

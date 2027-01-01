@@ -1,28 +1,53 @@
 import { auctionEngine } from "../engine/auction.ts";
+import { briefcaseEngine, buildBriefcaseRoundReveal } from "../engine/briefcase.ts";
+import { budgetEngine } from "../engine/budget.ts";
+import { cappedPlacementEngine } from "../engine/cappedPlacement.ts";
 import { twoBucketEngine } from "../engine/twoBucket.ts";
 import type {
+  BriefcaseSummary,
+  BudgetSummary,
+  PlacementSummary,
   TwoBucketPublicItem,
   TwoBucketRevealedItem,
 } from "../engine/types.ts";
 import type { EntityItem } from "../schemas/pack.ts";
 import {
+  computeBriefcaseDeckRating,
+  computeBudgetDeckRating,
   computeCumulativeMatchPercent,
   computeDeckRating,
+  computePlacementDeckRating,
+  computePlacementWeightedSum,
   computeRoundMatchPercent,
+  computeSurvivalPercent,
   getActivePlayerIds,
 } from "./rating.ts";
 import {
   MIN_PLAYERS_TO_START,
+  type RoomMode,
   type RoomPlayerResult,
   type RoomResults,
   type RoomState,
   type RoomView,
   type RoomViewBase,
+  type RoomViewBriefcaseReveal,
+  type RoomViewBudgetReveal,
   type RoomViewBuild,
   type RoomViewParticipant,
+  type RoomViewPlacementReveal,
   type RoomViewPlayerProgress,
   type RoomViewRevealEntry,
 } from "./types.ts";
+
+// >>> MODE HELPERS
+function isPlacementMode(mode: RoomMode): boolean {
+  return (
+    mode === "top_5" ||
+    mode === "top_10" ||
+    mode === "tier_list_classic" ||
+    mode === "tier_list_capped"
+  );
+}
 
 // >>> ITEM PROJECTIONS
 function toPublicItem(item: EntityItem): TwoBucketPublicItem {
@@ -189,6 +214,203 @@ export function buildRoomResults(state: RoomState): RoomResults {
     }
   }
 
+  if (isPlacementMode(state.config.mode)) {
+    const players: RoomPlayerResult[] = activePlayerIds.map((playerId) => {
+      const p = state.participants[playerId];
+      const pState = state.placementStates?.[playerId];
+      const pSummary = pState !== undefined ? cappedPlacementEngine.summary(pState) : undefined;
+      return {
+        playerId,
+        name: p?.name ?? playerId,
+        kept: pSummary !== undefined ? pSummary.slots.flatMap((s) => s.items) : [],
+        cut: [],
+        sequence: [],
+        matchPercent: 0,
+        votes: voteCounts[playerId] ?? 0,
+        deckRating:
+          method === "deck_rating" && pSummary !== undefined
+            ? computePlacementDeckRating(pSummary)
+            : null,
+        ...(pSummary !== undefined ? { placementSummary: pSummary } : {}),
+      };
+    });
+
+    let winnerIds: string[] = [];
+    if (method === "last_standing") {
+      winnerIds = activePlayerIds.slice();
+    } else if (method === "vote") {
+      let maxVotes = -1;
+      for (const player of players) {
+        if (player.votes > maxVotes) {
+          maxVotes = player.votes;
+          winnerIds = [player.playerId];
+        } else if (player.votes === maxVotes) {
+          winnerIds.push(player.playerId);
+        }
+      }
+    } else {
+      let bestRating = -Infinity;
+      let bestTie = -Infinity;
+      for (const player of players) {
+        const rating = player.deckRating ?? 0;
+        const tie =
+          player.placementSummary !== undefined
+            ? computePlacementWeightedSum(player.placementSummary)
+            : 0;
+        if (rating > bestRating || (rating === bestRating && tie > bestTie)) {
+          bestRating = rating;
+          bestTie = tie;
+          winnerIds = [player.playerId];
+        } else if (rating === bestRating && tie === bestTie) {
+          winnerIds.push(player.playerId);
+        }
+      }
+    }
+
+    return {
+      method,
+      basis: state.config.packBasis,
+      winnerIds,
+      isTie: winnerIds.length > 1,
+      players,
+      votesByVoter: sanitizedVotes,
+      seed: state.seed ?? "",
+      packSlug: state.config.packSlug,
+      packVersion: state.config.packVersion,
+    };
+  }
+
+  if (state.config.mode === "briefcase") {
+    const players: RoomPlayerResult[] = activePlayerIds.map((playerId) => {
+      const p = state.participants[playerId];
+      const bState = state.briefcaseStates?.[playerId];
+      const bSummary = bState !== undefined ? briefcaseEngine.summary(bState) : undefined;
+      return {
+        playerId,
+        name: p?.name ?? playerId,
+        kept: [],
+        cut: [],
+        sequence: [],
+        matchPercent: 0,
+        votes: voteCounts[playerId] ?? 0,
+        deckRating:
+          method === "deck_rating" && bSummary !== undefined
+            ? computeBriefcaseDeckRating(bSummary)
+            : null,
+        ...(bSummary !== undefined
+          ? { briefcaseSummary: bSummary, totalSpend: bSummary.totalCost }
+          : {}),
+      };
+    });
+
+    let winnerIds: string[] = [];
+    if (method === "last_standing") {
+      winnerIds = activePlayerIds.slice();
+    } else if (method === "vote") {
+      let maxVotes = -1;
+      for (const player of players) {
+        if (player.votes > maxVotes) {
+          maxVotes = player.votes;
+          winnerIds = [player.playerId];
+        } else if (player.votes === maxVotes) {
+          winnerIds.push(player.playerId);
+        }
+      }
+    } else {
+      let bestRating = -Infinity;
+      for (const player of players) {
+        const rating = player.deckRating ?? 0;
+        if (rating > bestRating) {
+          bestRating = rating;
+          winnerIds = [player.playerId];
+        } else if (rating === bestRating) {
+          winnerIds.push(player.playerId);
+        }
+      }
+    }
+
+    return {
+      method,
+      basis: state.config.packBasis,
+      winnerIds,
+      isTie: winnerIds.length > 1,
+      players,
+      votesByVoter: sanitizedVotes,
+      seed: state.seed ?? "",
+      packSlug: state.config.packSlug,
+      packVersion: state.config.packVersion,
+    };
+  }
+
+  if (state.config.mode === "budget") {
+    const players: RoomPlayerResult[] = activePlayerIds.map((playerId) => {
+      const p = state.participants[playerId];
+      const bState = state.budgetStates?.[playerId];
+      const bSummary = bState !== undefined ? budgetEngine.summary(bState) : undefined;
+      return {
+        playerId,
+        name: p?.name ?? playerId,
+        kept: [],
+        cut: [],
+        sequence: [],
+        matchPercent: 0,
+        votes: voteCounts[playerId] ?? 0,
+        deckRating:
+          method === "deck_rating" && bSummary !== undefined
+            ? computeBudgetDeckRating(bSummary)
+            : null,
+        ...(bSummary !== undefined
+          ? {
+              budgetSummary: bSummary,
+              totalSpend: bSummary.totalSpend,
+              remainingBudget: bSummary.remainingBudget,
+            }
+          : {}),
+      };
+    });
+
+    let winnerIds: string[] = [];
+    if (method === "last_standing") {
+      winnerIds = activePlayerIds.slice();
+    } else if (method === "vote") {
+      let maxVotes = -1;
+      for (const player of players) {
+        if (player.votes > maxVotes) {
+          maxVotes = player.votes;
+          winnerIds = [player.playerId];
+        } else if (player.votes === maxVotes) {
+          winnerIds.push(player.playerId);
+        }
+      }
+    } else {
+      let bestRating = -Infinity;
+      for (const player of players) {
+        const rating = player.deckRating ?? 0;
+        if (rating > bestRating) {
+          bestRating = rating;
+          winnerIds = [player.playerId];
+        } else if (rating === bestRating) {
+          winnerIds.push(player.playerId);
+        }
+      }
+    }
+
+    return {
+      method,
+      basis: state.config.packBasis,
+      winnerIds,
+      isTie: winnerIds.length > 1,
+      players,
+      votesByVoter: sanitizedVotes,
+      seed: state.seed ?? "",
+      packSlug: state.config.packSlug,
+      packVersion: state.config.packVersion,
+    };
+  }
+
+  const isAtkDefObjective =
+    state.config.mode === "attack_defend" && state.config.packBasis === "objective";
+
   const players: RoomPlayerResult[] = activePlayerIds.map((playerId) => {
     const participant = state.participants[playerId];
     const pState = state.playerStates[playerId];
@@ -197,6 +419,7 @@ export function buildRoomResults(state: RoomState): RoomResults {
     const sequence = pState !== undefined ? pState.history.map((h) => h.code) : [];
     const matchPercent =
       computeCumulativeMatchPercent(state.roundHistory, activePlayerIds, playerId) ?? 0;
+    const survival = isAtkDefObjective ? computeSurvivalPercent(kept, cut) : null;
 
     return {
       playerId,
@@ -206,7 +429,13 @@ export function buildRoomResults(state: RoomState): RoomResults {
       sequence,
       matchPercent,
       votes: voteCounts[playerId] ?? 0,
-      deckRating: method === "deck_rating" ? computeDeckRating(kept) : null,
+      deckRating:
+        method === "deck_rating"
+          ? survival !== null
+            ? survival
+            : computeDeckRating(kept)
+          : null,
+      ...(survival !== null ? { survivalPercent: survival } : {}),
     };
   });
 
@@ -319,10 +548,16 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
   }
 
   if (state.phase === "countdown") {
+    const totalItems =
+      state.config.mode === "briefcase"
+        ? (state.briefcaseDeck?.length ?? 0)
+        : state.config.mode === "budget"
+          ? (state.budgetDeck?.length ?? 0)
+          : state.deck.length;
     return {
       ...base,
       phase: "countdown",
-      totalItems: state.deck.length,
+      totalItems,
     };
   }
 
@@ -371,6 +606,131 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
         viewerCutCount: 0,
         viewerSequence: [],
         auction: { ...aView, isOver: false, summary: null },
+      };
+    }
+
+    if (isPlacementMode(state.config.mode)) {
+      const rawItem = state.deck[state.turn];
+      const currentItem: TwoBucketPublicItem =
+        rawItem !== undefined
+          ? toPublicItem(rawItem)
+          : { id: "unknown", name: "Unknown", tags: [] };
+      const players: RoomViewPlayerProgress[] = activePlayerIds.map((playerId) => {
+        const p = state.participants[playerId];
+        return {
+          playerId,
+          name: p?.name ?? playerId,
+          connected: p?.connected ?? false,
+          autoPlay: p?.autoPlay ?? false,
+          lockedIn: state.pendingSlotChoices?.[playerId] !== undefined,
+          forced: state.pendingForced[playerId] === true,
+          keepCount: state.turn,
+          cutCount: 0,
+        };
+      });
+      const viewerState = state.placementStates?.[viewerId];
+      const pView =
+        viewerState !== undefined
+          ? cappedPlacementEngine.view(viewerState, viewerId)
+          : undefined;
+
+      return {
+        ...base,
+        phase: "collecting",
+        turn: state.turn,
+        totalItems: state.deck.length,
+        currentItem,
+        players,
+        viewerForced: null,
+        viewerLocked: state.pendingSlotChoices?.[viewerId] !== undefined,
+        viewerKeepCount: state.turn,
+        viewerCutCount: 0,
+        viewerSequence: [],
+        ...(pView !== undefined ? { placement: pView } : {}),
+      };
+    }
+
+    if (state.config.mode === "briefcase") {
+      const round = state.briefcaseDeck?.[state.turn];
+      const currentItem: TwoBucketPublicItem = {
+        id: round?.slotId ?? `round-${state.turn}`,
+        name: round?.label ?? `Round ${state.turn + 1}`,
+        tags: [],
+      };
+      const players: RoomViewPlayerProgress[] = activePlayerIds.map((playerId) => {
+        const p = state.participants[playerId];
+        return {
+          playerId,
+          name: p?.name ?? playerId,
+          connected: p?.connected ?? false,
+          autoPlay: p?.autoPlay ?? false,
+          lockedIn: state.pendingBriefcaseLocked?.[playerId] === true,
+          forced: false,
+          keepCount: state.turn,
+          cutCount: 0,
+        };
+      });
+      const viewerState = state.briefcaseStates?.[viewerId];
+      const bView =
+        viewerState !== undefined
+          ? briefcaseEngine.view(viewerState, viewerId)
+          : undefined;
+
+      return {
+        ...base,
+        phase: "collecting",
+        turn: state.turn,
+        totalItems: state.briefcaseDeck?.length ?? 0,
+        currentItem,
+        players,
+        viewerForced: null,
+        viewerLocked: state.pendingBriefcaseLocked?.[viewerId] === true,
+        viewerKeepCount: state.turn,
+        viewerCutCount: 0,
+        viewerSequence: [],
+        ...(bView !== undefined ? { briefcase: bView } : {}),
+      };
+    }
+
+    if (state.config.mode === "budget") {
+      const level = state.budgetDeck?.[state.turn];
+      const currentItem: TwoBucketPublicItem = {
+        id: level?.slotId ?? `level-${state.turn}`,
+        name: level?.label ?? `Level ${state.turn + 1}`,
+        tags: [],
+      };
+      const players: RoomViewPlayerProgress[] = activePlayerIds.map((playerId) => {
+        const p = state.participants[playerId];
+        return {
+          playerId,
+          name: p?.name ?? playerId,
+          connected: p?.connected ?? false,
+          autoPlay: p?.autoPlay ?? false,
+          lockedIn: state.pendingBudgetChoices?.[playerId] !== undefined,
+          forced: false,
+          keepCount: state.turn,
+          cutCount: 0,
+        };
+      });
+      const viewerState = state.budgetStates?.[viewerId];
+      const bView =
+        viewerState !== undefined
+          ? budgetEngine.view(viewerState, viewerId)
+          : undefined;
+
+      return {
+        ...base,
+        phase: "collecting",
+        turn: state.turn,
+        totalItems: state.budgetDeck?.length ?? 0,
+        currentItem,
+        players,
+        viewerForced: null,
+        viewerLocked: state.pendingBudgetChoices?.[viewerId] !== undefined,
+        viewerKeepCount: state.turn,
+        viewerCutCount: 0,
+        viewerSequence: [],
+        ...(bView !== undefined ? { budget: bView } : {}),
       };
     }
 
@@ -438,6 +798,118 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
             ? "AUTO-FOLD (MAX REACHED)"
             : null,
         auction: { ...aView, isOver: false, summary: null },
+      };
+    }
+
+    if (isPlacementMode(state.config.mode)) {
+      const rawItem = state.deck[state.turn];
+      const item: TwoBucketPublicItem =
+        rawItem !== undefined
+          ? toPublicItem(rawItem)
+          : { id: "unknown", name: "Unknown", tags: [] };
+      const placementReveals: RoomViewPlacementReveal[] = activePlayerIds
+        .map((playerId) => {
+          const p = state.participants[playerId];
+          const pState = state.placementStates?.[playerId];
+          const hist = pState?.history[state.turn];
+          if (hist === undefined || pState === undefined) return null;
+          const slot = pState.config.slots.find((s) => s.id === hist.slotId);
+          return {
+            playerId,
+            name: p?.name ?? playerId,
+            slotId: hist.slotId,
+            slotLabel: slot?.label ?? hist.slotId,
+            forced: hist.forced,
+          };
+        })
+        .filter((e): e is RoomViewPlacementReveal => e !== null);
+      const mine = placementReveals.find((e) => e.playerId === viewerId);
+
+      return {
+        ...base,
+        phase: "reveal",
+        turn: state.turn,
+        totalItems: state.deck.length,
+        item,
+        entries: [],
+        viewerMatchPercent: null,
+        viewerRoundMatchPercent: null,
+        viewerForcedBanner: mine?.forced ? `FORCED TO ${mine.slotLabel}` : null,
+        placementReveals,
+      };
+    }
+
+    if (state.config.mode === "briefcase") {
+      const roundSample = state.briefcaseDeck?.[state.turn];
+      const item: TwoBucketPublicItem = {
+        id: roundSample?.slotId ?? `round-${state.turn}`,
+        name: roundSample?.label ?? `Round ${state.turn + 1}`,
+        tags: [],
+      };
+      const briefcaseReveals: RoomViewBriefcaseReveal[] = activePlayerIds
+        .map((playerId) => {
+          const p = state.participants[playerId];
+          const bState = state.briefcaseStates?.[playerId];
+          if (bState === undefined) return null;
+          const rev = buildBriefcaseRoundReveal(bState, state.turn);
+          if (rev === null) return null;
+          return {
+            playerId,
+            name: p?.name ?? playerId,
+            round: rev,
+          };
+        })
+        .filter((e): e is RoomViewBriefcaseReveal => e !== null);
+
+      return {
+        ...base,
+        phase: "reveal",
+        turn: state.turn,
+        totalItems: state.briefcaseDeck?.length ?? 0,
+        item,
+        entries: [],
+        viewerMatchPercent: null,
+        viewerRoundMatchPercent: null,
+        viewerForcedBanner: null,
+        briefcaseReveals,
+      };
+    }
+
+    if (state.config.mode === "budget") {
+      const level = state.budgetDeck?.[state.turn];
+      const item: TwoBucketPublicItem = {
+        id: level?.slotId ?? `level-${state.turn}`,
+        name: level?.label ?? `Level ${state.turn + 1}`,
+        tags: [],
+      };
+      const roundEntry = state.roundHistory[state.turn];
+      const budgetReveals: RoomViewBudgetReveal[] = activePlayerIds
+        .map((playerId): RoomViewBudgetReveal | null => {
+          const p = state.participants[playerId];
+          const bState = state.budgetStates?.[playerId];
+          const pick = bState?.picks[state.turn];
+          if (pick === undefined) return null;
+          return {
+            playerId,
+            name: p?.name ?? playerId,
+            optionName: pick.option.name,
+            cost: pick.option.cost,
+            autoBuy: roundEntry?.forcedByPlayer[playerId] === true,
+          };
+        })
+        .filter((e): e is RoomViewBudgetReveal => e !== null);
+
+      return {
+        ...base,
+        phase: "reveal",
+        turn: state.turn,
+        totalItems: state.budgetDeck?.length ?? 0,
+        item,
+        entries: [],
+        viewerMatchPercent: null,
+        viewerRoundMatchPercent: null,
+        viewerForcedBanner: null,
+        budgetReveals,
       };
     }
 
@@ -534,6 +1006,84 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
         auctionSummary: aView,
       };
     }
+    if (isPlacementMode(state.config.mode)) {
+      const placementSummaries: Record<string, PlacementSummary> = {};
+      const builds: RoomViewBuild[] = activePlayerIds.map((playerId) => {
+        const pState = state.placementStates?.[playerId];
+        const sum = pState !== undefined ? cappedPlacementEngine.summary(pState) : undefined;
+        if (sum !== undefined) placementSummaries[playerId] = sum;
+        return {
+          playerId,
+          name: state.participants[playerId]?.name ?? playerId,
+          kept: sum !== undefined ? sum.slots.flatMap((s) => s.items) : [],
+          cut: [],
+          sequence: [],
+          matchPercent: 0,
+          hasVoted: state.votes[playerId] !== undefined,
+        };
+      });
+      return {
+        ...base,
+        phase: "showdown",
+        builds,
+        voterCount: voterIds.length,
+        willVote: activePlayerIds.length >= 2 && voterIds.length >= 3,
+        placementSummaries,
+      };
+    }
+
+    if (state.config.mode === "briefcase") {
+      const briefcaseSummaries: Record<string, BriefcaseSummary> = {};
+      const builds: RoomViewBuild[] = activePlayerIds.map((playerId) => {
+        const bState = state.briefcaseStates?.[playerId];
+        const sum = bState !== undefined ? briefcaseEngine.summary(bState) : undefined;
+        if (sum !== undefined) briefcaseSummaries[playerId] = sum;
+        return {
+          playerId,
+          name: state.participants[playerId]?.name ?? playerId,
+          kept: [],
+          cut: [],
+          sequence: [],
+          matchPercent: 0,
+          hasVoted: state.votes[playerId] !== undefined,
+        };
+      });
+      return {
+        ...base,
+        phase: "showdown",
+        builds,
+        voterCount: voterIds.length,
+        willVote: activePlayerIds.length >= 2 && voterIds.length >= 3,
+        briefcaseSummaries,
+      };
+    }
+
+    if (state.config.mode === "budget") {
+      const budgetSummaries: Record<string, BudgetSummary> = {};
+      const builds: RoomViewBuild[] = activePlayerIds.map((playerId) => {
+        const bState = state.budgetStates?.[playerId];
+        const sum = bState !== undefined ? budgetEngine.summary(bState) : undefined;
+        if (sum !== undefined) budgetSummaries[playerId] = sum;
+        return {
+          playerId,
+          name: state.participants[playerId]?.name ?? playerId,
+          kept: [],
+          cut: [],
+          sequence: [],
+          matchPercent: 0,
+          hasVoted: state.votes[playerId] !== undefined,
+        };
+      });
+      return {
+        ...base,
+        phase: "showdown",
+        builds,
+        voterCount: voterIds.length,
+        willVote: activePlayerIds.length >= 2 && voterIds.length >= 3,
+        budgetSummaries,
+      };
+    }
+
     return {
       ...base,
       phase: "showdown",
@@ -577,6 +1127,90 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
         viewerCanVote: viewerEligible && !viewerHasVoted,
         viewerHasVoted,
         auctionSummary: aView,
+      };
+    }
+
+    if (isPlacementMode(state.config.mode)) {
+      const placementSummaries: Record<string, PlacementSummary> = {};
+      const builds: RoomViewBuild[] = activePlayerIds.map((playerId) => {
+        const pState = state.placementStates?.[playerId];
+        const sum = pState !== undefined ? cappedPlacementEngine.summary(pState) : undefined;
+        if (sum !== undefined) placementSummaries[playerId] = sum;
+        return {
+          playerId,
+          name: state.participants[playerId]?.name ?? playerId,
+          kept: sum !== undefined ? sum.slots.flatMap((s) => s.items) : [],
+          cut: [],
+          sequence: [],
+          matchPercent: 0,
+          hasVoted: state.votes[playerId] !== undefined,
+        };
+      });
+      return {
+        ...base,
+        phase: "voting",
+        builds,
+        eligibleVoterIds,
+        votedVoterIds,
+        viewerCanVote: viewerEligible && !viewerHasVoted,
+        viewerHasVoted,
+        placementSummaries,
+      };
+    }
+
+    if (state.config.mode === "briefcase") {
+      const briefcaseSummaries: Record<string, BriefcaseSummary> = {};
+      const builds: RoomViewBuild[] = activePlayerIds.map((playerId) => {
+        const bState = state.briefcaseStates?.[playerId];
+        const sum = bState !== undefined ? briefcaseEngine.summary(bState) : undefined;
+        if (sum !== undefined) briefcaseSummaries[playerId] = sum;
+        return {
+          playerId,
+          name: state.participants[playerId]?.name ?? playerId,
+          kept: [],
+          cut: [],
+          sequence: [],
+          matchPercent: 0,
+          hasVoted: state.votes[playerId] !== undefined,
+        };
+      });
+      return {
+        ...base,
+        phase: "voting",
+        builds,
+        eligibleVoterIds,
+        votedVoterIds,
+        viewerCanVote: viewerEligible && !viewerHasVoted,
+        viewerHasVoted,
+        briefcaseSummaries,
+      };
+    }
+
+    if (state.config.mode === "budget") {
+      const budgetSummaries: Record<string, BudgetSummary> = {};
+      const builds: RoomViewBuild[] = activePlayerIds.map((playerId) => {
+        const bState = state.budgetStates?.[playerId];
+        const sum = bState !== undefined ? budgetEngine.summary(bState) : undefined;
+        if (sum !== undefined) budgetSummaries[playerId] = sum;
+        return {
+          playerId,
+          name: state.participants[playerId]?.name ?? playerId,
+          kept: [],
+          cut: [],
+          sequence: [],
+          matchPercent: 0,
+          hasVoted: state.votes[playerId] !== undefined,
+        };
+      });
+      return {
+        ...base,
+        phase: "voting",
+        builds,
+        eligibleVoterIds,
+        votedVoterIds,
+        viewerCanVote: viewerEligible && !viewerHasVoted,
+        viewerHasVoted,
+        budgetSummaries,
       };
     }
 

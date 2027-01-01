@@ -1,4 +1,10 @@
-import { sampleEntityDeck } from "../../engine/sampler.ts";
+import {
+  sampleBriefcaseDeck,
+  sampleBudgetDeck,
+  sampleEntityDeck,
+} from "../../engine/sampler.ts";
+import { isPackCompatibleWithMode } from "../../lib/modes.ts";
+import type { DeckSize, SamplerMode } from "../../engine/types.ts";
 import {
   generateToken,
   parseClientMessage,
@@ -17,7 +23,7 @@ import type {
   RoomState,
 } from "../../room-core/types.ts";
 import { buildRoomView } from "../../room-core/view.ts";
-import type { EntityPoolPack } from "../../schemas/pack.ts";
+import type { EntityPoolPack, Pack } from "../../schemas/pack.ts";
 
 // >>> HOST INTERFACES
 export interface RoomHostTimers<THandle = unknown> {
@@ -29,6 +35,7 @@ export interface RoomHostTimers<THandle = unknown> {
 export interface RoomHostDeps<THandle = unknown> {
   timers: RoomHostTimers<THandle>;
   loadPack: (slug: string) => Promise<EntityPoolPack>;
+  loadAnyPack?: (slug: string) => Promise<Pack>;
   send: (connectionId: string, message: ServerMessage) => void;
   generateSeed: () => string;
   generatePlayerId?: () => string;
@@ -62,6 +69,7 @@ export function createRoomHost<THandle = unknown>(
     deps.generatePlayerId ?? (() => `p_${generateToken(8)}`);
   const generateRejoinToken =
     deps.generateRejoinToken ?? (() => generateToken(16));
+  const loadPackAny = deps.loadAnyPack ?? deps.loadPack;
 
   let state: RoomState =
     options.initialState ??
@@ -265,12 +273,12 @@ export function createRoomHost<THandle = unknown>(
         startRequestId += 1;
         startInFlight = false;
         try {
-          const pack = await deps.loadPack(message.packSlug);
+          const pack = await loadPackAny(message.packSlug);
           if (disposed || state.deleted || state.phase !== "lobby" || requestId !== configureRequestId) {
             return;
           }
           const targetMode = message.mode ?? state.config.mode;
-          if (!pack.compatibleModes.includes(targetMode)) {
+          if (!isPackCompatibleWithMode(pack, targetMode)) {
             sendError(connectionId, "INCOMPATIBLE_PACK", `Pack does not support ${targetMode}`);
             return;
           }
@@ -289,6 +297,8 @@ export function createRoomHost<THandle = unknown>(
                 ...(message.bidding !== undefined ? { bidding: message.bidding } : {}),
                 ...(message.rosterSize !== undefined ? { rosterSize: message.rosterSize } : {}),
                 ...(message.auctionSeatIds !== undefined ? { auctionSeatIds: message.auctionSeatIds } : {}),
+                ...(message.tierDeckSize !== undefined ? { tierDeckSize: message.tierDeckSize } : {}),
+                ...(message.budgetLimit !== undefined ? { budgetLimit: message.budgetLimit } : {}),
               },
               deps.timers.now(),
             ),
@@ -312,6 +322,8 @@ export function createRoomHost<THandle = unknown>(
             ...(message.bidding !== undefined ? { bidding: message.bidding } : {}),
             ...(message.rosterSize !== undefined ? { rosterSize: message.rosterSize } : {}),
             ...(message.auctionSeatIds !== undefined ? { auctionSeatIds: message.auctionSeatIds } : {}),
+            ...(message.tierDeckSize !== undefined ? { tierDeckSize: message.tierDeckSize } : {}),
+            ...(message.budgetLimit !== undefined ? { budgetLimit: message.budgetLimit } : {}),
           },
           deps.timers.now(),
         ),
@@ -336,7 +348,7 @@ export function createRoomHost<THandle = unknown>(
       const requestId = ++startRequestId;
       startInFlight = true;
       try {
-        const pack = await deps.loadPack(slug);
+        const pack = await loadPackAny(slug);
         if (
           disposed ||
           state.deleted ||
@@ -347,14 +359,77 @@ export function createRoomHost<THandle = unknown>(
           return;
         }
         const seed = deps.generateSeed();
-        const isAuction = state.config.mode === "auction";
-        const deckSize = isAuction ? (state.config.rosterSize ?? 5) * 2 : 10;
-        const sampled = sampleEntityDeck(
-          pack,
-          deckSize,
-          isAuction ? "auction" : "keep_cut",
-          seed,
-        );
+        const mode = state.config.mode;
+        if (!isPackCompatibleWithMode(pack, mode)) {
+          sendError(connectionId, "INCOMPATIBLE_PACK", `Pack does not support ${mode}`);
+          return;
+        }
+
+        if (mode === "briefcase") {
+          if (pack.modeType !== "slot_blueprint") {
+            sendError(connectionId, "INCOMPATIBLE_PACK", "Briefcase requires a blueprint pack");
+            return;
+          }
+          const sampled = sampleBriefcaseDeck(pack, seed);
+          if (!sampled.ok) {
+            sendError(connectionId, sampled.error.code, sampled.error.message);
+            return;
+          }
+          applyResult(
+            roomReduce(
+              state,
+              { type: "start", playerId, seed, deck: [], briefcaseDeck: sampled.deck },
+              deps.timers.now(),
+            ),
+          );
+          return;
+        }
+
+        if (mode === "budget") {
+          if (pack.modeType !== "slot_blueprint") {
+            sendError(connectionId, "INCOMPATIBLE_PACK", "Budget requires a blueprint pack");
+            return;
+          }
+          const sampled = sampleBudgetDeck(pack, seed);
+          if (!sampled.ok) {
+            sendError(connectionId, sampled.error.code, sampled.error.message);
+            return;
+          }
+          applyResult(
+            roomReduce(
+              state,
+              { type: "start", playerId, seed, deck: [], budgetDeck: sampled.deck },
+              deps.timers.now(),
+            ),
+          );
+          return;
+        }
+
+        if (pack.modeType !== "entity_pool") {
+          sendError(connectionId, "INCOMPATIBLE_PACK", `${mode} requires an entity pool pack`);
+          return;
+        }
+
+        let deckSize: DeckSize = 10;
+        let samplerMode: SamplerMode = "keep_cut";
+        if (mode === "auction") {
+          deckSize = ((state.config.rosterSize ?? 5) * 2) as DeckSize;
+          samplerMode = "auction";
+        } else if (mode === "attack_defend") {
+          deckSize = 10;
+          samplerMode = "attack_defend";
+        } else if (mode === "top_5") {
+          deckSize = 5;
+          samplerMode = "blind_top";
+        } else if (mode === "top_10") {
+          deckSize = 10;
+          samplerMode = "blind_top";
+        } else if (mode === "tier_list_classic" || mode === "tier_list_capped") {
+          deckSize = state.config.tierDeckSize ?? 12;
+          samplerMode = "blind_tier";
+        }
+
+        const sampled = sampleEntityDeck(pack, deckSize, samplerMode, seed);
         if (!sampled.ok) {
           sendError(connectionId, sampled.error.code, sampled.error.message);
           return;

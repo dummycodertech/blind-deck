@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EntityPoolPack, PackIndex } from "../../schemas/pack.ts";
-import { clearPackCache, loadEntityPack, loadPackIndex } from "../packs.ts";
+import {
+  clearPackCache,
+  loadAnyPack,
+  loadBlueprintPack,
+  loadEntityPack,
+  loadPackIndex,
+} from "../packs.ts";
 
 // >>> FIXTURES
 function makePack(): EntityPoolPack {
@@ -112,5 +118,38 @@ describe("packs loader", () => {
 
     vi.stubGlobal("fetch", mockFetchOk({ ...makePack(), slug: "other-pack" }));
     await expect(loadEntityPack("fast-food")).rejects.toThrow("Pack slug mismatch");
+  });
+
+  it("loads and caches blueprint packs via loadBlueprintPack and loadAnyPack", async () => {
+    const bp = {
+      schema: 1,
+      id: "bp-1",
+      slug: "bp-1",
+      version: 1,
+      title: "BP 1",
+      description: "Test blueprint.",
+      basis: "taste",
+      source: "curated",
+      modeType: "slot_blueprint",
+      compatibleModes: ["briefcase", "budget"],
+      defaultBudget: 15,
+      slots: [0, 1, 2, 3].map((i) => ({
+        id: `s${i}`,
+        label: `Slot ${i}`,
+        options: [1, 2, 3, 4, 5, 3].map((c, j) => ({
+          id: `s${i}-o${j}`,
+          name: `Opt ${j}`,
+          cost: c,
+        })),
+      })),
+    };
+    const fetchMock = mockFetchOk(bp);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = await loadBlueprintPack("bp-1");
+    const second = await loadAnyPack("bp-1");
+    expect(first.modeType).toBe("slot_blueprint");
+    expect(second).toBe(first);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
