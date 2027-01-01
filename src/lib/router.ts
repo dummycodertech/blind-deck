@@ -6,6 +6,8 @@ export type AppRoute =
   | { name: "home" }
   | { name: "keep_cut"; params: KeepCutUrlParams }
   | { name: "room"; code: string }
+  | { name: "daily" }
+  | { name: "pass_and_play" }
   | { name: "not_found"; pathname: string };
 
 // >>> ROUTE PARSING
@@ -26,6 +28,12 @@ export function parseRoute(pathname: string, search: string): AppRoute {
       name: "keep_cut",
       params: parseKeepCutUrl(search),
     };
+  }
+  if (normalized === "/daily") {
+    return { name: "daily" };
+  }
+  if (normalized === "/pass-and-play") {
+    return { name: "pass_and_play" };
   }
   if (normalized.startsWith("/room/")) {
     const rawCode = normalized.slice("/room/".length).toUpperCase();

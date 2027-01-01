@@ -41,6 +41,11 @@ describe("parseRoute", () => {
     });
   });
 
+  it("parses /daily and /pass-and-play routes", () => {
+    expect(parseRoute("/daily", "")).toEqual({ name: "daily" });
+    expect(parseRoute("/pass-and-play/", "")).toEqual({ name: "pass_and_play" });
+  });
+
   it("maps unknown paths to not_found", () => {
     expect(parseRoute("/play/auction", "")).toEqual({
       name: "not_found",
