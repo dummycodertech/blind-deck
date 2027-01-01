@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { reportAiPack, requestAiPack } from "../lib/aiPackClient.ts";
 import {
   decodePackShareHash,
   encodePackShareHash,
@@ -12,6 +13,7 @@ import {
   loadSavedCustomPacks,
   saveCustomPacks,
 } from "../lib/customPackStorage.ts";
+import { getRoomServerUrl } from "../lib/roomConfig.ts";
 import type {
   BlueprintSlot,
   EntityItem,
@@ -87,6 +89,56 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
   const [shareWarning, setShareWarning] = useState(false);
   const [pasteJson, setPasteJson] = useState("");
   const [showPasteImport, setShowPasteImport] = useState(false);
+
+  const serverUrl = getRoomServerUrl();
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiPack, setAiPack] = useState<Pack | null>(null);
+  const [aiMessage, setAiMessage] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("");
+
+  async function handleGenerateAi(regenerate: boolean) {
+    if (serverUrl === null) return;
+    const topic = aiTopic.trim();
+    if (topic.length === 0 || topic.length > 60) {
+      setAiMessage("Enter a topic (1-60 characters).");
+      return;
+    }
+    setAiLoading(true);
+    setAiMessage(null);
+    const res = await requestAiPack(serverUrl, {
+      topic,
+      modeType,
+      ...(regenerate ? { regenerate: true } : {}),
+    });
+    setAiLoading(false);
+    if (!res.ok) {
+      setAiMessage(res.message);
+      return;
+    }
+    setAiPack(res.pack);
+    loadPackIntoEditor(
+      res.pack,
+      res.cached
+        ? `Loaded cached AI pack "${res.pack.title}".`
+        : res.regenerated
+          ? `Regenerated AI pack "${res.pack.title}".`
+          : `Generated AI pack "${res.pack.title}".`,
+    );
+    setAiMessage(res.cached ? "AI made (cached)" : "AI made");
+  }
+
+  async function handleReportAi() {
+    if (serverUrl === null || aiPack === null) return;
+    const reason = reportReason.trim() || "Quality issue reported by player";
+    const res = await reportAiPack(serverUrl, { slug: aiPack.slug, reason });
+    if (res.ok) {
+      setReportReason("");
+      setAiMessage(`Report logged for "${aiPack.title}".`);
+    } else {
+      setAiMessage(res.message);
+    }
+  }
 
   // Build candidate pack object from editor state.
   const candidatePack = useMemo<unknown>(() => {
@@ -355,6 +407,86 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
         </div>
         <SoundToggle />
       </header>
+
+      {/* >>> AI PACK GENERATOR (SERVER-CONFIGURED ONLY) */}
+      {serverUrl !== null && (
+        <section className="flex flex-col gap-2.5 rounded-2xl border border-gold/60 bg-surface p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-gold">
+              Generate with AI
+            </h2>
+            <span className="rounded bg-canvas px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-zinc-400">
+              AI made
+            </span>
+          </div>
+          <input
+            type="text"
+            maxLength={60}
+            aria-label="AI pack topic"
+            value={aiTopic}
+            onChange={(e) => setAiTopic(e.target.value)}
+            placeholder="Topic (max 60 chars, e.g. 90s Cartoons)"
+            className="min-h-12 w-full rounded-xl border border-zinc-700 bg-canvas px-3 text-sm text-card placeholder:text-zinc-600"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={aiLoading}
+              onClick={() => void handleGenerateAi(false)}
+              className="min-h-11 rounded-xl bg-gold px-3 font-display text-sm font-extrabold uppercase text-canvas disabled:opacity-40"
+            >
+              {aiLoading ? "Generating..." : "Generate"}
+            </button>
+            <button
+              type="button"
+              disabled={aiLoading || aiTopic.trim().length === 0}
+              onClick={() => void handleGenerateAi(true)}
+              className="min-h-11 rounded-xl border border-gold bg-canvas px-3 font-display text-sm font-bold text-gold disabled:opacity-40"
+            >
+              Regenerate
+            </button>
+          </div>
+          {aiPack !== null && (
+            <div className="flex flex-col gap-1.5 border-t border-zinc-800 pt-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded bg-gold px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-canvas">
+                  AI made
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onPlaySolo(aiPack)}
+                  className="min-h-9 rounded-lg bg-accent px-3 font-mono text-[10px] font-bold uppercase text-canvas"
+                >
+                  Play AI Pack
+                </button>
+              </div>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  maxLength={200}
+                  aria-label="Report reason"
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  placeholder="Optional reason to report..."
+                  className="min-h-10 flex-1 rounded-lg border border-zinc-700 bg-canvas px-2 text-xs text-card"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleReportAi()}
+                  className="min-h-10 rounded-lg border border-crimson px-3 font-mono text-[10px] font-bold uppercase text-crimson"
+                >
+                  Report
+                </button>
+              </div>
+            </div>
+          )}
+          {aiMessage !== null && (
+            <p aria-live="polite" className="font-mono text-xs text-gold">
+              {aiMessage}
+            </p>
+          )}
+        </section>
+      )}
 
       {/* >>> MODE TYPE + METADATA */}
       <section className="flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-surface p-4">

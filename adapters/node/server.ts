@@ -11,6 +11,12 @@ import {
 } from "../../src/protocol/messages.ts";
 import type { RoomConfig } from "../../src/room-core/types.ts";
 import type { RoomHostTimers } from "../../src/adapters/host/roomHost.ts";
+import {
+  createGeneratePackService,
+  DEFAULT_GLOBAL_DAILY_CAP,
+  type GeneratePackService,
+} from "./generatePack.ts";
+import { createLlmClientFromEnv } from "./llmClient.ts";
 import { createServerPackStore } from "./packStore.ts";
 import { createRateLimiter } from "./rateLimit.ts";
 import { createRoomManager } from "./roomManager.ts";
@@ -26,6 +32,7 @@ export interface RoomServerOptions {
   heartbeatMs?: number;
   maxRooms?: number;
   timers?: RoomHostTimers<unknown>;
+  generatePackService?: GeneratePackService;
 }
 
 export interface RunningRoomServer {
@@ -114,6 +121,46 @@ function rejectUpgrade(socket: { write: (s: string) => void; destroy: () => void
   socket.destroy();
 }
 
+function readJsonBody(
+  req: IncomingMessage,
+  maxBytes: number,
+): Promise<{ ok: true; data: unknown } | { ok: false; status: 400 | 413; message: string }> {
+  return new Promise((resolveBody) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    let settled = false;
+
+    req.on("data", (chunk: Buffer) => {
+      if (settled) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        settled = true;
+        resolveBody({ ok: false, status: 413, message: `Body exceeds ${maxBytes} byte limit` });
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on("end", () => {
+      if (settled) return;
+      settled = true;
+      try {
+        const text = Buffer.concat(chunks).toString("utf8");
+        resolveBody({ ok: true, data: JSON.parse(text) as unknown });
+      } catch {
+        resolveBody({ ok: false, status: 400, message: "Request body must be valid JSON" });
+      }
+    });
+
+    req.on("error", () => {
+      if (settled) return;
+      settled = true;
+      resolveBody({ ok: false, status: 400, message: "Could not read request body" });
+    });
+  });
+}
+
 // >>> SERVER FACTORY
 export async function createRoomServer(
   options: RoomServerOptions = {},
@@ -165,6 +212,19 @@ export async function createRoomServer(
   // Higher per-IP ceiling so multiple phones sharing one Wi-Fi NAT do not throttle each other.
   const ipMessageLimiter = createRateLimiter(MAX_MESSAGES_PER_SECOND * 4, 1_000);
   const roomCreateLimiter = createRateLimiter(12, 60_000);
+  const reportLimiter = createRateLimiter(20, 60_000);
+
+  const rawGlobalCap = Number.parseInt(process.env["LLM_GLOBAL_DAILY_CAP"] ?? "", 10);
+  const globalDailyCap =
+    Number.isInteger(rawGlobalCap) && rawGlobalCap >= 1
+      ? rawGlobalCap
+      : DEFAULT_GLOBAL_DAILY_CAP;
+  const generatePackService =
+    options.generatePackService ??
+    createGeneratePackService({
+      llmClient: createLlmClientFromEnv(),
+      globalDailyCap,
+    });
 
   const aliveSockets = new WeakMap<WebSocket, boolean>();
 
@@ -239,6 +299,82 @@ export async function createRoomServer(
           return;
         }
         sendJson(res, 201, { code: result.code }, originHeader, allowedOrigins, isProduction);
+      });
+      return;
+    }
+
+    if (method === "POST" && reqUrl.pathname === "/api/generate-pack") {
+      if (
+        allowedOrigins.length > 0 &&
+        originHeader !== undefined &&
+        !isOriginAllowed(originHeader, allowedOrigins, isProduction)
+      ) {
+        sendJson(res, 403, { code: "ORIGIN_NOT_ALLOWED", message: "Origin denied" }, originHeader, allowedOrigins, isProduction);
+        return;
+      }
+
+      const clientIp = resolveClientIp(req, trustProxy);
+      void readJsonBody(req, MAX_MESSAGE_BYTES).then(async (body) => {
+        if (!body.ok) {
+          sendJson(res, body.status, { code: "INVALID_BODY", message: body.message }, originHeader, allowedOrigins, isProduction);
+          return;
+        }
+        const outcome = await generatePackService.generate(body.data, clientIp);
+        if (!outcome.ok) {
+          sendJson(
+            res,
+            outcome.status,
+            {
+              code: outcome.code,
+              message: outcome.message,
+              ...(outcome.errors !== undefined ? { errors: outcome.errors } : {}),
+            },
+            originHeader,
+            allowedOrigins,
+            isProduction,
+          );
+          return;
+        }
+        sendJson(
+          res,
+          200,
+          { pack: outcome.pack, cached: outcome.cached, regenerated: outcome.regenerated },
+          originHeader,
+          allowedOrigins,
+          isProduction,
+        );
+      });
+      return;
+    }
+
+    if (method === "POST" && reqUrl.pathname === "/api/report-pack") {
+      if (
+        allowedOrigins.length > 0 &&
+        originHeader !== undefined &&
+        !isOriginAllowed(originHeader, allowedOrigins, isProduction)
+      ) {
+        sendJson(res, 403, { code: "ORIGIN_NOT_ALLOWED", message: "Origin denied" }, originHeader, allowedOrigins, isProduction);
+        return;
+      }
+
+      const clientIp = resolveClientIp(req, trustProxy);
+      if (!reportLimiter.allow(clientIp, Date.now())) {
+        sendJson(res, 429, { code: "RATE_LIMITED", message: "Too many reports" }, originHeader, allowedOrigins, isProduction);
+        return;
+      }
+
+      void readJsonBody(req, MAX_MESSAGE_BYTES).then((body) => {
+        if (!body.ok) {
+          sendJson(res, body.status, { code: "INVALID_BODY", message: body.message }, originHeader, allowedOrigins, isProduction);
+          return;
+        }
+        const outcome = generatePackService.report(body.data);
+        if (!outcome.ok) {
+          sendJson(res, outcome.status, { code: "INVALID_REQUEST", message: outcome.message }, originHeader, allowedOrigins, isProduction);
+          return;
+        }
+        console.log(JSON.stringify({ event: "pack_reported", slug: outcome.slug, count: outcome.count }));
+        sendJson(res, 200, { ok: true, slug: outcome.slug, count: outcome.count }, originHeader, allowedOrigins, isProduction);
       });
       return;
     }

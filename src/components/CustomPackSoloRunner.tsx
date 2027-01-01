@@ -58,7 +58,9 @@ export function CustomPackSoloRunner({ pack, onBack }: CustomPackSoloRunnerProps
               &lt; Create
             </button>
             <div className="text-center">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Private Custom Pack</div>
+              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
+                {pack.source === "ai_cached" ? "AI made" : "Private Custom Pack"}
+              </div>
               <h1 className="font-display text-xl font-extrabold text-card">{pack.title}</h1>
             </div>
             <SoundToggle />
@@ -108,7 +110,9 @@ export function CustomPackSoloRunner({ pack, onBack }: CustomPackSoloRunnerProps
             Back
           </button>
           <div className="min-w-0 flex-1 text-center">
-            <div className="truncate font-display text-xs font-bold text-gold">{pack.title} (Custom)</div>
+            <div className="truncate font-display text-xs font-bold text-gold">
+              {pack.title} ({pack.source === "ai_cached" ? "AI made" : "Custom"})
+            </div>
             <div className="font-tabular font-mono text-xs text-zinc-300">CARD {view.currentIndex + 1} / {view.totalItems}</div>
           </div>
           <SoundToggle />
@@ -158,7 +162,9 @@ export function CustomPackSoloRunner({ pack, onBack }: CustomPackSoloRunnerProps
               &lt; Create
             </button>
             <div className="text-center">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Private Custom Pack</div>
+              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
+                {pack.source === "ai_cached" ? "AI made" : "Private Custom Pack"}
+              </div>
               <h1 className="font-display text-xl font-extrabold text-card">{pack.title}</h1>
             </div>
             <SoundToggle />
@@ -187,7 +193,9 @@ export function CustomPackSoloRunner({ pack, onBack }: CustomPackSoloRunnerProps
             Back
           </button>
           <div className="min-w-0 flex-1 text-center">
-            <div className="truncate font-display text-xs font-bold text-gold">{pack.title} (Custom)</div>
+            <div className="truncate font-display text-xs font-bold text-gold">
+              {pack.title} ({pack.source === "ai_cached" ? "AI made" : "Custom"})
+            </div>
             <div className="font-tabular font-mono text-xs text-zinc-300">LEVEL {view.currentIndex + 1} / {view.totalLevels}: {view.currentLabel}</div>
           </div>
           <SoundToggle />

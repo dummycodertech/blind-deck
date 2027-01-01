@@ -4,6 +4,7 @@ import {
   MAX_MESSAGE_BYTES,
   type ServerMessage,
 } from "../../../src/protocol/messages.ts";
+import { createGeneratePackService } from "../generatePack.ts";
 import {
   createRoomServer,
   resolveClientIp,
@@ -294,5 +295,113 @@ describe("Node ws room server", () => {
     await c1.close();
     await c2Back.close();
     await c3.close();
+  });
+
+  it("serves POST /api/generate-pack (200, cache hit, 429, 403, 503) and /api/report-pack", async () => {
+    const items = [
+      ...Array.from({ length: 6 }, (_, i) => ({ id: `t5-${i}`, name: `E${i}`, tier: 5 as const, tags: [] })),
+      ...Array.from({ length: 8 }, (_, i) => ({ id: `t4-${i}`, name: `S${i}`, tier: 4 as const, tags: [] })),
+      ...Array.from({ length: 8 }, (_, i) => ({ id: `t3-${i}`, name: `M${i}`, tier: 3 as const, tags: [] })),
+      ...Array.from({ length: 4 }, (_, i) => ({ id: `t2-${i}`, name: `W${i}`, tier: 2 as const, tags: [] })),
+      ...Array.from({ length: 4 }, (_, i) => ({ id: `tr-${i}`, name: `T${i}`, tier: 1 as const, sabotage: true, tags: [] })),
+    ];
+    let calls = 0;
+    const service = createGeneratePackService({
+      perIpDailyCap: 1,
+      globalDailyCap: 10,
+      llmClient: {
+        async generatePackJson(input) {
+          calls += 1;
+          return JSON.stringify({
+            schema: 1,
+            id: input.slug,
+            slug: input.slug,
+            version: 1,
+            title: input.topic,
+            description: "Generated deck.",
+            basis: "taste",
+            source: "ai_cached",
+            modeType: "entity_pool",
+            compatibleModes: ["keep_cut"],
+            items,
+          });
+        },
+      },
+    });
+
+    const server = await createRoomServer({
+      port: 0,
+      host: "127.0.0.1",
+      nodeEnv: "production",
+      allowedOrigins: ["https://app.example"],
+      generatePackService: service,
+    });
+    servers.push(server);
+
+    const baseHttp = `http://127.0.0.1:${server.port}`;
+
+    // Blocked origin rejected.
+    const badOrigin = await fetch(`${baseHttp}/api/generate-pack`, {
+      method: "POST",
+      headers: { Origin: "https://evil.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Pizza", modeType: "entity_pool" }),
+    });
+    expect(badOrigin.status).toBe(403);
+
+    // Valid call generates and caches.
+    const first = await fetch(`${baseHttp}/api/generate-pack`, {
+      method: "POST",
+      headers: { Origin: "https://app.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Pizza Styles", modeType: "entity_pool" }),
+    });
+    expect(first.status).toBe(200);
+    const firstJson = (await first.json()) as { pack: { source: string }; cached: boolean };
+    expect(firstJson.pack.source).toBe("ai_cached");
+    expect(firstJson.cached).toBe(false);
+    expect(calls).toBe(1);
+
+    // Repeat returns cache hit without calling LLM.
+    const hit = await fetch(`${baseHttp}/api/generate-pack`, {
+      method: "POST",
+      headers: { Origin: "https://app.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Pizza Styles", modeType: "entity_pool" }),
+    });
+    expect(hit.status).toBe(200);
+    expect(((await hit.json()) as { cached: boolean }).cached).toBe(true);
+    expect(calls).toBe(1);
+
+    // Second unique topic hits per-IP cap (1) -> 429 "Try a ready-made pack".
+    const capped = await fetch(`${baseHttp}/api/generate-pack`, {
+      method: "POST",
+      headers: { Origin: "https://app.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Coffee Drinks", modeType: "entity_pool" }),
+    });
+    expect(capped.status).toBe(429);
+    expect(((await capped.json()) as { message: string }).message).toBe("Try a ready-made pack");
+
+    // Report endpoint accepts valid non-PII report.
+    const reportRes = await fetch(`${baseHttp}/api/report-pack`, {
+      method: "POST",
+      headers: { Origin: "https://app.example", "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: "pizza-styles", reason: "Funny duplicate" }),
+    });
+    expect(reportRes.status).toBe(200);
+    expect(await reportRes.json()).toEqual({ ok: true, slug: "pizza-styles", count: 1 });
+
+    // Unconfigured server returns 503 cleanly.
+    const unconfServer = await createRoomServer({
+      port: 0,
+      host: "127.0.0.1",
+      nodeEnv: "development",
+      allowedOrigins: [],
+      generatePackService: createGeneratePackService({ llmClient: null }),
+    });
+    servers.push(unconfServer);
+    const res503 = await fetch(`http://127.0.0.1:${unconfServer.port}/api/generate-pack`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Tea", modeType: "entity_pool" }),
+    });
+    expect(res503.status).toBe(503);
   });
 });
