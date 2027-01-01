@@ -22,7 +22,7 @@ import type {
   TwoBucketRevealedItem,
   TwoBucketState,
 } from "../engine/types.ts";
-import type { EntityItem, PackBasis } from "../schemas/pack.ts";
+import type { EntityItem, Pack, PackBasis } from "../schemas/pack.ts";
 
 // >>> ROOM CONSTANTS
 export const MAX_PLAYERS = 8;
@@ -77,6 +77,7 @@ export interface RoomConfig {
   auctionSeatIds?: [string, string] | null;
   tierDeckSize?: 12 | 15;
   budgetLimit?: number;
+  isCustomPack?: boolean;
 }
 
 export type AuctionClientAction =
@@ -155,6 +156,7 @@ export interface RoomState {
   participants: Record<string, RoomParticipant>;
   seed: string | null;
   deck: EntityItem[];
+  customPack?: Pack | null;
   briefcaseDeck?: BriefcaseRoundSample[];
   budgetDeck?: BudgetSlotSample[];
   playerStates: Record<string, TwoBucketState>;
@@ -206,6 +208,7 @@ export type RoomEvent =
       tierDeckSize?: 12 | 15;
       budgetLimit?: number;
     }
+  | { type: "uploadPack"; playerId: string; pack: Pack }
   | {
       type: "start";
       playerId: string;

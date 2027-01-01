@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ServerMessage } from "../../../protocol/messages.ts";
 import { EMPTY_ROOM_DELETE_MS, ROOM_COUNTDOWN_MS, type RoomConfig } from "../../../room-core/types.ts";
+import {
+  decodePackShareHash,
+  encodePackShareHash,
+  exportPackJson,
+  importPackJson,
+} from "../../../lib/customPacks.ts";
 import type { EntityPoolPack } from "../../../schemas/pack.ts";
 import { createRoomHost } from "../roomHost.ts";
 
@@ -92,7 +98,7 @@ describe("createRoomHost", () => {
     expect(clock.activeCount()).toBe(0);
   });
 
-  it("samples deck on start, routes messages, rejects uploadPack stub, and handles alarms", async () => {
+  it("samples deck on start, routes messages, rejects invalid uploadPack, and handles alarms", async () => {
     const clock = makeFakeTimers(0);
     const sent: Array<{ conn: string; msg: ServerMessage }> = [];
 
@@ -110,9 +116,9 @@ describe("createRoomHost", () => {
     await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Bob" }));
     expect(host.getAlarmAt()).toBeNull();
 
-    // Stubbed uploadPack returns NOT_AVAILABLE.
+    // Invalid uploadPack payload is rejected with INVALID_PACK.
     await host.handleRawMessage("c1", JSON.stringify({ type: "uploadPack", pack: {} }));
-    expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "NOT_AVAILABLE" });
+    expect(sent.at(-1)?.msg).toMatchObject({ type: "error", code: "INVALID_PACK" });
 
     // Invalid raw JSON returns error without throwing.
     await host.handleRawMessage("c1", "{bad");
@@ -589,5 +595,100 @@ describe("createRoomHost", () => {
     await hInc.handleRawMessage("c1", JSON.stringify({ type: "start" }));
     expect(incSent.some((m) => m.type === "error" && m.code === "INCOMPATIBLE_PACK")).toBe(true);
     hInc.dispose();
+  });
+
+  it("proves Phase 5 gate: export JSON -> import JSON -> #pack= link -> uploadPack -> full game -> deleteRoom", async () => {
+    const original: EntityPoolPack = {
+      schema: 1,
+      id: "crew-picks",
+      slug: "crew-picks",
+      version: 1,
+      title: "Crew Picks",
+      description: "Private custom deck.",
+      basis: "taste",
+      source: "private_custom",
+      modeType: "entity_pool",
+      compatibleModes: ["keep_cut"],
+      items: Array.from({ length: 12 }, (_, idx) => ({
+        id: `cp-${idx}`,
+        name: `Pick ${idx}`,
+        tier: (((idx % 5) + 1) as 1 | 2 | 3 | 4 | 5),
+        ...(idx === 11 ? { sabotage: true } : {}),
+        tags: [],
+      })),
+    };
+
+    const exported = exportPackJson(original);
+    const imported = importPackJson(exported);
+    expect(imported.ok).toBe(true);
+    if (!imported.ok) return;
+
+    const encoded = encodePackShareHash(imported.pack, "https://example.com");
+    expect(encoded.ok).toBe(true);
+    if (!encoded.ok) return;
+
+    const decoded = decodePackShareHash(encoded.hash);
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+
+    const clock = makeFakeTimers(0);
+    const loadPackSpy = vi.fn(async () => makePack("should-not-be-called"));
+    const onDelete = vi.fn();
+
+    const host = createRoomHost(
+      { code: "PR555", config: DEFAULT_CONFIG },
+      {
+        timers: clock.timers,
+        loadPack: loadPackSpy,
+        send: () => {},
+        generateSeed: () => "PRIV5555",
+        onDelete,
+      },
+    );
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "join", name: "Host" }));
+    await host.handleRawMessage("c2", JSON.stringify({ type: "join", name: "Guest" }));
+    await host.handleRawMessage("c1", JSON.stringify({ type: "uploadPack", pack: decoded.pack }));
+
+    expect(host.getState().config.isCustomPack).toBe(true);
+    expect(host.getState().config.packSlug).toBe("crew-picks");
+
+    await host.handleRawMessage("c1", JSON.stringify({ type: "start" }));
+    // RoomHost must sample from state.customPack without touching curated loadPack.
+    expect(loadPackSpy).not.toHaveBeenCalled();
+    expect(host.getState().phase).toBe("countdown");
+
+    let now = ROOM_COUNTDOWN_MS;
+    clock.advanceTo(now);
+    for (let turn = 0; turn < 10; turn += 1) {
+      if (host.getState().phase === "collecting") {
+        await host.handleRawMessage(
+          "c1",
+          JSON.stringify({ type: "action", turn, action: { type: "place", bucket: turn < 5 ? "keep" : "cut" } }),
+        );
+      }
+      if (host.getState().phase === "collecting") {
+        await host.handleRawMessage(
+          "c2",
+          JSON.stringify({ type: "action", turn, action: { type: "place", bucket: turn < 5 ? "cut" : "keep" } }),
+        );
+      }
+      now += 3_000;
+      clock.advanceTo(now);
+    }
+
+    expect(host.getState().phase).toBe("showdown");
+    await host.handleRawMessage("c1", JSON.stringify({ type: "advance" }));
+    expect(host.getState().phase).toBe("results");
+    expect(host.getState().results?.packSlug).toBe("crew-picks");
+
+    // Empty-room deletion removes room AND private customPack.
+    host.handleDisconnect("c1");
+    host.handleDisconnect("c2");
+    now += EMPTY_ROOM_DELETE_MS;
+    clock.advanceTo(now);
+    expect(onDelete).toHaveBeenCalledWith("PR555");
+    expect(host.getState().deleted).toBe(true);
+    expect(host.getState().customPack).toBeNull();
   });
 });

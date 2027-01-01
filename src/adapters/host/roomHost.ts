@@ -3,6 +3,7 @@ import {
   sampleBudgetDeck,
   sampleEntityDeck,
 } from "../../engine/sampler.ts";
+import { validateCustomPack } from "../../lib/customPacks.ts";
 import { isPackCompatibleWithMode } from "../../lib/modes.ts";
 import type { DeckSize, SamplerMode } from "../../engine/types.ts";
 import {
@@ -239,14 +240,37 @@ export function createRoomHost<THandle = unknown>(
       return;
     }
 
-    if (message.type === "uploadPack") {
-      sendError(connectionId, "NOT_AVAILABLE", "Custom packs arrive in Phase 5");
-      return;
-    }
-
     const playerId = connectionToPlayer.get(connectionId);
     if (playerId === undefined) {
       sendError(connectionId, "NOT_JOINED", "Join the room before sending actions");
+      return;
+    }
+
+    if (message.type === "uploadPack") {
+      if (playerId !== state.hostId) {
+        sendError(connectionId, "NOT_HOST", "Only the host can upload a private pack");
+        return;
+      }
+      if (state.phase !== "lobby") {
+        sendError(connectionId, "WRONG_PHASE", "Cannot upload a pack during an active game");
+        return;
+      }
+      const checked = validateCustomPack(message.pack);
+      if (!checked.ok) {
+        sendError(connectionId, "INVALID_PACK", checked.errors[0] ?? "Invalid custom pack");
+        return;
+      }
+      // Uploading a new custom pack invalidates any pending curated pack load.
+      configureRequestId += 1;
+      startRequestId += 1;
+      startInFlight = false;
+      applyResult(
+        roomReduce(
+          state,
+          { type: "uploadPack", playerId, pack: checked.pack },
+          deps.timers.now(),
+        ),
+      );
       return;
     }
 
@@ -345,10 +369,14 @@ export function createRoomHost<THandle = unknown>(
       }
 
       const slug = state.config.packSlug;
+      const customPack =
+        state.config.isCustomPack === true && state.customPack?.slug === slug
+          ? state.customPack
+          : null;
       const requestId = ++startRequestId;
       startInFlight = true;
       try {
-        const pack = await loadPackAny(slug);
+        const pack = customPack ?? (await loadPackAny(slug));
         if (
           disposed ||
           state.deleted ||

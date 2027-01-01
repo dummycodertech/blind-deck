@@ -991,7 +991,13 @@ export function roomReduce(
 
     const next = cloneState(currentState);
     if (event.mode !== undefined) next.config.mode = event.mode;
-    if (event.packSlug !== undefined) next.config.packSlug = event.packSlug;
+    if (event.packSlug !== undefined) {
+      next.config.packSlug = event.packSlug;
+      if (event.packSlug !== currentState.customPack?.slug) {
+        next.customPack = null;
+        next.config.isCustomPack = false;
+      }
+    }
     if (event.packTitle !== undefined) next.config.packTitle = event.packTitle;
     if (event.packVersion !== undefined) next.config.packVersion = event.packVersion;
     if (event.packBasis !== undefined) next.config.packBasis = event.packBasis;
@@ -1001,6 +1007,73 @@ export function roomReduce(
     if (event.auctionSeatIds !== undefined) next.config.auctionSeatIds = event.auctionSeatIds;
     if (event.tierDeckSize !== undefined) next.config.tierDeckSize = event.tierDeckSize;
     if (event.budgetLimit !== undefined) next.config.budgetLimit = event.budgetLimit;
+    return finishResult(next);
+  }
+
+  // >>> UPLOAD PRIVATE CUSTOM PACK (HOST, LOBBY ONLY; LIVES ONLY IN ROOM STATE)
+  if (event.type === "uploadPack") {
+    if (event.playerId !== currentState.hostId) {
+      return errorResult(currentState, "NOT_HOST", "Only the host can upload a private pack", {
+        playerId: event.playerId,
+      });
+    }
+    if (currentState.phase !== "lobby") {
+      return errorResult(currentState, "WRONG_PHASE", "Cannot upload a pack during an active game", {
+        playerId: event.playerId,
+      });
+    }
+
+    const next = cloneState(currentState);
+    const pack = event.pack;
+    next.customPack = pack;
+    next.config.packSlug = pack.slug;
+    next.config.packTitle = pack.title;
+    next.config.packVersion = pack.version;
+    next.config.packBasis = pack.basis;
+    next.config.isCustomPack = true;
+
+    const currentMode = next.config.mode;
+    if (pack.modeType === "slot_blueprint") {
+      if (currentMode !== "briefcase" && currentMode !== "budget") {
+        next.config.mode = pack.compatibleModes.includes("briefcase") ? "briefcase" : "budget";
+      } else if (
+        currentMode === "briefcase" && !pack.compatibleModes.includes("briefcase")
+      ) {
+        next.config.mode = "budget";
+      } else if (
+        currentMode === "budget" && !pack.compatibleModes.includes("budget")
+      ) {
+        next.config.mode = "briefcase";
+      }
+      if (next.config.budgetLimit === undefined) {
+        next.config.budgetLimit = pack.defaultBudget;
+      }
+    } else {
+      const modeToCompat: Record<string, string> = {
+        keep_cut: "keep_cut",
+        attack_defend: "attack_defend",
+        auction: "auction",
+        top_5: "blind_top",
+        top_10: "blind_top",
+        tier_list_classic: "blind_tier",
+        tier_list_capped: "blind_tier",
+      };
+      const requiredCompat = modeToCompat[currentMode];
+      if (requiredCompat === undefined || !(pack.compatibleModes as readonly string[]).includes(requiredCompat)) {
+        const first = pack.compatibleModes[0];
+        next.config.mode =
+          first === "auction"
+            ? "auction"
+            : first === "attack_defend"
+              ? "attack_defend"
+              : first === "blind_top"
+                ? "top_5"
+                : first === "blind_tier"
+                  ? "tier_list_classic"
+                  : "keep_cut";
+      }
+    }
+
     return finishResult(next);
   }
 
@@ -1510,6 +1583,7 @@ export function roomReduce(
 
   if (next.emptyDeleteAt !== null && now >= next.emptyDeleteAt) {
     next.deleted = true;
+    next.customPack = null;
     next.emptyDeleteAt = null;
     next.phaseEndsAt = null;
     next.hostMigrateAt = null;
