@@ -96,6 +96,7 @@ function makeBaseState(phase: RoomState["phase"]): RoomState {
     pendingForced: {},
     roundHistory: [],
     votes: {},
+    results: null,
     phaseEndsAt: 50_000,
     hostMigrateAt: null,
     emptyDeleteAt: null,
@@ -212,9 +213,14 @@ describe("buildRoomView leak protection", () => {
     const pattern: ReadonlyArray<"keep" | "cut"> = [
       "keep", "cut", "keep", "cut", "keep", "cut", "keep", "cut", "keep", "cut",
     ];
-    const resultsState: RoomState = {
+    const baseResultsState: RoomState = {
       ...advancePlayerState(makeBaseState("results"), pattern),
       votes: { p1: "p2", p2: "p1", spec1: "p2" },
+    };
+    const savedResults = buildRoomResults(baseResultsState);
+    const resultsState: RoomState = {
+      ...baseResultsState,
+      results: savedResults,
     };
 
     const view = buildRoomView(resultsState, "p1");
@@ -227,6 +233,19 @@ describe("buildRoomView leak protection", () => {
       expect(view.results.method).toBe("vote");
       expect(view.results.winnerIds).toEqual(["p2"]);
       expect(view.results.isTie).toBe(false);
+    }
+
+    // Even if p2 is marked leftMidGame afterward, view reads the saved copy unchanged.
+    const afterWinnerLeaves: RoomState = {
+      ...resultsState,
+      participants: {
+        ...resultsState.participants,
+        p2: { ...resultsState.participants["p2"]!, leftMidGame: true }, // fixture has p2
+      },
+    };
+    const postLeaveView = buildRoomView(afterWinnerLeaves, "p1");
+    if (postLeaveView.phase === "results") {
+      expect(postLeaveView.results).toEqual(savedResults);
     }
   });
 

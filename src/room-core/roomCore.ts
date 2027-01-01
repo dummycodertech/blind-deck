@@ -22,7 +22,7 @@ import {
   type RoomReduceResult,
   type RoomState,
 } from "./types.ts";
-import { getEligibleVoterIds } from "./view.ts";
+import { buildRoomResults, getEligibleVoterIds } from "./view.ts";
 
 // >>> HELPERS
 function cloneState(state: RoomState): RoomState {
@@ -263,13 +263,18 @@ function enterCollecting(state: RoomState, now: number): void {
       : now + state.config.turnTimerSec * 1_000;
 }
 
+function enterResults(state: RoomState): void {
+  state.phase = "results";
+  state.phaseEndsAt = null;
+  state.results = buildRoomResults(state);
+}
+
 function advanceFromShowdown(state: RoomState, now: number): void {
   const activeIds = getActivePlayerIds(state);
   const voterIds = getEligibleVoterIds(state);
 
   if (activeIds.length <= 1 || voterIds.length < 3) {
-    state.phase = "results";
-    state.phaseEndsAt = null;
+    enterResults(state);
     return;
   }
 
@@ -321,6 +326,7 @@ export function createRoomState(params: {
     pendingForced: {},
     roundHistory: [],
     votes: {},
+    results: null,
     phaseEndsAt: null,
     hostMigrateAt: null,
     emptyDeleteAt: params.now + EMPTY_ROOM_DELETE_MS,
@@ -529,18 +535,15 @@ export function roomReduce(
     if (isActiveGamePhase(next.phase)) {
       const activeIds = getActivePlayerIds(next);
       if (activeIds.length <= 1) {
-        next.phase = "results";
-        next.phaseEndsAt = null;
+        enterResults(next);
       } else if (next.phase === "collecting" && allActivePlayersLocked(next)) {
         commitTurnAndEnterReveal(next, now);
       } else if (next.phase === "voting") {
         const eligibleVoterIds = getEligibleVoterIds(next);
         if (eligibleVoterIds.length < 3) {
-          next.phase = "results";
-          next.phaseEndsAt = null;
+          enterResults(next);
         } else if (eligibleVoterIds.every((id) => next.votes[id] !== undefined)) {
-          next.phase = "results";
-          next.phaseEndsAt = null;
+          enterResults(next);
         }
       }
     }
@@ -624,6 +627,7 @@ export function roomReduce(
     next.pendingForced = {};
     next.roundHistory = [];
     next.votes = {};
+    next.results = null;
     next.playerStates = {};
 
     const engineConfig = {
@@ -750,8 +754,7 @@ export function roomReduce(
     next.votes[event.playerId] = event.targetPlayerId;
 
     if (eligibleVoterIds.every((id) => next.votes[id] !== undefined)) {
-      next.phase = "results";
-      next.phaseEndsAt = null;
+      enterResults(next);
     }
 
     return finishResult(next);
@@ -806,6 +809,7 @@ export function roomReduce(
     next.pendingForced = {};
     next.roundHistory = [];
     next.votes = {};
+    next.results = null;
     next.phaseEndsAt = null;
     next.paused = false;
     next.pausedAt = null;
@@ -892,8 +896,7 @@ export function roomReduce(
     } else if (next.phase === "showdown") {
       advanceFromShowdown(next, now);
     } else if (next.phase === "voting") {
-      next.phase = "results";
-      next.phaseEndsAt = null;
+      enterResults(next);
     }
   }
 

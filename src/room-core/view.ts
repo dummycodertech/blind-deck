@@ -369,6 +369,6 @@ export function buildRoomView(state: RoomState, viewerId: string): RoomView {
   return {
     ...base,
     phase: "results",
-    results: buildRoomResults(state),
+    results: state.results ?? buildRoomResults(state),
   };
 }

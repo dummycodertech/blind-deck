@@ -106,6 +106,7 @@ export interface RoomState {
   pendingForced: Record<string, boolean>;
   roundHistory: RoomRoundEntry[];
   votes: Record<string, string>;
+  results: RoomResults | null;
   phaseEndsAt: number | null;
   hostMigrateAt: number | null;
   emptyDeleteAt: number | null;

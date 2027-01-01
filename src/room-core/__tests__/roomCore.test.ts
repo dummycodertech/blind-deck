@@ -881,6 +881,53 @@ describe("RoomCore disconnect, pause, reconnect, and host migration", () => {
     expect(rematched.participants["s1"]?.ready).toBe(false);
     expect(rematched.participants["s2"]?.role).toBe("spectator");
   });
+
+  it("preserves saved results when the winner leaves during results, and clears results on rematch", () => {
+    let { state, startAt } = startWithPlayers(["p1", "p2", "p3"], 0);
+    let now = startAt;
+
+    for (let turn = 0; turn < 10; turn += 1) {
+      if (state.phase === "collecting") {
+        now += 20_000;
+        state = roomReduce(state, { type: "alarm" }, now).state;
+      }
+      now += ROOM_REVEAL_MS;
+      state = roomReduce(state, { type: "alarm" }, now).state;
+    }
+
+    state = roomReduce(state, { type: "advance", playerId: "p1" }, now + 10).state;
+    state = roomReduce(state, { type: "vote", playerId: "p1", targetPlayerId: "p2" }, now + 11).state;
+    state = roomReduce(state, { type: "vote", playerId: "p2", targetPlayerId: "p1" }, now + 12).state;
+    state = roomReduce(state, { type: "vote", playerId: "p3", targetPlayerId: "p2" }, now + 13).state;
+
+    expect(state.phase).toBe("results");
+    expect(state.results).not.toBeNull();
+    const savedSnapshot = JSON.parse(JSON.stringify(state.results));
+    expect(savedSnapshot.method).toBe("vote");
+    expect(savedSnapshot.winnerIds).toEqual(["p2"]);
+    expect(savedSnapshot.players.map((p: { name: string }) => p.name)).toEqual([
+      "Player1",
+      "Player2",
+      "Player3",
+    ]);
+
+    // Winner (p2) explicitly leaves during results.
+    const afterLeave = roomReduce(state, { type: "leave", playerId: "p2" }, now + 20).state;
+    expect(afterLeave.phase).toBe("results");
+    expect(afterLeave.results).toEqual(savedSnapshot);
+
+    const viewAfterLeave = buildRoomView(afterLeave, "p1");
+    expect(viewAfterLeave.phase).toBe("results");
+    if (viewAfterLeave.phase === "results") {
+      expect(viewAfterLeave.results).toEqual(savedSnapshot);
+    }
+
+    // Rematch clears saved results and removes the player who left.
+    const rematched = roomReduce(afterLeave, { type: "rematch", playerId: "p1" }, now + 30).state;
+    expect(rematched.phase).toBe("lobby");
+    expect(rematched.results).toBeNull();
+    expect(rematched.participants["p2"]).toBeUndefined();
+  });
 });
 
 // >>> FAST-CHECK PROPERTY TEST
@@ -912,6 +959,13 @@ describe("RoomCore fast-check invariants", () => {
       timer: fc.constantFrom(10 as const, 20 as const, 30 as const, null),
     });
 
+    const reachedCounts = {
+      collecting: 0,
+      showdown: 0,
+      voting: 0,
+      results: 0,
+    };
+
     fc.assert(
       fc.property(fc.array(stepArb, { minLength: 1, maxLength: 80 }), (steps) => {
         let now = 1_000;
@@ -920,6 +974,7 @@ describe("RoomCore fast-check invariants", () => {
         const knownTokens: Record<string, string> = {};
         const lastConnId: Record<string, string> = {};
         let newJoinCounter = 0;
+        const reachedThisRun = new Set<keyof typeof reachedCounts>();
 
         for (const step of steps) {
           if (state.deleted) {
@@ -1026,6 +1081,15 @@ describe("RoomCore fast-check invariants", () => {
             continue;
           }
 
+          if (
+            state.phase === "collecting" ||
+            state.phase === "showdown" ||
+            state.phase === "voting" ||
+            state.phase === "results"
+          ) {
+            reachedThisRun.add(state.phase);
+          }
+
           // Invariant 1: alarmAt always equals computeAlarmAt(state).
           expect(result.alarmAt).toBe(computeAlarmAt(state));
 
@@ -1070,8 +1134,201 @@ describe("RoomCore fast-check invariants", () => {
             }
           }
         }
+
+        for (const phase of reachedThisRun) {
+          reachedCounts[phase] += 1;
+        }
       }),
       { numRuns: 300 },
     );
+
+    console.log("fast-check lobby-start phase reach (out of 300):", JSON.stringify(reachedCounts));
   });
+
+  it("reaches collecting, showdown, voting, and results frequently when starting from a started game", () => {
+    const ROOM_SEED = "PROPSTARTED9";
+    const actorIds = ["p1", "p2", "p3", "s1"] as const;
+    const stepArb = fc.record({
+      kind: fc.oneof(
+        { weight: 10, arbitrary: fc.constant("action" as const) },
+        { weight: 14, arbitrary: fc.constant("alarm_exact" as const) },
+        { weight: 5, arbitrary: fc.constant("vote" as const) },
+        { weight: 4, arbitrary: fc.constant("advance" as const) },
+        { weight: 2, arbitrary: fc.constant("disconnect" as const) },
+        { weight: 3, arbitrary: fc.constant("rejoin" as const) },
+        { weight: 1, arbitrary: fc.constant("leave" as const) },
+        { weight: 2, arbitrary: fc.constant("alarm_short" as const) },
+        { weight: 2, arbitrary: fc.constant("rematch" as const) },
+      ),
+      actorIdx: fc.integer({ min: 0, max: actorIds.length - 1 }),
+      targetIdx: fc.integer({ min: 0, max: actorIds.length - 1 }),
+      bucket: fc.constantFrom("keep" as const, "cut" as const),
+      dt: fc.integer({ min: 0, max: 15_000 }),
+      staleClose: fc.boolean(),
+    });
+
+    const reachedCounts = {
+      collecting: 0,
+      showdown: 0,
+      voting: 0,
+      results: 0,
+    };
+
+    fc.assert(
+      fc.property(fc.array(stepArb, { minLength: 50, maxLength: 140 }), (steps) => {
+        const started = startWithPlayers(["p1", "p2", "p3"], 0, 20);
+        let state: RoomState = {
+          ...started.state,
+          seed: ROOM_SEED,
+        };
+        let now = started.startAt;
+        // Join a spectator right at the start so voting has 4 eligible voters.
+        state = joinPlayer(state, "s1", "Spec", now + 1).state;
+        const connSeq: Record<string, number> = { p1: 1, p2: 1, p3: 1, s1: 1 };
+        const knownTokens: Record<string, string> = {
+          p1: "tok-p1",
+          p2: "tok-p2",
+          p3: "tok-p3",
+          s1: "tok-s1",
+        };
+        const lastConnId: Record<string, string> = {
+          p1: "conn-p1",
+          p2: "conn-p2",
+          p3: "conn-p3",
+          s1: "conn-s1",
+        };
+        const reachedThisRun = new Set<keyof typeof reachedCounts>(["collecting"]);
+
+        for (const step of steps) {
+          if (state.deleted) break;
+          const actor = actorIds[step.actorIdx]!; // bounded by arbitrary
+          const target = actorIds[step.targetIdx]!; // bounded by arbitrary
+
+          if (step.kind === "alarm_exact") {
+            const alarmAt = computeAlarmAt(state);
+            now = alarmAt !== null ? alarmAt : now + step.dt;
+          } else {
+            now += step.dt;
+          }
+
+          let result: RoomReduceResult;
+          switch (step.kind) {
+            case "action":
+              result = roomReduce(
+                state,
+                {
+                  type: "action",
+                  playerId: actor,
+                  turn: state.turn,
+                  action: { type: "place", bucket: step.bucket },
+                },
+                now,
+              );
+              break;
+            case "alarm_exact":
+            case "alarm_short":
+              result = roomReduce(state, { type: "alarm" }, now);
+              break;
+            case "advance":
+              result = roomReduce(state, { type: "advance", playerId: actor }, now);
+              break;
+            case "vote":
+              result = roomReduce(
+                state,
+                { type: "vote", playerId: actor, targetPlayerId: target },
+                now,
+              );
+              break;
+            case "disconnect": {
+              const cid = step.staleClose ? "stale-conn" : (lastConnId[actor] ?? "missing");
+              result = roomReduce(state, { type: "disconnect", playerId: actor, connectionId: cid }, now);
+              break;
+            }
+            case "rejoin": {
+              const cid = `conn-${actor}-${(connSeq[actor] = (connSeq[actor] ?? 0) + 1)}`;
+              const tok = knownTokens[actor]!; // seeded above
+              result = roomReduce(
+                state,
+                { type: "join", playerId: actor, connectionId: cid, rejoinToken: tok, newRejoinToken: `fresh-${cid}` },
+                now,
+              );
+              if (result.outbox[0]?.type === "welcome") {
+                lastConnId[result.outbox[0].playerId] = result.outbox[0].connectionId;
+              }
+              break;
+            }
+            case "leave":
+              result = roomReduce(state, { type: "leave", playerId: actor }, now);
+              break;
+            case "rematch":
+              result = roomReduce(state, { type: "rematch", playerId: actor }, now);
+              break;
+          }
+
+          state = result.state;
+          if (state.deleted) {
+            expect(result.alarmAt).toBeNull();
+            continue;
+          }
+
+          if (
+            state.phase === "collecting" ||
+            state.phase === "showdown" ||
+            state.phase === "voting" ||
+            state.phase === "results"
+          ) {
+            reachedThisRun.add(state.phase);
+          }
+
+          expect(result.alarmAt).toBe(computeAlarmAt(state));
+
+          const isActive =
+            state.phase === "countdown" ||
+            state.phase === "collecting" ||
+            state.phase === "reveal" ||
+            state.phase === "showdown" ||
+            state.phase === "voting";
+          if (isActive && !state.paused) {
+            const timerDisabled = state.phase === "collecting" && state.config.turnTimerSec === null;
+            if (!timerDisabled) {
+              expect(state.phaseEndsAt).not.toBeNull();
+              expect(result.alarmAt).not.toBeNull();
+            }
+          }
+
+          for (const viewerId of actorIds) {
+            const view = buildRoomView(state, viewerId);
+            const serialized = JSON.stringify(view);
+            if (view.phase !== "results") {
+              expect(serialized).not.toContain(ROOM_SEED);
+            }
+            for (const tok of Object.values(knownTokens)) {
+              expect(serialized).not.toContain(tok);
+            }
+            for (const cid of Object.values(lastConnId)) {
+              expect(serialized).not.toContain(cid);
+            }
+            if (view.phase === "collecting") {
+              expect(serialized).not.toContain('"tier"');
+              expect(serialized).not.toContain('"sabotage"');
+              for (const entry of view.players) {
+                expect(Object.keys(entry)).not.toContain("choice");
+                expect(Object.keys(entry)).not.toContain("bucket");
+              }
+            }
+          }
+        }
+
+        for (const phase of reachedThisRun) {
+          reachedCounts[phase] += 1;
+        }
+      }),
+      { numRuns: 300 },
+    );
+
+    console.log("fast-check started-game phase reach (out of 300):", JSON.stringify(reachedCounts));
+    expect(reachedCounts.showdown).toBeGreaterThanOrEqual(60);
+    expect(reachedCounts.voting).toBeGreaterThanOrEqual(60);
+    expect(reachedCounts.results).toBeGreaterThanOrEqual(60);
+  }, 30_000);
 });
