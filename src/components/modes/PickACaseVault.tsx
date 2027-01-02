@@ -159,7 +159,7 @@ export function PickACaseVault({
               ? "Tap one metallic briefcase to open"
               : swapModeArmed
                 ? "PICK YOUR FINAL CASE — NO GOING BACK!"
-                : `Case ${String(openedCase.caseNumber).padStart(2, "0")} open — Lock it in, or risk 1 blind swap`}
+                : `Case ${openedCase.caseNumber} open — Lock it in, or risk 1 blind swap`}
       </div>
 
       {/* >>> MAIN STAGE: 6-BRIEFCASE VAULT GRID */}

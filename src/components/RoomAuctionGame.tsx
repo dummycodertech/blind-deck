@@ -101,8 +101,8 @@ export function RoomAuctionGame({
                 size="lg"
               />
               <div className="min-w-0 flex-1">
-                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#6E685F]">
-                  LOT #{String(view.turn + 1).padStart(2, "0")}
+                <span className="text-xs font-medium text-[#6E685F]">
+                  Lot {view.turn + 1}
                 </span>
                 <h2 className="font-display text-2xl font-extrabold leading-tight">
                   {view.item.name}

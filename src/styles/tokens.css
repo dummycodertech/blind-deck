@@ -32,19 +32,20 @@
   --tier-d: #43c5e0;
   --tier-f: #8b7bff;
 
-  /* Font stacks */
+  /* Font stacks (strictly two fonts: Bricolage Grotesque + DM Sans) */
   --font-display-stack: "Bricolage Grotesque", sans-serif;
   --font-ui-stack: "DM Sans", sans-serif;
-  --font-mono-stack: "JetBrains Mono", monospace;
+  --font-mono-stack: "DM Sans", sans-serif;
 }
 
-/* >>> STUDIO CANVAS TEXTURE */
+/* >>> STUDIO CANVAS SURFACE (MATTE, NO DOT GRID) */
 .studio-canvas {
-  background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -6%, rgba(244, 239, 230, 0.045), transparent 72%),
-    radial-gradient(rgba(244, 239, 230, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 24px 24px;
+  background-color: #141210;
+  background-image: radial-gradient(
+    ellipse 90% 55% at 50% -10%,
+    rgba(244, 239, 230, 0.035),
+    transparent 70%
+  );
 }
 
 /* >>> TACTILE PRESSABLE KEYCAP */

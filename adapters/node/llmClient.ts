@@ -11,6 +11,7 @@ export const AI_PACK_SYSTEM_PROMPT = [
   "- Use only neutral factual tags (e.g., 'Keeper', 'Captain', 'Action', 'Gadget'), max 2 per item. NEVER use judgment or spoiler tags like trap, cursed, bad, good, legend, goat, meme, joke, disaster, trash, fraud, op, weak, useless, liability, safe, risk, best, worst, tier 1, tier 5, s-tier, f-tier, dud, bait, or comedy.",
   "- No hateful or sexual content. No private individuals. No invented statistics or made-up facts.",
   "- Keep subtitles for real people neutral (role/era only).",
+  "- Write short, varied, conversational blurbs the way a friend would describe something out loud. Vary sentence structure; never repeat an '[Adjective] [noun] [verb]-ing [object]' template.",
   "- Use basis: 'taste' unless the topic explicitly asks for objective power scores; omit powerScore on taste packs.",
   "- No emojis anywhere.",
   "Schema requirements:",

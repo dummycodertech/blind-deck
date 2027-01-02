@@ -1242,7 +1242,7 @@ export function HomeView({
         </section>
 
         <footer className="mt-10 border-t border-[var(--border-subtle)] pt-4 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-          Blind Deck — Commit blind. No undo.
+          Blind Deck — Draft blind. Live with it.
         </footer>
       </div>
 

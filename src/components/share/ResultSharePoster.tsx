@@ -555,9 +555,9 @@ export function ResultSharePoster({
 
         <PosterBody model={model} packId={packId} compact={!isStory} />
 
-        <footer className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#A8A095]">
-          <span className="text-[#F5F0E6]">BLIND DECK</span>
-          <span className="font-tabular text-[#F5C438]">SEED #{seed}</span>
+        <footer className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 text-[10px] font-medium text-[#A8A095]">
+          <span className="text-[#F5F0E6]">Blind Deck</span>
+          <span>Play blind</span>
         </footer>
       </div>
 

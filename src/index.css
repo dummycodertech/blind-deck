@@ -1,14 +1,12 @@
 @import "@fontsource/bricolage-grotesque/600.css";
 @import "@fontsource/bricolage-grotesque/700.css";
 @import "@fontsource/bricolage-grotesque/800.css";
-@import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/jetbrains-mono/700.css";
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
 /* >>> THEME TOKENS */
 @theme {
-  --color-canvas: #121110;
+  --color-canvas: #141210;
   --color-surface: #1b1917;
   --color-surface-2: #24211e;
   --color-card: #f5f0e6;
@@ -25,7 +23,7 @@
 
   --font-display: "Bricolage Grotesque", sans-serif;
   --font-sans: "DM Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-mono: "DM Sans", sans-serif;
 }
 
 /* >>> BASE STYLES */
@@ -39,11 +37,12 @@
   }
 
   body {
-    background-color: var(--bg-canvas);
-    background-image:
-      radial-gradient(ellipse 80% 48% at 50% -6%, rgba(244, 239, 230, 0.045), transparent 72%),
-      radial-gradient(rgba(244, 239, 230, 0.05) 1px, transparent 1px);
-    background-size: 100% 100%, 24px 24px;
+    background-color: #141210;
+    background-image: radial-gradient(
+      ellipse 90% 55% at 50% -10%,
+      rgba(244, 239, 230, 0.035),
+      transparent 70%
+    );
     background-attachment: fixed;
   }
 
@@ -62,6 +61,10 @@
 /* >>> UTILITIES */
 .font-tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.font-code-raw {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .backface-hidden {

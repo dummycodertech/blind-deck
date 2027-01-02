@@ -6,6 +6,7 @@ import type {
 import { TIER_LIST_COLORS, type TierLetter } from "../../styles/palette.ts";
 import { ActiveDrawDock } from "../ui/ActiveDrawDock.tsx";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
+import { HeroGameCard } from "../ui/HeroGameCard.tsx";
 
 // >>> TYPES
 export interface TierListBoardProps {
@@ -38,7 +39,7 @@ function DesktopDrawStage({
   item,
   currentIndex,
   totalItems,
-  isCapped,
+  isCapped: _isCapped,
   disabled,
   lockedMessage,
 }: {
@@ -52,15 +53,14 @@ function DesktopDrawStage({
 }) {
   const remaining = Math.max(0, totalItems - currentIndex - 1);
   const stackLayers = Math.min(remaining, 3);
-  const accent = isCapped ? "#FF5D5D" : "#FF9A3D";
 
   return (
-    <aside className="hidden lg:flex lg:w-[340px] lg:shrink-0 lg:flex-col lg:justify-between lg:gap-4">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-          <span>{lockedMessage !== null ? "Locked In" : "Now Drawing"}</span>
-          <span className="font-tabular text-[var(--ink-secondary)]">
-            {remaining} left in deck
+    <aside className="hidden lg:flex lg:w-[360px] lg:shrink-0 lg:flex-col lg:justify-center lg:gap-4">
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-center justify-between text-xs font-medium text-[#A8A095]">
+          <span>{lockedMessage !== null ? "Locked in" : `Card ${currentIndex + 1} of ${totalItems}`}</span>
+          <span className="font-tabular">
+            {remaining} left
           </span>
         </div>
 
@@ -69,104 +69,50 @@ function DesktopDrawStage({
           {stackLayers >= 3 && (
             <div
               aria-hidden="true"
-              className="absolute inset-x-3 bottom-0 top-4 rounded-2xl border border-white/10 bg-[#1B1917]"
+              className="absolute inset-x-3 bottom-0 top-4 rounded-[22px] border border-white/10 bg-[#1B1917]"
               style={{ transform: "rotate(2.2deg)" }}
             />
           )}
           {stackLayers >= 2 && (
             <div
               aria-hidden="true"
-              className="absolute inset-x-2 bottom-1 top-3 rounded-2xl border border-white/12 bg-[#211E1B]"
+              className="absolute inset-x-2 bottom-1 top-3 rounded-[22px] border border-white/12 bg-[#211E1B]"
               style={{ transform: "rotate(-1.4deg)" }}
             />
           )}
           {stackLayers >= 1 && (
             <div
               aria-hidden="true"
-              className="absolute inset-x-1 bottom-2 top-2 rounded-2xl border border-white/14 bg-[#2A2622]"
+              className="absolute inset-x-1 bottom-2 top-2 rounded-[22px] border border-white/14 bg-[#2A2622]"
               style={{ transform: "rotate(0.8deg)" }}
             />
           )}
 
           {item !== null ? (
-            <div
-              key={`${currentIndex}-${item.id}`}
-              className={`card-paper card-deal-in relative flex min-h-[296px] flex-col justify-between overflow-hidden rounded-2xl p-5 ${
-                disabled ? "opacity-75" : ""
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1.5"
-                style={{ backgroundColor: accent }}
+            <div className={disabled ? "opacity-75" : ""}>
+              <HeroGameCard
+                key={`${currentIndex}-${item.id}`}
+                cardId={item.id}
+                name={item.name}
+                subtitle={item.subtitle}
+                tags={item.tags}
+                packId={packId}
+                image={item.image}
+                variant="hero"
+                className="max-w-[360px]"
+                topRightSlot={
+                  <span className="font-tabular text-xs font-medium opacity-70">
+                    {currentIndex + 1} of {totalItems}
+                  </span>
+                }
               />
-
-              <div className="mt-1 flex items-start justify-between gap-3">
-                <EntityBadge
-                  name={item.name}
-                  packId={packId}
-                  tags={item.tags}
-                  image={item.image}
-                  accentColor={accent}
-                  size="lg"
-                />
-                <span className="font-tabular rounded-lg bg-[#161412] px-2.5 py-1 font-mono text-xs font-bold text-[#F5F0E6]">
-                  {String(currentIndex + 1).padStart(2, "0")} / {String(totalItems).padStart(2, "0")}
-                </span>
-              </div>
-
-              <div className="my-auto py-4">
-                <h2 className="font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-[#161412]">
-                  {item.name}
-                </h2>
-                {item.subtitle !== undefined && item.subtitle.length > 0 && (
-                  <p className="mt-2 font-sans text-sm font-medium leading-snug text-[#5A544C]">
-                    {item.subtitle}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#161412]/12 pt-3">
-                <div className="flex flex-wrap gap-1.5">
-                  {item.tags.slice(0, 2).map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md bg-[#161412]/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#161412]"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#6E685F]">
-                  No Undo
-                </span>
-              </div>
             </div>
           ) : (
-            <div className="flex min-h-[296px] items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono text-xs uppercase text-[var(--ink-secondary)]">
+            <div className="flex min-h-[380px] items-center justify-center rounded-[22px] bg-white/[0.03] text-sm text-[#A8A095]">
               Waiting for reveal...
             </div>
           )}
         </div>
-      </div>
-
-      {/* Keyboard shortcut legend */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
-        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-          Keyboard Shortcuts
-        </div>
-        <p className="mt-1.5 font-sans text-xs text-[var(--ink-secondary)]">
-          Press{" "}
-          {(["S", "A", "B", "C", "D", "F"] as const).map((k) => (
-            <kbd
-              key={k}
-              className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-white/15 bg-[var(--bg-surface-2)] px-1 font-mono text-[10px] font-bold text-[var(--ink-primary)]"
-            >
-              {k}
-            </kbd>
-          ))}{" "}
-          to lock straight into a row.
-        </p>
       </div>
     </aside>
   );

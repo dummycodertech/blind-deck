@@ -24,8 +24,30 @@ export interface GameTopBarProps {
   progressLabel?: string | undefined;
 }
 
-function pad2(n: number): string {
-  return String(Math.max(0, n)).padStart(2, "0");
+function getShortcutHints(modeLabel: string): readonly string[] {
+  const lower = modeLabel.toLowerCase();
+  if (lower.includes("keep") || lower.includes("cut")) {
+    return ["← or X: Cut", "→ or K: Keep"];
+  }
+  if (lower.includes("attack") || lower.includes("defend")) {
+    return ["← or A: Defend", "→ or D: Attack"];
+  }
+  if (lower.includes("tier")) {
+    return ["S, A, B, C, D, F: Place in tier"];
+  }
+  if (lower.includes("top")) {
+    return ["1–9, 0: Lock slot"];
+  }
+  if (lower.includes("auction")) {
+    return ["Click + / − to adjust bid"];
+  }
+  return ["Click or tap to play"];
+}
+
+function toSentenceLabel(label: string): string {
+  const trimmed = label.trim();
+  if (trimmed.length === 0) return "Card";
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
 }
 
 // >>> COMPONENT
@@ -35,18 +57,19 @@ export function GameTopBar({
   packTitle,
   currentIndex,
   totalCount,
-  exitLabel = "EXIT",
+  exitLabel = "Exit",
   confirmExit = false,
   onExit,
   roomLockedCount,
   roomTotalPlayers,
   roomDots,
   secondsLeft = null,
-  progressLabel = "CARD",
+  progressLabel = "Card",
 }: GameTopBarProps) {
   const soundEnabled = useGameStore((s) => s.soundEnabled);
   const toggleSound = useGameStore((s) => s.toggleSound);
   const [armed, setArmed] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
   useEffect(() => {
     if (!armed) return;
@@ -68,27 +91,29 @@ export function GameTopBar({
     roomLockedCount !== undefined &&
     roomTotalPlayers !== undefined &&
     roomTotalPlayers > 0;
-  const maxSegments = Math.min(Math.max(totalCount, 1), 15);
+  const displayProgressLabel = toSentenceLabel(progressLabel);
+  const shortcuts = getShortcutHints(modeLabel);
+  const soundLabel = soundEnabled ? "Mute sound effects" : "Unmute sound effects";
 
   return (
-    <header className="relative z-20 flex min-h-[56px] w-full shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-2.5 pb-1.5 pt-[calc(0.375rem+env(safe-area-inset-top,0px))] backdrop-blur-sm sm:px-4">
-      {/* Left: Tactile exit button */}
+    <header className="relative z-20 flex min-h-[56px] w-full shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#141210]/95 px-3 pb-1.5 pt-[calc(0.375rem+env(safe-area-inset-top,0px))] backdrop-blur-sm sm:px-5">
+      {/* Left: Quiet Exit button */}
       <button
         type="button"
         onClick={handleExitClick}
-        className={`btn-tactile-sm flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap ${
+        className={`flex h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
           armed
-            ? "bg-[var(--accent-cut)] text-white"
-            : "bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            ? "bg-[#EF4444] text-white"
+            : "text-[#A8A095] hover:bg-white/[0.05] hover:text-[#F5F0E6]"
         }`}
       >
         <svg
-          width="13"
-          height="13"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.6"
+          strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -96,61 +121,37 @@ export function GameTopBar({
           <line x1="19" y1="12" x2="5" y2="12" />
           <polyline points="12 19 5 12 12 5" />
         </svg>
-        <span>{armed ? "QUIT?" : exitLabel}</span>
+        <span>{armed ? "Quit?" : toSentenceLabel(exitLabel)}</span>
       </button>
 
-      {/* Center: Mode badge, pack name, segmented progress */}
-      <div className="flex min-w-0 flex-1 flex-col items-center justify-center overflow-hidden">
-        <div className="flex max-w-full items-center gap-1.5">
+      {/* Center: Mode name · Pack name + clean progress indicator */}
+      <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+        <div className="flex max-w-full items-center gap-1.5 text-xs sm:text-sm">
           <span
             aria-hidden="true"
             className="h-2 w-2 shrink-0 rounded-full"
             style={{ backgroundColor: modeColor }}
           />
-          <span className="truncate font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
+          <span className="truncate font-semibold text-[#F5F0E6]">
             {modeLabel}
           </span>
-          <span className="hidden text-[var(--ink-muted)] sm:inline">|</span>
-          <span className="hidden truncate font-sans text-xs font-semibold text-[var(--ink-secondary)] sm:inline">
+          <span className="hidden text-[#6E685F] sm:inline">·</span>
+          <span className="hidden truncate text-[#A8A095] sm:inline">
             {packTitle}
           </span>
         </div>
 
-        <div className="mt-0.5 flex items-center gap-2">
-          <span className="font-tabular whitespace-nowrap font-mono text-[10px] font-bold text-[var(--ink-secondary)]">
-            {progressLabel} {pad2(clampedCurrent)} / {pad2(totalCount)}
-            {secondsLeft !== null ? `  ${secondsLeft}s` : ""}
-          </span>
-          <div
-            aria-hidden="true"
-            className="hidden h-1.5 items-center gap-[2px] sm:flex"
-          >
-            {Array.from({ length: maxSegments }).map((_, i) => {
-              const filled = i < clampedCurrent - 1;
-              const current = i === clampedCurrent - 1;
-              return (
-                <span
-                  key={i}
-                  className="h-full w-2.5 rounded-[1px]"
-                  style={{
-                    backgroundColor: filled
-                      ? modeColor
-                      : current
-                        ? "#F5F0E6"
-                        : "rgba(244,239,230,0.14)",
-                  }}
-                />
-              );
-            })}
-          </div>
+        <div className="font-tabular whitespace-nowrap text-xs text-[#A8A095]">
+          {displayProgressLabel} {clampedCurrent} of {totalCount}
+          {secondsLeft !== null ? ` · ${secondsLeft}s` : ""}
         </div>
       </div>
 
-      {/* Right: Optional room progress pill + compact SFX toggle */}
-      <div className="flex shrink-0 items-center gap-1.5">
+      {/* Right: Optional room count + desktop ? shortcuts popover + icon-only speaker */}
+      <div className="relative flex shrink-0 items-center gap-1.5">
         {showRoomPill && (
           <div
-            className="hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 whitespace-nowrap sm:flex"
+            className="hidden h-8 shrink-0 items-center gap-1.5 rounded-lg bg-white/[0.04] px-2 text-xs text-[#F5F0E6] whitespace-nowrap sm:flex"
             aria-label={`${roomLockedCount} of ${roomTotalPlayers} players locked in`}
           >
             {roomDots !== undefined && roomDots.length <= 6 && (
@@ -158,7 +159,7 @@ export function GameTopBar({
                 {roomDots.map((dot) => (
                   <span
                     key={dot.playerId}
-                    className="h-2 w-2 rounded-full"
+                    className="h-1.5 w-1.5 rounded-full"
                     style={{
                       backgroundColor: !dot.connected
                         ? "#EF4444"
@@ -170,38 +171,76 @@ export function GameTopBar({
                 ))}
               </span>
             )}
-            <span className="font-tabular font-mono text-[10px] font-bold text-[var(--accent-gold)]">
+            <span className="font-tabular text-xs font-medium text-[#A8A095]">
               {roomLockedCount}/{roomTotalPlayers}
             </span>
           </div>
         )}
+
+        <button
+          type="button"
+          aria-expanded={showShortcuts}
+          aria-label="Keyboard shortcuts"
+          title="Keyboard shortcuts"
+          onClick={() => setShowShortcuts((open) => !open)}
+          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-[#A8A095] transition-colors hover:bg-white/[0.05] hover:text-[#F5F0E6] md:flex"
+        >
+          ?
+        </button>
+
+        {showShortcuts && (
+          <div
+            role="dialog"
+            aria-label="Keyboard shortcuts"
+            className="absolute right-0 top-11 z-40 w-56 rounded-xl border border-white/12 bg-[#1D1B18] p-3 text-left shadow-xl"
+          >
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#F5F0E6]">
+                Shortcuts
+              </span>
+              <button
+                type="button"
+                aria-label="Close shortcuts"
+                onClick={() => setShowShortcuts(false)}
+                className="text-xs text-[#A8A095] hover:text-[#F5F0E6]"
+              >
+                Close
+              </button>
+            </div>
+            <ul className="flex flex-col gap-1 text-xs text-[#A8A095]">
+              {shortcuts.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={toggleSound}
           aria-pressed={soundEnabled}
-          aria-label={soundEnabled ? "Sound effects on" : "Sound effects off"}
-          className={`btn-tactile-sm flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+          aria-label={soundLabel}
+          title={soundLabel}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
             soundEnabled
-              ? "bg-[var(--bg-surface-2)] text-[var(--accent-gold)]"
-              : "bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              ? "text-[#F5F0E6] hover:bg-white/[0.05]"
+              : "text-[#A8A095] hover:bg-white/[0.05] hover:text-[#F5F0E6]"
           }`}
         >
           <svg
-            width="15"
-            height="15"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.3"
+            strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
           >
             <path d="M11 5L6 9H2v6h4l5 4V5z" />
             {soundEnabled ? (
-              <>
-                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-              </>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
             ) : (
               <>
                 <line x1="22" y1="9" x2="16" y2="15" />

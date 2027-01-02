@@ -194,7 +194,7 @@ export function KeepCutDesk({
                 className="flex h-[78px] flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-[#161412] sm:h-[94px]"
               >
                 <span className="font-tabular font-mono text-[11px] font-bold text-[#6E685F]">
-                  {String(idx + 1).padStart(2, "0")}
+                  {idx + 1}
                 </span>
               </div>
             );
@@ -243,15 +243,11 @@ export function KeepCutDesk({
                 variant="hero"
                 className="max-w-[380px]"
                 topLeftSlot={
-                  <span className="font-tabular font-mono text-[10px] font-bold uppercase tracking-wider opacity-75">
-                    CARD {String(currentIndex + 1).padStart(2, "0")} / {String(totalItems).padStart(2, "0")}
+                  <span className="font-tabular text-xs font-medium opacity-70">
+                    Card {currentIndex + 1} of {totalItems}
                   </span>
                 }
-                topRightSlot={
-                  <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] opacity-65">
-                    No Undo
-                  </span>
-                }
+                topRightSlot={undefined}
               />
 
               {/* Angled ink rubber-stamp flash on lock */}
@@ -353,10 +349,6 @@ export function KeepCutDesk({
             </span>
           </button>
         </div>
-
-        <p className="hidden text-center font-mono text-[9px] uppercase tracking-wider text-[var(--ink-muted)] lg:block">
-          Keys: ArrowLeft / X = Cut  |  ArrowRight / K = Keep
-        </p>
       </main>
 
       {/* >>> BOTTOM ZONE: THE CUT GRAVEYARD (REGRET TRAY) */}

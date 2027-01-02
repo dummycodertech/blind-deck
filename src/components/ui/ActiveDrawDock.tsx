@@ -16,10 +16,6 @@ export interface ActiveDrawDockProps {
   statusLabel?: string | undefined;
 }
 
-function pad2(n: number): string {
-  return String(Math.max(0, n)).padStart(2, "0");
-}
-
 // >>> COMPONENT
 export function ActiveDrawDock({
   cardKey,
@@ -31,17 +27,16 @@ export function ActiveDrawDock({
   imageFit,
   currentIndex,
   totalCount,
-  statusLabel = "NOW DRAWING",
+  statusLabel,
 }: ActiveDrawDockProps) {
   const stableCardId = String(cardKey);
-  const topLeft = (
-    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] opacity-70">
-      {statusLabel}
-    </span>
-  );
+  const topLeft =
+    statusLabel !== undefined && statusLabel.length > 0 ? (
+      <span className="text-xs font-medium opacity-70">{statusLabel}</span>
+    ) : undefined;
   const topRight = (
-    <span className="font-tabular shrink-0 rounded-md bg-[#161412] px-2 py-0.5 font-mono text-[11px] font-bold text-[#F5F0E6]">
-      {pad2(currentIndex)} / {pad2(totalCount)}
+    <span className="font-tabular shrink-0 text-xs font-medium opacity-70">
+      {currentIndex} of {totalCount}
     </span>
   );
 

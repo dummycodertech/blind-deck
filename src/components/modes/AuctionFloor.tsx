@@ -169,7 +169,7 @@ export function AuctionFloor({
       ? `You lead at $${currentBid}`
       : `${highestBidderName ?? "Bidder"} leads at $${currentBid}`;
 
-  const displayLotNum = String(Math.min(lotIndex + 1, totalLots)).padStart(2, "0");
+  const displayLotNum = String(Math.min(lotIndex + 1, totalLots));
 
   return (
     <div
@@ -271,13 +271,13 @@ export function AuctionFloor({
             variant="hero"
             className="max-w-[380px]"
             topLeftSlot={
-              <span className="font-tabular rounded-md bg-[#F5C438] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#161412]">
-                LOT #{displayLotNum}
+              <span className="font-tabular rounded-md bg-[#F5C438] px-2 py-0.5 text-xs font-semibold text-[#161412]">
+                Lot {displayLotNum}
               </span>
             }
             topRightSlot={
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] opacity-80">
-                {bidding === "open" ? "Open Bidding" : "Sealed Envelope"}
+              <span className="text-xs font-medium opacity-75">
+                {bidding === "open" ? "Open bidding" : "Sealed bid"}
               </span>
             }
             footerSlot={
@@ -293,8 +293,8 @@ export function AuctionFloor({
                           {leaderHeadline}
                         </div>
                       </div>
-                      <div className="font-tabular shrink-0 font-mono text-3xl font-bold leading-none text-[#F5C438]">
-                        ${String(isOpeningBid ? 1 : currentBid).padStart(2, "0")}
+                      <div className="font-tabular shrink-0 text-3xl font-bold leading-none text-[#F5C438]">
+                        ${isOpeningBid ? 1 : currentBid}
                       </div>
                     </div>
                     {recentBids.length > 0 && (

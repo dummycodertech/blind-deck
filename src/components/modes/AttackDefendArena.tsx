@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { TwoBucketId, TwoBucketPublicItem } from "../../engine/types.ts";
 import { ActiveDrawDock } from "../ui/ActiveDrawDock.tsx";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
+import { HeroGameCard } from "../ui/HeroGameCard.tsx";
 
 // >>> TYPES
 export interface AttackDefendArenaProps {
@@ -111,7 +112,7 @@ function SquadSlot({
 }) {
   const isDefend = side === "defend";
   const accent = isDefend ? "#22C55E" : "#EF4444";
-  const numLabel = String(slotIdx + 1).padStart(2, "0");
+  const numLabel = String(slotIdx + 1);
 
   if (item !== null || isFilledPlaceholder) {
     return (
@@ -555,56 +556,28 @@ export function AttackDefendArena({
             )}
 
             {currentItem !== null ? (
-              <div
-                key={`${currentIndex}-${currentItem.id}`}
-                className={`card-paper card-deal-in relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-2xl p-4 ${
-                  disabled ? "opacity-75" : ""
-                }`}
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-1.5"
-                  style={{
-                    background: "linear-gradient(90deg, #22C55E 0%, #F5C438 50%, #EF4444 100%)",
-                  }}
+              <div className={disabled ? "opacity-75" : ""}>
+                <HeroGameCard
+                  key={`${currentIndex}-${currentItem.id}`}
+                  cardId={currentItem.id}
+                  name={currentItem.name}
+                  subtitle={currentItem.subtitle}
+                  tags={currentItem.tags}
+                  packId={packId}
+                  image={currentItem.image}
+                  variant="hero"
+                  className="mx-auto max-w-[360px]"
+                  topLeftSlot={
+                    <span className="font-tabular text-xs font-medium opacity-70">
+                      {currentIndex + 1} of {totalItems}
+                    </span>
+                  }
+                  topRightSlot={
+                    <span className="font-tabular text-xs opacity-60">
+                      {remaining} left
+                    </span>
+                  }
                 />
-                <div className="mt-1 flex items-start justify-between gap-2">
-                  <EntityBadge
-                    name={currentItem.name}
-                    packId={packId}
-                    tags={currentItem.tags}
-                    image={currentItem.image}
-                    size="lg"
-                  />
-                  <span className="font-tabular rounded-md bg-[#161412] px-2 py-0.5 font-mono text-[11px] font-bold text-[#F5F0E6]">
-                    {String(currentIndex + 1).padStart(2, "0")} / {String(totalItems).padStart(2, "0")}
-                  </span>
-                </div>
-                <div className="my-auto py-3">
-                  <h2 className="font-display text-2xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#161412]">
-                    {currentItem.name}
-                  </h2>
-                  {currentItem.subtitle !== undefined && currentItem.subtitle.length > 0 && (
-                    <p className="mt-1.5 font-sans text-sm font-medium leading-snug text-[#5A544C]">
-                      {currentItem.subtitle}
-                    </p>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#161412]/12 pt-2.5">
-                  <div className="flex flex-wrap gap-1">
-                    {currentItem.tags.slice(0, 2).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded bg-[#161412]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#161412]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#6E685F]">
-                    {remaining} left
-                  </span>
-                </div>
               </div>
             ) : (
               <div className="flex min-h-[250px] items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-mono text-xs uppercase text-[var(--ink-secondary)]">
@@ -667,10 +640,6 @@ export function AttackDefendArena({
               <SquadPips filled={capacity - attackCount} capacity={capacity} color="#FFFFFF" />
             </button>
           </div>
-
-          <p className="text-center font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-            Keys: ArrowLeft / A = Defend  |  ArrowRight / D = Attack
-          </p>
         </div>
 
         {/* Right Wing: Coming For You */}
