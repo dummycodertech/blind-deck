@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { BlackDeckHero } from "./BlackDeckHero.tsx";
 import { getAllSearchableManifests } from "../data/packs/loader.ts";
 import { loadSavedCustomPacks } from "../lib/customPackStorage.ts";
 import { getModeDef, type GameModeKey } from "../lib/modes.ts";
@@ -727,6 +728,10 @@ export function HomeView({
   const [packSearchQuery, setPackSearchQuery] = useState("");
   const [commandOpen, setCommandOpen] = useState(false);
   const [launchState, setLaunchState] = useState<LaunchState | null>(null);
+  const [introFinished, setIntroFinished] = useState(false);
+  const handleIntroComplete = useCallback(() => {
+    setIntroFinished(true);
+  }, []);
 
   const savedCustomPacks = useMemo(() => loadSavedCustomPacks(), []);
   const searchableManifests = useMemo(() => getAllSearchableManifests(), []);
@@ -857,9 +862,17 @@ export function HomeView({
   const totalBuiltInPacks = packs.length > 0 ? packs.length : searchableManifests.length;
 
   return (
-    <div className="min-h-dvh w-full">
+    <div className="min-h-dvh w-full bg-[#040606]">
+      {/* >>> FULL-BLEED VIDEO HERO */}
+      <BlackDeckHero onIntroComplete={handleIntroComplete} />
+
       {/* >>> QUIET EDITORIAL NAVBAR */}
-      <header className="sticky top-0 z-30 h-[60px] w-full border-b border-[rgba(244,239,230,0.07)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
+      <header
+        aria-hidden={!introFinished}
+        className={`fixed top-0 left-0 right-0 z-30 h-[60px] w-full border-b border-[rgba(244,239,230,0.07)] bg-[var(--bg-canvas)]/92 backdrop-blur-md transition-opacity duration-[600ms] ease-out ${
+          introFinished ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
         <div className="mx-auto flex h-full w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <BlindDeckLogo />
           <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-5">

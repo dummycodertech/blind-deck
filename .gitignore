@@ -31,3 +31,9 @@ desktop.ini
 scripts/.catalog-export.json
 scripts/image-audit.html
 scripts/.missing-images.json
+
+# >>> HERO QA REFERENCES (DO NOT SHIP)
+reference/
+ANTIGRAVITY_PROMPT.md
+black-deck-hero-pack.zip
+blind-deck-hero-pack.zip
