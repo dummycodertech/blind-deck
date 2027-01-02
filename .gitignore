@@ -31,6 +31,7 @@ desktop.ini
 scripts/.catalog-export.json
 scripts/image-audit.html
 scripts/.missing-images.json
+scripts/missing-images-report.txt
 
 # >>> HERO QA REFERENCES (DO NOT SHIP)
 reference/

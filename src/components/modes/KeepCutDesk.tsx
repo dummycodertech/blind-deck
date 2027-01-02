@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { TwoBucketId, TwoBucketPublicItem } from "../../engine/types.ts";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
+import { HeroGameCard } from "../ui/HeroGameCard.tsx";
 
 // >>> TYPES
 export interface KeepCutDeskProps {
@@ -230,79 +231,34 @@ export function KeepCutDesk({
           {currentItem !== null ? (
             <div
               key={`${currentIndex}-${currentItem.id}`}
-              className="card-deal-in relative flex h-[218px] w-full flex-col overflow-hidden rounded-2xl border border-white/18 bg-[#F4EFE6] text-[#161412] shadow-[0_7px_0_#090807] sm:h-[268px]"
+              className="relative flex w-full justify-center"
             >
-              {/* Top 4px pack accent ribbon */}
-              <div
-                aria-hidden="true"
-                className="h-1 w-full shrink-0"
-                style={{ background: "linear-gradient(90deg, #FF5A1F 0%, #F5C438 100%)" }}
-              />
-
-              {/* Upper crest window (~46% of card height) */}
-              <div
-                className="relative flex flex-[0.95] flex-col justify-between overflow-hidden px-3.5 py-2.5 text-[#F5F0E6]"
-                style={{
-                  backgroundColor: "#1B1917",
-                  backgroundImage:
-                    "radial-gradient(circle at 50% 55%, rgba(245, 196, 56, 0.14), transparent 65%), repeating-linear-gradient(-45deg, rgba(244,239,230,0.03) 0px, rgba(244,239,230,0.03) 6px, transparent 6px, transparent 14px)",
-                }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-tabular rounded bg-black/40 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#F5C438]">
+              <HeroGameCard
+                cardId={currentItem.id}
+                name={currentItem.name}
+                subtitle={currentItem.subtitle}
+                tags={currentItem.tags}
+                packId={packId}
+                image={currentItem.image}
+                variant="hero"
+                className="max-w-[380px]"
+                topLeftSlot={
+                  <span className="font-tabular font-mono text-[10px] font-bold uppercase tracking-wider opacity-75">
                     CARD {String(currentIndex + 1).padStart(2, "0")} / {String(totalItems).padStart(2, "0")}
                   </span>
-                  <div className="flex items-center gap-1">
-                    {currentItem.tags.slice(0, 2).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#F5F0E6]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Centered crest flanked by subtle geometric lines */}
-                <div className="my-auto flex items-center justify-center gap-3">
-                  <span aria-hidden="true" className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#F5C438]/45" />
-                  <span className="sm:hidden">
-                    <EntityBadge name={currentItem.name} packId={packId} tags={currentItem.tags} image={currentItem.image} size="md" />
-                  </span>
-                  <span className="hidden sm:inline-flex">
-                    <EntityBadge name={currentItem.name} packId={packId} tags={currentItem.tags} image={currentItem.image} size="lg" />
-                  </span>
-                  <span aria-hidden="true" className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#F5C438]/45" />
-                </div>
-              </div>
-
-              {/* Lower archival paper body */}
-              <div className="flex flex-[1.05] flex-col justify-between bg-[#F4EFE6] px-4 py-2.5 sm:py-3">
-                <div className="my-auto">
-                  <h2 className="line-clamp-2 font-display text-[22px] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#161412] sm:text-[26px]">
-                    {currentItem.name}
-                  </h2>
-                  {currentItem.subtitle !== undefined && currentItem.subtitle.length > 0 && (
-                    <p className="mt-1 line-clamp-2 font-sans text-xs font-medium leading-snug text-[#5A544C] sm:text-sm">
-                      {currentItem.subtitle}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between border-t border-[#161412]/12 pt-1.5">
-                  <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-[#6E685F]">
+                }
+                topRightSlot={
+                  <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] opacity-65">
                     No Undo
                   </span>
-                  <span className="h-2 w-2 rounded-full bg-[#FF5A1F]" aria-hidden="true" />
-                </div>
-              </div>
+                }
+              />
 
               {/* Angled ink rubber-stamp flash on lock */}
               {stampFlash !== null && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/20"
+                  className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-[22px] bg-black/20"
                 >
                   <span
                     className={`stamp-slap rounded-lg border-4 px-5 py-1.5 font-display text-4xl font-extrabold uppercase tracking-widest ${

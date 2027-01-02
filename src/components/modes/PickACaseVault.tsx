@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { BriefcaseCaseView, BriefcaseRoundReveal } from "../../engine/types.ts";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
+import { HeroGameCard } from "../ui/HeroGameCard.tsx";
 
 // >>> TYPES
 export interface KeptVaultLockerEntry {
@@ -266,39 +267,26 @@ export function PickACaseVault({
                   />
 
                   {isOpen && c.item !== null ? (
-                    /* Opened interior — warm archival stock framed in metallic cyan/gold rim */
-                    <div className="card-deal-in flex flex-1 flex-col justify-between overflow-hidden rounded-xl border-2 border-[#38BDF8] bg-[#242930] p-1.5 shadow-[0_6px_0_#0A0B0D,0_0_0_2px_rgba(245,196,56,0.3)]">
-                      <div className="flex flex-1 flex-col justify-between rounded-lg bg-[#F4EFE6] p-2.5 text-[#161412]">
-                        <div className="flex items-center justify-between font-mono text-[9px] font-bold uppercase">
-                          <span className="font-tabular text-[#0284C7]">
-                            CASE {numLabel}
-                          </span>
-                          <span className="rounded bg-[#161412] px-1.5 py-[1px] text-[#F5C438]">
-                            YOUR PICK
-                          </span>
-                        </div>
-
-                        <div className="my-auto flex items-center gap-2 py-2">
-                          <EntityBadge
-                            name={c.item.name}
-                            packId={packId}
-                            image={c.item.image}
-                            accentColor="#38BDF8"
-                            size="md"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="line-clamp-2 font-display text-base font-extrabold leading-tight">
-                              {c.item.name}
-                            </div>
-                            {c.item.subtitle !== undefined && c.item.subtitle.length > 0 && (
-                              <div className="mt-0.5 line-clamp-1 font-sans text-[11px] text-[#5A544C]">
-                                {c.item.subtitle}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    /* Opened interior — shared collectible card frame */
+                    <HeroGameCard
+                      cardId={c.item.id}
+                      name={c.item.name}
+                      subtitle={c.item.subtitle}
+                      packId={packId}
+                      image={c.item.image}
+                      variant="compact"
+                      className="flex-1"
+                      topLeftSlot={
+                        <span className="font-tabular font-mono text-[9px] font-bold uppercase text-[#0284C7]">
+                          CASE {numLabel}
+                        </span>
+                      }
+                      topRightSlot={
+                        <span className="rounded bg-[#161412] px-1.5 py-[1px] font-mono text-[9px] font-bold uppercase text-[#F5C438]">
+                          YOUR PICK
+                        </span>
+                      }
+                    />
                   ) : (
                     /* Closed brushed gunmetal briefcase */
                     <div

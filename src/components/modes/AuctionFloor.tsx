@@ -6,8 +6,8 @@ import type {
   TwoBucketPublicItem,
 } from "../../engine/types.ts";
 import { formatPlayerLabel } from "../../lib/playerLabel.ts";
-import { sanitizeTags } from "../../utils/sanitizePlayCard.ts";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
+import { HeroGameCard } from "../ui/HeroGameCard.tsx";
 
 // >>> TYPES
 export interface AuctionBidTrailEntry {
@@ -258,104 +258,79 @@ export function AuctionFloor({
       )}
 
       {/* >>> 2. CENTER AUCTION BLOCK (THE LOT PODIUM) */}
-      <main className="flex min-h-0 flex-1 flex-col items-center justify-center">
+      <main className="flex min-h-0 flex-1 flex-col items-center justify-center py-1">
         {currentItem !== null ? (
-          <div
+          <HeroGameCard
             key={`${lotIndex}-${currentItem.id}`}
-            className="card-deal-in flex w-full max-w-[420px] flex-col overflow-hidden rounded-3xl border border-[#F5C438]/40 bg-[#1B1814] shadow-[0_8px_0_#090807]"
-          >
-            {/* Brass top strip */}
-            <div className="flex items-center justify-between gap-2 border-b border-[#F5C438]/20 bg-[#231F19] px-4 py-2">
-              <div className="flex items-center gap-2">
-                <span className="font-tabular rounded-md bg-[#F5C438] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#161412]">
-                  LOT #{displayLotNum}
-                </span>
-                {(() => {
-                  const safeTag = sanitizeTags(currentItem.tags)[0];
-                  return safeTag !== undefined ? (
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#D4CFC7]">
-                      {safeTag}
-                    </span>
-                  ) : null;
-                })()}
-              </div>
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#F5C438]">
+            cardId={currentItem.id}
+            name={currentItem.name}
+            subtitle={currentItem.subtitle}
+            tags={currentItem.tags}
+            packId={packId}
+            image={currentItem.image}
+            variant="hero"
+            className="max-w-[380px]"
+            topLeftSlot={
+              <span className="font-tabular rounded-md bg-[#F5C438] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#161412]">
+                LOT #{displayLotNum}
+              </span>
+            }
+            topRightSlot={
+              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] opacity-80">
                 {bidding === "open" ? "Open Bidding" : "Sealed Envelope"}
               </span>
-            </div>
+            }
+            footerSlot={
+              <div className="relative bg-[#141210] px-4 py-2.5 text-[#F5F0E6]">
+                {bidding === "open" ? (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#A8A095]">
+                          {isOpeningBid ? "Opening Bid" : "Current Leader"}
+                        </div>
+                        <div className="font-display text-base font-extrabold leading-tight text-[#F5F0E6] sm:text-lg">
+                          {leaderHeadline}
+                        </div>
+                      </div>
+                      <div className="font-tabular shrink-0 font-mono text-3xl font-bold leading-none text-[#F5C438]">
+                        ${String(isOpeningBid ? 1 : currentBid).padStart(2, "0")}
+                      </div>
+                    </div>
+                    {recentBids.length > 0 && (
+                      <div
+                        aria-label="Recent bids"
+                        className="truncate font-mono text-[10px] font-medium text-[#A8A095]"
+                      >
+                        {recentBids
+                          .map((entry) => `${entry.label} $${entry.amount}`)
+                          .join(" → ")}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#F5C438]/45 bg-[#231F19] py-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#F5C438]">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-10 6L2 7" />
+                    </svg>
+                    <span>Sealed Bid — Secret Until Reveal</span>
+                  </div>
+                )}
 
-            {/* Horizontal spotlight body */}
-            <div className="flex items-center gap-4 bg-[#F4EFE6] px-4 py-4 text-[#161412] sm:py-5">
-              <EntityBadge
-                name={currentItem.name}
-                packId={packId}
-                tags={currentItem.tags}
-                image={currentItem.image}
-                accentColor="#F5C438"
-                size="lg"
-              />
-              <div className="min-w-0 flex-1">
-                <h2 className="font-display text-2xl font-extrabold leading-[1.06] tracking-[-0.03em] text-[#161412] sm:text-3xl">
-                  {currentItem.name}
-                </h2>
-                {currentItem.subtitle !== undefined && currentItem.subtitle.length > 0 && (
-                  <p className="mt-1 line-clamp-2 font-sans text-xs font-medium text-[#5A544C] sm:text-sm">
-                    {currentItem.subtitle}
-                  </p>
+                {timerPct !== null && !paused && (
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-[#F5C438] transition-all duration-200"
+                      style={{ width: `${timerPct}%` }}
+                    />
+                  </div>
                 )}
               </div>
-            </div>
-
-            {/* Live Price Ticker Strip */}
-            <div className="relative bg-[#141210] px-4 py-2.5">
-              {bidding === "open" ? (
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#A8A095]">
-                        {isOpeningBid ? "Opening Bid" : "Current Leader"}
-                      </div>
-                      <div className="truncate font-display text-base font-extrabold text-[#F5F0E6] sm:text-lg">
-                        {leaderHeadline}
-                      </div>
-                    </div>
-                    <div className="font-tabular shrink-0 font-mono text-3xl font-bold leading-none text-[#F5C438]">
-                      ${String(isOpeningBid ? 1 : currentBid).padStart(2, "0")}
-                    </div>
-                  </div>
-                  {recentBids.length > 0 && (
-                    <div
-                      aria-label="Recent bids"
-                      className="truncate font-mono text-[10px] font-medium text-[#A8A095]"
-                    >
-                      {recentBids
-                        .map((entry) => `${entry.label} $${entry.amount}`)
-                        .join(" → ")}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#F5C438]/45 bg-[#231F19] py-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#F5C438]">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                    <path d="m22 7-10 6L2 7" />
-                  </svg>
-                  <span>Sealed Bid — Secret Until Reveal</span>
-                </div>
-              )}
-
-              {timerPct !== null && !paused && (
-                <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-[#F5C438] transition-all duration-200"
-                    style={{ width: `${timerPct}%` }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+            }
+          />
         ) : (
-          <div className="flex h-44 w-full max-w-[420px] items-center justify-center rounded-3xl border border-white/10 bg-[#1B1917] font-mono text-xs uppercase text-[#A8A095]">
+          <div className="flex h-44 w-full max-w-[380px] items-center justify-center rounded-3xl border border-white/10 bg-[#1B1917] font-mono text-xs uppercase text-[#A8A095]">
             Next lot loading...
           </div>
         )}
