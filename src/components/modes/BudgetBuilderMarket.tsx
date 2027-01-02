@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { BudgetOptionView } from "../../engine/types.ts";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
 
@@ -30,7 +30,7 @@ export interface BudgetBuilderMarketProps {
   onBuy: (optionId: string) => void;
 }
 
-// >>> PRICE-TIER COLOR MAP
+// >>> PRICE-TIER COLOR MAP (KEPT EXPORTED FOR RESULT VIEWS)
 export function getPriceTagStyle(cost: number): { bg: string; ink: string; label: string } {
   if (cost >= 5) return { bg: "#F5C438", ink: "#161412", label: `$${cost}` };
   if (cost === 4) return { bg: "#A855F7", ink: "#F5F0E6", label: `$${cost}` };
@@ -39,13 +39,19 @@ export function getPriceTagStyle(cost: number): { bg: string; ink: string; label
   return { bg: "#A8A095", ink: "#161412", label: `$${cost}` };
 }
 
+function getPriceTextColor(cost: number): string {
+  if (cost >= 5) return "#F5C438";
+  if (cost === 4) return "#C084FC";
+  if (cost === 3) return "#38BDF8";
+  if (cost === 2) return "#4ADE80";
+  return "#A8A095";
+}
+
 // >>> COMPONENT
 export function BudgetBuilderMarket({
   packId,
   mission = null,
-  startingBudget,
   wallet,
-  maxAffordable,
   currentLevelIndex,
   totalLevels,
   currentLabel,
@@ -58,123 +64,84 @@ export function BudgetBuilderMarket({
   roomStrip,
   onBuy,
 }: BudgetBuilderMarketProps) {
-  const [hoveredCost, setHoveredCost] = useState<number | null>(null);
-  const pipCount = Math.min(Math.max(startingBudget, wallet), 24);
   const remainingLevelsAfterThis = Math.max(0, totalLevels - currentLevelIndex - 1);
-  const sortedOptions = [...options].sort((a, b) => a.cost - b.cost);
+  // Single-column ranked list sorted $5 down to $1.
+  const sortedOptions = [...options].sort((a, b) => b.cost - a.cost);
 
   return (
-    <div
-      className="mx-auto flex w-full max-w-4xl min-h-0 flex-1 flex-col gap-2.5 overflow-hidden px-3 pb-3 pt-2 sm:gap-3 sm:px-5 sm:pb-4"
-      style={{
-        backgroundImage:
-          "radial-gradient(ellipse 80% 40% at 50% 0%, rgba(168, 85, 247, 0.1), transparent 70%)",
-      }}
-    >
+    <div className="mx-auto flex w-full max-w-3xl min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-4 pt-2 sm:px-5 sm:pt-3">
       {roomStrip}
 
-      {mission !== null && mission.length > 0 && (
-        <div className="shrink-0 rounded-xl border border-[#A855F7]/30 bg-[#1B1917] px-3 py-2 text-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#D8B4FE]">
-          MISSION: <span className="text-[#F5F0E6]">{mission}</span>
-        </div>
-      )}
-
-      {/* >>> STICKY WALLET & 4-LEVEL STEPPER */}
-      <section className="flex shrink-0 flex-col gap-2 rounded-2xl border border-[#A855F7]/30 bg-[#1B1917] p-3 shadow-[0_4px_0_#090807]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2.5">
-            <span className="font-tabular font-mono text-2xl font-bold leading-none text-[#F5C438] sm:text-3xl">
-              ${wallet} LEFT
-            </span>
-            {hoveredCost !== null ? (
-              <span className="font-tabular rounded-md bg-[#EF4444]/20 px-2 py-0.5 font-mono text-xs font-bold text-[#F87171]">
-                - ${hoveredCost} =&gt; ${Math.max(0, wallet - hoveredCost)}
-              </span>
+      {/* >>> SIMPLIFIED HEADER: MISSION + 4-STEP CATEGORY INDICATOR + $X LEFT */}
+      <section className="flex shrink-0 flex-col gap-2.5 rounded-2xl border border-white/10 bg-[#1B1917] px-4 py-3">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            {mission !== null && mission.length > 0 ? (
+              <h1 className="font-display text-lg font-extrabold leading-snug tracking-[-0.02em] text-[#F5F0E6] sm:text-xl">
+                {mission}
+              </h1>
             ) : (
-              <span className="font-tabular font-mono text-[10px] font-bold uppercase text-[#A8A095]">
-                MAX NOW: ${maxAffordable}
-              </span>
+              <h1 className="font-display text-lg font-extrabold leading-snug tracking-[-0.02em] text-[#F5F0E6] sm:text-xl">
+                {currentLabel}
+              </h1>
+            )}
+            {currentPrompt !== null && currentPrompt.length > 0 && (
+              <p className="mt-0.5 font-sans text-xs text-[#A8A095] sm:text-sm">
+                {currentPrompt}
+              </p>
             )}
           </div>
 
-          {remainingLevelsAfterThis > 0 && (
-            <span className="rounded-md border border-[#A855F7]/40 bg-[#A855F7]/12 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#D8B4FE]">
-              Keep $1 per remaining level ({remainingLevelsAfterThis})
-            </span>
-          )}
+          <div className="shrink-0 text-right">
+            <div className="font-tabular font-mono text-2xl font-bold leading-none text-[#F5C438] sm:text-3xl">
+              ${wallet}
+            </div>
+            <div className="mt-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#A8A095]">
+              left
+            </div>
+          </div>
         </div>
 
-        {/* 15 physical mini coin/bar pips */}
-        <div className="flex items-center gap-1" aria-label={`Wallet ${wallet} of ${startingBudget} dollars`}>
-          {Array.from({ length: pipCount }).map((_, idx) => {
-            const available = idx < wallet;
-            const willSpend =
-              hoveredCost !== null && idx >= Math.max(0, wallet - hoveredCost) && idx < wallet;
-            const reserved =
-              available && !willSpend && idx < remainingLevelsAfterThis;
-            return (
-              <span
-                key={idx}
-                className="h-2.5 flex-1 rounded-[3px] transition-colors"
-                style={{
-                  backgroundColor: willSpend
-                    ? "#EF4444"
-                    : reserved
-                      ? "#A855F7"
-                      : available
-                        ? "#F5C438"
-                        : "rgba(244,239,230,0.1)",
-                }}
-              />
-            );
-          })}
-        </div>
-
-        {/* 4-Level breadcrumb stepper */}
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pt-0.5">
+        {/* Clean 4-step level indicator with category names */}
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-t border-white/[0.07] pt-2 font-mono text-[11px]">
           {Array.from({ length: totalLevels }).map((_, idx) => {
             const done = completedLevels[idx];
             const isCurrent = idx === currentLevelIndex;
+            const label = isCurrent ? currentLabel : done?.label ?? `Round ${idx + 1}`;
             return (
-              <div
+              <span
                 key={idx}
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1 font-mono text-[10px] font-bold ${
+                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap ${
                   isCurrent
-                    ? "border-[#A855F7] bg-[#A855F7]/20 text-[#F5F0E6]"
+                    ? "font-bold text-[#F5F0E6]"
                     : done !== undefined
-                      ? "border-[#22C55E]/40 bg-[#24211E] text-[#A8A095]"
-                      : "border-white/10 bg-[#141210] text-[#6E685F]"
+                      ? "text-[#A8A095]"
+                      : "text-[#6E685F]"
                 }`}
               >
-                <span>LVL {idx + 1}</span>
-                {done !== undefined && (
-                  <>
-                    <EntityBadge name={done.name} packId={packId} image={done.image} size="xs" />
-                    <span className="font-tabular text-[#F5C438]">${done.cost}</span>
-                  </>
+                {idx > 0 && (
+                  <span aria-hidden="true" className="text-white/20">
+                    ·
+                  </span>
                 )}
-              </div>
+                <span>
+                  {idx + 1}. {label}
+                </span>
+                {done !== undefined && (
+                  <span className="font-tabular text-[10px] text-[#F5C438]">
+                    (${done.cost})
+                  </span>
+                )}
+              </span>
             );
           })}
-        </div>
-      </section>
-
-      {/* Current shelf heading */}
-      <div className="flex shrink-0 items-baseline justify-between gap-2 px-0.5">
-        <div className="min-w-0">
-          <span className="font-display text-lg font-extrabold tracking-[-0.02em] text-[#F5F0E6]">
-            {currentLabel}
-          </span>
-          {currentPrompt !== null && currentPrompt.length > 0 && (
-            <span className="ml-2 hidden font-sans text-xs text-[#A8A095] sm:inline">
-              {currentPrompt}
+          {lockedMessage !== null && (
+            <span className="ml-auto shrink-0 font-mono text-[10px] text-[#A8A095]">
+              {lockedMessage}
             </span>
           )}
         </div>
-        <span className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider text-[#A8A095]">
-          {lockedMessage ?? "Tap one pick to buy"}
-        </span>
-      </div>
+      </section>
 
       {errorMessage !== null && (
         <p role="alert" className="shrink-0 text-center font-mono text-[11px] text-[#EF4444]">
@@ -182,74 +149,57 @@ export function BudgetBuilderMarket({
         </p>
       )}
 
-      {/* >>> MAIN STAGE: PRICE-TIERED DRAFT MARKET SHELF */}
-      <main className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto py-0.5 sm:grid-cols-2 lg:gap-3">
+      {/* >>> SINGLE-COLUMN $5 -> $1 RANKED LIST */}
+      <main className="flex flex-col gap-2">
         {sortedOptions.map((opt) => {
-          const tag = getPriceTagStyle(opt.cost);
           const locked = disabled || !opt.affordable;
+          const priceColor = getPriceTextColor(opt.cost);
           return (
             <button
               key={opt.id}
               type="button"
               disabled={locked}
-              onMouseEnter={() => {
-                if (!locked) setHoveredCost(opt.cost);
-              }}
-              onMouseLeave={() => setHoveredCost(null)}
-              onFocus={() => {
-                if (!locked) setHoveredCost(opt.cost);
-              }}
-              onBlur={() => setHoveredCost(null)}
               onClick={() => onBuy(opt.id)}
-              className={`btn-tactile relative flex min-h-[76px] items-center gap-3 overflow-hidden rounded-2xl p-3.5 text-left transition-all ${
+              className={`group flex w-full items-center gap-3.5 rounded-2xl border px-3.5 py-2.5 text-left transition-all sm:gap-4 sm:px-4 sm:py-2.5 ${
                 opt.affordable
-                  ? "bg-[#1F1C19] text-[#F5F0E6] hover:bg-[#27231F]"
-                  : "cursor-not-allowed bg-[#161412] text-[#6E685F] opacity-40"
+                  ? "border-white/10 bg-[#1B1917] text-[#F5F0E6] hover:border-white/25 hover:bg-[#23201D] active:translate-y-[1px]"
+                  : "cursor-not-allowed border-white/[0.06] bg-[#161412] text-[#6E685F] opacity-40"
               }`}
-              style={
-                opt.affordable
-                  ? { borderColor: `${tag.bg}55` }
-                  : undefined
-              }
             >
-              {/* Tilted metal price sticker tag top-right */}
+              {/* Price column — bold clear price, no bulky pill box */}
               <span
-                className="font-tabular absolute right-2.5 top-2.5 rounded-md px-2.5 py-0.5 font-mono text-sm font-bold shadow-[0_2px_0_rgba(0,0,0,0.55)]"
-                style={{
-                  backgroundColor: opt.affordable ? tag.bg : "#2A2724",
-                  color: opt.affordable ? tag.ink : "#6E685F",
-                  transform: "rotate(-2.5deg)",
-                }}
+                className="font-tabular w-9 shrink-0 text-center font-mono text-2xl font-extrabold leading-none sm:w-11 sm:text-[26px]"
+                style={{ color: opt.affordable ? priceColor : "#6E685F" }}
               >
-                {tag.label}
+                ${opt.cost}
               </span>
 
+              {/* Crisp 56x56 rounded thumbnail */}
               <EntityBadge
                 name={opt.name}
                 packId={packId}
                 image={opt.image}
-                accentColor={opt.affordable ? tag.bg : undefined}
                 size="md"
               />
 
-              <div className="min-w-0 flex-1 pr-12">
-                <div className="truncate font-display text-base font-extrabold leading-tight sm:text-lg">
+              {/* Full unwrapped item name + 1 detail line */}
+              <div className="min-w-0 flex-1">
+                <div className="line-clamp-2 font-display text-base font-extrabold leading-tight sm:text-lg">
                   {opt.name}
                 </div>
-                {opt.affordable && opt.subtitle !== undefined && opt.subtitle.length > 0 && (
-                  <p className="mt-0.5 line-clamp-2 font-sans text-xs text-[#A8A095]">
+                {opt.subtitle !== undefined && opt.subtitle.length > 0 && (
+                  <p className="mt-0.5 line-clamp-1 font-sans text-xs text-[#A8A095] sm:text-sm">
                     {opt.subtitle}
                   </p>
                 )}
-                {!opt.affordable && (
-                  <span
-                    title="Need $1 per left level"
-                    className="mt-1 inline-block rounded bg-[#EF4444]/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#F87171]"
-                  >
-                    NEED $1 PER LEFT LEVEL
-                  </span>
-                )}
               </div>
+
+              {/* Quiet right-aligned reserve note on unaffordable rows */}
+              {!opt.affordable && remainingLevelsAfterThis > 0 && (
+                <span className="hidden shrink-0 font-mono text-[11px] text-[#A8A095] sm:inline">
+                  Keep $1 per remaining round
+                </span>
+              )}
             </button>
           );
         })}

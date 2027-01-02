@@ -31,15 +31,6 @@ import type {
 import { SoundToggle } from "./SoundToggle.tsx";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
 
-const THEME_MOTIFS = [
-  { key: "emblem", label: "Classic" },
-  { key: "ipl-sports", label: "Sports" },
-  { key: "anime-manga", label: "Anime" },
-  { key: "fast-food-diner", label: "Diner" },
-  { key: "superhero-comic", label: "Comic" },
-  { key: "movies-cinema", label: "Cinema" },
-] as const;
-
 function parseRichBulkLines(raw: string, existingIds: readonly string[]): EntityItem[] {
   const taken = new Set<string>(existingIds);
   const out: EntityItem[] = [];
@@ -177,7 +168,7 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
   const [shareWarning, setShareWarning] = useState(false);
   const [pasteJson, setPasteJson] = useState("");
   const [showPasteImport, setShowPasteImport] = useState(false);
-  const [themeMotifKey, setThemeMotifKey] = useState<string>("emblem");
+  const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [editorTab, setEditorTab] = useState<"editor" | "bulk">("bulk");
   const [cardImages, setCardImages] = useState<Record<string, string>>(() =>
     loadCustomCardImages(),
@@ -528,7 +519,20 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
           tags: [basis.toUpperCase(), modeType === "entity_pool" ? "POOL" : "BLUEPRINT"],
           image: undefined as string | undefined,
         };
-  const previewPackId = `${themeMotifKey}:${slugifyIdentifier(title, "custom-pack")}`;
+  const previewPackId = slugifyIdentifier(title, "custom-pack");
+  const hasStartedEditing =
+    items.length > 0 ||
+    bulkText.trim().length > 0 ||
+    aiPack !== null ||
+    (title.trim().length > 0 && title !== makeBlankEntityDraft().title);
+  const humanGuidance =
+    modeType === "entity_pool" && items.length < 10
+      ? "Add at least 10 cards to play."
+      : modeType === "slot_blueprint" && slots.length < 4
+        ? "Add at least 4 categories to play."
+        : title.trim().length === 0
+          ? "Give your pack a title to continue."
+          : "Double-check your cards before playing.";
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-5 px-4 pb-12 pt-4 sm:px-6">
@@ -537,90 +541,82 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
         <button
           type="button"
           onClick={onHome}
-          className="btn-tactile-sm flex h-10 items-center rounded-xl bg-[var(--bg-surface)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--ink-secondary)]"
+          className="flex h-10 items-center rounded-xl border border-white/10 bg-[#1B1917] px-3 font-mono text-[11px] font-bold uppercase text-[#A8A095] transition-colors hover:text-[#F5F0E6]"
         >
           &lt; Hub
         </button>
-        <div className="text-center">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-gold)]">
-            Live Card Studio
-          </div>
-          <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[var(--ink-primary)]">
-            Create Pack
-          </h1>
-        </div>
+        <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[#F5F0E6]">
+          Create Pack
+        </h1>
         <SoundToggle />
       </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">
 
-      {/* >>> AI PACK GENERATOR (SERVER-CONFIGURED ONLY) */}
-      {serverUrl !== null && (
-        <section className="flex flex-col gap-2.5 rounded-2xl border border-gold/60 bg-surface p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-gold">
-              Generate with AI
+      {/* >>> FOCUSED THEME PROMPT BAR */}
+      {serverUrl !== null ? (
+        <section className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#1B1917] p-5">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-display text-lg font-extrabold text-[#F5F0E6]">
+              Start with a theme
             </h2>
-            <span className="rounded bg-canvas px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-zinc-400">
-              AI made
-            </span>
+            <p className="font-sans text-xs text-[#A8A095]">
+              Enter a topic and generate a playable blind-pick deck.
+            </p>
           </div>
-          <input
-            type="text"
-            maxLength={60}
-            aria-label="AI pack topic"
-            value={aiTopic}
-            onChange={(e) => setAiTopic(e.target.value)}
-            placeholder="Topic (max 60 chars, e.g. 90s Cartoons)"
-            className="min-h-12 w-full rounded-xl border border-zinc-700 bg-canvas px-3 text-sm text-card placeholder:text-zinc-600"
-          />
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              disabled={aiLoading}
-              onClick={() => void handleGenerateAi(false)}
-              className="min-h-11 rounded-xl bg-gold px-3 font-display text-sm font-extrabold uppercase text-canvas disabled:opacity-40"
-            >
-              {aiLoading ? "Generating..." : "Generate"}
-            </button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="text"
+              maxLength={60}
+              aria-label="AI pack topic"
+              value={aiTopic}
+              onChange={(e) => setAiTopic(e.target.value)}
+              placeholder='Enter a topic, like "90s Cartoons" or "IPL Bowlers"'
+              className="min-h-12 flex-1 rounded-xl border border-white/12 bg-[#121110] px-3.5 text-sm text-[#F5F0E6] placeholder:text-[#6E685F] focus:border-white/30"
+            />
             <button
               type="button"
               disabled={aiLoading || aiTopic.trim().length === 0}
-              onClick={() => void handleGenerateAi(true)}
-              className="min-h-11 rounded-xl border border-gold bg-canvas px-3 font-display text-sm font-bold text-gold disabled:opacity-40"
+              onClick={() => void handleGenerateAi(false)}
+              className="min-h-12 shrink-0 rounded-xl bg-[#F5F0E6] px-5 font-display text-sm font-extrabold text-[#141210] transition-colors hover:bg-white disabled:opacity-40"
             >
-              Regenerate
+              {aiLoading ? "Generating..." : "Generate"}
             </button>
           </div>
           {aiPack !== null && (
-            <div className="flex flex-col gap-1.5 border-t border-zinc-800 pt-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded bg-gold px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-canvas">
-                  AI made
-                </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => onPlaySolo(aiPack)}
-                  className="min-h-9 rounded-lg bg-accent px-3 font-mono text-[10px] font-bold uppercase text-canvas"
+                  className="min-h-10 rounded-xl bg-[#F5F0E6] px-4 font-display text-xs font-extrabold text-[#141210] hover:bg-white"
                 >
-                  Play AI Pack
+                  Play solo
+                </button>
+                <button
+                  type="button"
+                  disabled={aiLoading || aiTopic.trim().length === 0}
+                  onClick={() => void handleGenerateAi(true)}
+                  className="min-h-10 rounded-xl border border-white/12 bg-white/[0.05] px-3.5 font-sans text-xs font-medium text-[#E6DFD3] hover:bg-white/[0.1] disabled:opacity-40"
+                >
+                  Regenerate
                 </button>
               </div>
-              <div className="flex gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <input
                   type="text"
                   maxLength={200}
                   aria-label="Report reason"
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value)}
-                  placeholder="Optional reason to report..."
-                  className="min-h-10 flex-1 rounded-lg border border-zinc-700 bg-canvas px-2 text-xs text-card"
+                  placeholder="Optional report note..."
+                  className="min-h-9 rounded-lg border border-white/10 bg-[#121110] px-2.5 text-xs text-[#F5F0E6] placeholder:text-[#6E685F]"
                 />
                 <button
                   type="button"
                   onClick={() => void handleReportAi()}
-                  className="min-h-10 rounded-lg border border-crimson px-3 font-mono text-[10px] font-bold uppercase text-crimson"
+                  className="min-h-9 rounded-lg border border-white/12 bg-white/[0.05] px-2.5 font-sans text-xs text-[#A8A095] hover:text-[#F5F0E6]"
                 >
                   Report
                 </button>
@@ -628,25 +624,75 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
             </div>
           )}
           {aiMessage !== null && (
-            <p aria-live="polite" className="font-mono text-xs text-gold">
+            <p aria-live="polite" className="font-sans text-xs text-[#A8A095]">
               {aiMessage}
             </p>
           )}
         </section>
+      ) : (
+        <section className="flex flex-col gap-1.5 rounded-2xl border border-white/10 bg-[#1B1917] p-5">
+          <h2 className="font-display text-lg font-extrabold text-[#F5F0E6]">
+            Build your own deck
+          </h2>
+          <p className="font-sans text-xs text-[#A8A095]">
+            Open more options below to add cards, paste a list, or import a JSON pack.
+          </p>
+        </section>
       )}
 
+      {/* >>> PRIMARY ACTIONS + CALM GUIDANCE */}
+      <section className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={!validation.ok}
+            onClick={() => {
+              if (validation.ok) onPlaySolo(validation.pack);
+            }}
+            className="min-h-11 rounded-xl bg-[#F5F0E6] px-5 font-display text-sm font-extrabold text-[#141210] transition-colors hover:bg-white disabled:opacity-35"
+          >
+            Play solo
+          </button>
+          <button
+            type="button"
+            disabled={!validation.ok}
+            onClick={handleSaveLocal}
+            className="min-h-11 rounded-xl border border-white/12 bg-white/[0.06] px-4 font-sans text-sm font-medium text-[#E6DFD3] transition-colors hover:bg-white/[0.11] disabled:opacity-35"
+          >
+            Save pack
+          </button>
+        </div>
+
+        <button
+          type="button"
+          aria-expanded={showMoreOptions}
+          onClick={() => setShowMoreOptions((v) => !v)}
+          className="min-h-10 rounded-xl border border-white/10 bg-transparent px-3.5 font-sans text-xs font-medium text-[#A8A095] transition-colors hover:border-white/25 hover:text-[#F5F0E6]"
+        >
+          {showMoreOptions ? "Hide options" : "More options"}
+        </button>
+      </section>
+
+      {hasStartedEditing && !validation.ok && (
+        <p className="font-sans text-xs text-[#A8A095]">
+          {humanGuidance}
+        </p>
+      )}
+
+      {showMoreOptions && (
+        <>
       {/* >>> MODE TYPE + METADATA */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-surface p-4">
+      <section className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#1B1917] p-4">
         <div className="grid grid-cols-2 gap-2">
           {(["entity_pool", "slot_blueprint"] as const).map((mt) => (
             <button
               key={mt}
               type="button"
               onClick={() => setModeType(mt)}
-              className={`min-h-12 rounded-xl border font-display text-xs font-extrabold uppercase ${
+              className={`min-h-11 rounded-xl border font-sans text-xs font-semibold transition-colors ${
                 modeType === mt
-                  ? "border-accent bg-accent text-canvas"
-                  : "border-zinc-700 bg-canvas text-card"
+                  ? "border-white/30 bg-white/[0.12] text-[#F5F0E6]"
+                  : "border-white/10 bg-[#121110] text-[#A8A095] hover:text-[#F5F0E6]"
               }`}
             >
               {mt === "entity_pool" ? "Entity Pool" : "Slot Blueprint"}
@@ -661,7 +707,7 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Pack title (max 60 chars)"
-          className="min-h-12 w-full rounded-xl border border-zinc-700 bg-canvas px-3 font-display text-base font-bold text-card"
+          className="min-h-12 w-full rounded-xl border border-white/12 bg-[#121110] px-3 font-display text-base font-bold text-[#F5F0E6] placeholder:text-[#6E685F]"
         />
 
         <input
@@ -671,30 +717,8 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Short hook (max 140 chars)"
-          className="min-h-12 w-full rounded-xl border border-zinc-700 bg-canvas px-3 text-sm text-card"
+          className="min-h-12 w-full rounded-xl border border-white/12 bg-[#121110] px-3 text-sm text-[#F5F0E6] placeholder:text-[#6E685F]"
         />
-
-        <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-            Badge Theme Motif (Preview)
-          </span>
-          <div className="no-scrollbar mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5">
-            {THEME_MOTIFS.map((m) => (
-              <button
-                key={m.key}
-                type="button"
-                onClick={() => setThemeMotifKey(m.key)}
-                className={`h-9 shrink-0 rounded-lg border px-2.5 font-mono text-[10px] font-bold uppercase ${
-                  themeMotifKey === m.key
-                    ? "border-gold bg-gold text-canvas"
-                    : "border-zinc-700 bg-canvas text-zinc-300"
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <div className="grid grid-cols-2 gap-2">
           {(["taste", "objective"] as const).map((b) => (
@@ -1080,51 +1104,14 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
         </section>
       )}
 
-      {/* >>> LIVE VALIDATION */}
-      <section className={`rounded-2xl border p-4 ${validation.ok ? "border-emerald/60 bg-surface" : "border-crimson/60 bg-surface"}`}>
-        <div className="flex items-center justify-between">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-300">
-            Live Validation
-          </h2>
-          <span className={`font-mono text-xs font-bold ${validation.ok ? "text-emerald" : "text-crimson"}`}>
-            {validation.ok ? `VALID (${validation.byteLength} B)` : `${validation.errors.length} ISSUE(S)`}
-          </span>
-        </div>
-        {!validation.ok && (
-          <ul className="mt-2 flex flex-col gap-1 text-xs text-crimson">
-            {validation.errors.slice(0, 6).map((err, i) => (
-              <li key={i}>- {err}</li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* >>> ACTIONS */}
+      {/* >>> ADVANCED EXPORT / IMPORT / SHARE ACTIONS */}
       <section className="flex flex-col gap-2">
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             disabled={!validation.ok}
-            onClick={() => {
-              if (validation.ok) onPlaySolo(validation.pack);
-            }}
-            className="min-h-12 rounded-xl bg-accent px-3 font-display text-sm font-extrabold uppercase text-canvas disabled:opacity-40"
-          >
-            Play Solo
-          </button>
-          <button
-            type="button"
-            disabled={!validation.ok}
-            onClick={handleSaveLocal}
-            className="min-h-12 rounded-xl bg-emerald px-3 font-display text-sm font-extrabold uppercase text-canvas disabled:opacity-40"
-          >
-            Save Locally
-          </button>
-          <button
-            type="button"
-            disabled={!validation.ok}
             onClick={handleExportJson}
-            className="min-h-12 rounded-xl border border-gold bg-surface px-3 font-display text-sm font-bold text-gold disabled:opacity-40"
+            className="min-h-11 rounded-xl border border-white/12 bg-white/[0.05] px-3 font-sans text-xs font-medium text-[#E6DFD3] hover:bg-white/[0.1] disabled:opacity-35"
           >
             Export JSON
           </button>
@@ -1132,7 +1119,7 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
             type="button"
             disabled={!validation.ok}
             onClick={() => void handleShareLink()}
-            className="min-h-12 rounded-xl border border-accent bg-surface px-3 font-display text-sm font-bold text-accent disabled:opacity-40"
+            className="min-h-11 rounded-xl border border-white/12 bg-white/[0.05] px-3 font-sans text-xs font-medium text-[#E6DFD3] hover:bg-white/[0.1] disabled:opacity-35"
           >
             Share #pack= Link
           </button>
@@ -1142,14 +1129,14 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="min-h-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase text-card"
+            className="min-h-11 rounded-xl border border-white/12 bg-[#1B1917] px-3 font-sans text-xs font-medium text-[#E6DFD3] hover:bg-white/[0.08]"
           >
             Import JSON File
           </button>
           <button
             type="button"
             onClick={() => setShowPasteImport((v) => !v)}
-            className="min-h-12 rounded-xl border border-zinc-700 bg-surface px-3 font-mono text-xs font-bold uppercase text-card"
+            className="min-h-11 rounded-xl border border-white/12 bg-[#1B1917] px-3 font-sans text-xs font-medium text-[#E6DFD3] hover:bg-white/[0.08]"
           >
             Paste JSON
           </button>
@@ -1201,11 +1188,13 @@ export function CreatePackView({ onPlaySolo, onHome }: CreatePackViewProps) {
         )}
 
         {status !== null && (
-          <p aria-live="polite" className="text-center font-mono text-xs text-gold">
+          <p aria-live="polite" className="text-center font-sans text-xs text-[#A8A095]">
             {status}
           </p>
         )}
       </section>
+        </>
+      )}
 
       {/* >>> SAVED LOCAL PACKS */}
       {savedPacks.length > 0 && (

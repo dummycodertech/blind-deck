@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { BriefcaseCaseView, BriefcaseRoundReveal } from "../../engine/types.ts";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
 import { HeroGameCard } from "../ui/HeroGameCard.tsx";
+import { MetallicBriefcase } from "./MetallicBriefcase.tsx";
 
 // >>> TYPES
 export interface KeptVaultLockerEntry {
@@ -162,87 +163,74 @@ export function PickACaseVault({
       </div>
 
       {/* >>> MAIN STAGE: 6-BRIEFCASE VAULT GRID */}
-      <main className="mx-auto grid min-h-0 w-full max-w-3xl flex-1 grid-cols-2 items-stretch gap-2.5 py-0.5 sm:grid-cols-3 sm:gap-4">
+      <main className="mx-auto grid min-h-0 w-full max-w-3xl flex-1 grid-cols-2 items-stretch gap-3 py-1 sm:grid-cols-3 sm:gap-4">
         {revealData !== null
           ? revealData.cases.map((c) => {
               const isLocked = c.caseIndex === revealData.lockedCaseIndex;
               const isOriginal = c.relation === "original";
               const isSwapped = c.relation === "swapped";
+              const accent = isLocked
+                ? "locked"
+                : isOriginal
+                  ? "rejected"
+                  : "unpicked";
               return (
-                <div key={c.caseIndex} className="flex flex-col">
-                  {/* Handle arch */}
-                  <div
-                    aria-hidden="true"
-                    className={`mx-auto h-2.5 w-14 rounded-t-md border-2 border-b-0 ${
-                      isLocked
-                        ? "border-[#22C55E]"
-                        : isOriginal
-                          ? "border-[#F5C438]/60"
-                          : "border-white/15 opacity-45"
-                    }`}
-                  />
-                  <div
-                    className={`flex flex-1 flex-col justify-between overflow-hidden rounded-xl border p-2.5 shadow-[0_5px_0_#0A0B0D] transition-all ${
-                      isLocked
-                        ? "border-[#22C55E] bg-[#F4EFE6] text-[#161412]"
-                        : isOriginal
-                          ? "border-[#F5C438]/70 bg-[#23272E] text-[#F5F0E6] opacity-80"
-                          : "border-white/10 bg-[#1B1F24] text-[#A8A095] opacity-45"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 font-mono text-[9px] font-bold uppercase">
-                      <span className="font-tabular">
-                        CASE {String(c.caseNumber).padStart(2, "0")}
+                <MetallicBriefcase
+                  key={c.caseIndex}
+                  caseNumber={c.caseNumber}
+                  isOpen
+                  accent={accent}
+                >
+                  <HeroGameCard
+                    cardId={c.option.id}
+                    name={c.option.name}
+                    subtitle={
+                      showPower && c.option.powerScore !== undefined
+                        ? `$${c.option.cost} · Pwr ${c.option.powerScore}`
+                        : `$${c.option.cost}`
+                    }
+                    packId={packId}
+                    image={c.option.image}
+                    variant="compact"
+                    className="h-full flex-1"
+                    topLeftSlot={
+                      <span className="font-tabular font-mono text-[9px] font-bold uppercase opacity-75">
+                        CASE {c.caseNumber}
                       </span>
+                    }
+                    topRightSlot={
                       <span
-                        className={`rounded px-1.5 py-[1px] ${
-                          isSwapped
+                        className={`rounded px-1.5 py-[1px] font-mono text-[9px] font-bold uppercase ${
+                          isSwapped || isLocked
                             ? "bg-[#22C55E] text-[#161412]"
-                            : isLocked
-                              ? "bg-[#22C55E] text-[#161412]"
-                              : isOriginal
-                                ? "bg-[#EF4444]/25 text-[#F87171]"
-                                : "bg-black/30 text-[#A8A095]"
+                            : isOriginal
+                              ? "bg-[#EF4444]/25 text-[#F87171]"
+                              : "bg-black/30 text-[#A8A095]"
                         }`}
                       >
                         {isSwapped ? "SWAPPED" : isLocked ? "KEPT" : isOriginal ? "REJECTED" : "MISSED"}
                       </span>
-                    </div>
-
-                    <div className="my-auto flex items-center gap-2 py-2">
-                      <EntityBadge
-                        name={c.option.name}
-                        packId={packId}
-                        image={c.option.image}
-                        accentColor={isLocked ? "#22C55E" : "#38BDF8"}
-                        size="sm"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="line-clamp-2 font-display text-sm font-extrabold leading-tight">
-                          {c.option.name}
-                        </div>
-                        <div className="font-tabular mt-0.5 font-mono text-[10px] font-bold opacity-80">
-                          ${c.option.cost}
-                          {showPower && c.option.powerScore !== undefined
-                            ? ` | Pwr ${c.option.powerScore}`
-                            : ""}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                    }
+                  />
+                </MetallicBriefcase>
               );
             })
           : cases.map((c) => {
               const isOpen = c.status === "opened";
               const isSwapTarget = openedCase !== null && !isOpen && !disabled;
-              const numLabel = String(c.caseNumber).padStart(2, "0");
 
               return (
                 <button
                   key={c.caseIndex}
                   type="button"
                   disabled={disabled || isOpen}
+                  aria-label={
+                    isOpen && c.item !== null
+                      ? `Case ${c.caseNumber}: ${c.item.name}`
+                      : isSwapTarget
+                        ? `Swap blind to case ${c.caseNumber}`
+                        : `Open case ${c.caseNumber}`
+                  }
                   onClick={() => {
                     if (openedCase === null) {
                       onOpenCase(c.caseIndex);
@@ -250,76 +238,37 @@ export function PickACaseVault({
                       onSwapCase(c.caseIndex);
                     }
                   }}
-                  className={`group flex flex-col text-left transition-transform ${
-                    !disabled && !isOpen ? "hover:-translate-y-1 active:translate-y-0.5" : ""
-                  }`}
+                  className="flex h-full w-full flex-col text-left active:translate-y-0.5"
                 >
-                  {/* Top metallic handle arch */}
-                  <div
-                    aria-hidden="true"
-                    className={`mx-auto h-2.5 w-14 rounded-t-md border-2 border-b-0 transition-colors ${
-                      isOpen
-                        ? "border-[#38BDF8]"
-                        : isSwapTarget
-                          ? "border-[#F5C438]"
-                          : "border-white/22 group-hover:border-[#38BDF8]/70"
-                    }`}
-                  />
-
-                  {isOpen && c.item !== null ? (
-                    /* Opened interior — shared collectible card frame */
-                    <HeroGameCard
-                      cardId={c.item.id}
-                      name={c.item.name}
-                      subtitle={c.item.subtitle}
-                      packId={packId}
-                      image={c.item.image}
-                      variant="compact"
-                      className="flex-1"
-                      topLeftSlot={
-                        <span className="font-tabular font-mono text-[9px] font-bold uppercase text-[#0284C7]">
-                          CASE {numLabel}
-                        </span>
-                      }
-                      topRightSlot={
-                        <span className="rounded bg-[#161412] px-1.5 py-[1px] font-mono text-[9px] font-bold uppercase text-[#F5C438]">
-                          YOUR PICK
-                        </span>
-                      }
-                    />
-                  ) : (
-                    /* Closed brushed gunmetal briefcase */
-                    <div
-                      className={`relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border bg-gradient-to-b from-[#2B3038] to-[#1D2026] p-3 shadow-[0_6px_0_#0A0B0D] transition-all ${
-                        isSwapTarget && swapModeArmed
-                          ? "final-slot-pulse border-[#F5C438] shadow-[0_6px_0_#0A0B0D,0_0_0_2px_rgba(245,196,56,0.55)]"
-                          : isSwapTarget
-                            ? "border-[#F5C438] shadow-[0_6px_0_#0A0B0D,0_0_0_1px_rgba(245,196,56,0.45)]"
-                            : "border-white/15 group-hover:border-[#38BDF8]/70"
-                      }`}
-                    >
-                      {/* Corner brass latch dots */}
-                      <span aria-hidden="true" className="absolute left-3 top-2.5 h-2 w-2 rounded-full bg-[#F5C438]/75 shadow-inner" />
-                      <span aria-hidden="true" className="absolute right-3 top-2.5 h-2 w-2 rounded-full bg-[#F5C438]/75 shadow-inner" />
-
-                      {/* Horizontal structural ribs */}
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-[38%] h-[1px] bg-white/8" />
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-[34%] h-[1px] bg-white/8" />
-
-                      <span className="font-tabular relative font-display text-[38px] font-extrabold leading-none tracking-[-0.04em] text-[#BAE6FD] sm:text-[44px]">
-                        {numLabel}
-                      </span>
-                      <span
-                        className={`relative mt-2 rounded px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider ${
-                          isSwapTarget
-                            ? "bg-[#F5C438]/20 text-[#F5C438]"
-                            : "bg-black/30 text-[#A8A095] group-hover:text-[#38BDF8]"
-                        }`}
-                      >
-                        {isSwapTarget ? "Swap Here" : "Open Case"}
-                      </span>
-                    </div>
-                  )}
+                  <MetallicBriefcase
+                    caseNumber={c.caseNumber}
+                    isOpen={isOpen && c.item !== null}
+                    isSwapTarget={isSwapTarget}
+                    swapArmed={swapModeArmed}
+                    accent={isOpen ? "locked" : "default"}
+                  >
+                    {isOpen && c.item !== null ? (
+                      <HeroGameCard
+                        cardId={c.item.id}
+                        name={c.item.name}
+                        subtitle={c.item.subtitle}
+                        packId={packId}
+                        image={c.item.image}
+                        variant="compact"
+                        className="h-full flex-1"
+                        topLeftSlot={
+                          <span className="font-tabular font-mono text-[9px] font-bold uppercase opacity-75">
+                            CASE {c.caseNumber}
+                          </span>
+                        }
+                        topRightSlot={
+                          <span className="rounded bg-[#161412] px-1.5 py-[1px] font-mono text-[9px] font-bold uppercase text-[#F5C438]">
+                            YOUR PICK
+                          </span>
+                        }
+                      />
+                    ) : null}
+                  </MetallicBriefcase>
                 </button>
               );
             })}
