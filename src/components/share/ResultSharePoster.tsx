@@ -1,5 +1,6 @@
 import { toBlob, toPng } from "html-to-image";
 import { useRef, useState } from "react";
+import { getBudgetMissionVerdict } from "../../data/packs/classicScenarioAdapter.ts";
 import type {
   AuctionPlayerSummary,
   BriefcaseSummary,
@@ -301,11 +302,15 @@ function PosterBody({
             );
           })}
         </div>
-        {model.summary.totalPower !== null && (
-          <div className="text-center font-mono text-[10px] font-bold uppercase text-[#22C55E]">
-            Total Power Score: {model.summary.totalPower}
-          </div>
-        )}
+        {model.summary.totalPower !== null && (() => {
+          const verdict = getBudgetMissionVerdict(model.summary.totalPower);
+          return (
+            <div className="flex flex-col items-center gap-0.5 border-t border-white/10 pt-1.5 font-mono text-[10px] font-bold uppercase">
+              <span style={{ color: verdict.accent }}>{verdict.label}</span>
+              <span className="text-[#A8A095]">Power Score: {model.summary.totalPower}</span>
+            </div>
+          );
+        })()}
       </div>
     );
   }
@@ -320,6 +325,7 @@ function PosterBody({
       <div className="flex flex-col gap-1.5">
         {model.summary.rounds.map((r) => {
           const picked = r.cases.find((c) => c.caseIndex === r.lockedCaseIndex);
+          const original = r.cases.find((c) => c.caseIndex === r.originalCaseIndex);
           const didSwap = r.swappedCaseIndex !== null;
           return (
             <div key={r.slotId} className="flex items-center gap-2 rounded-lg border border-[#38BDF8]/30 bg-[#1A1F24] p-1.5">
@@ -332,11 +338,16 @@ function PosterBody({
               />
               <div className="min-w-0 flex-1">
                 <div className="font-mono text-[8px] uppercase text-[#38BDF8]">
-                  {r.label} {didSwap ? "(SWAPPED)" : "(KEPT)"}
+                  {r.label}
                 </div>
                 <div className="truncate font-display text-[11px] font-extrabold text-[#F5F0E6]">
                   {picked?.option.name ?? "None"}
                 </div>
+                {didSwap && original !== undefined && (
+                  <div className="truncate font-mono text-[8px] uppercase text-[#F5C438]/90">
+                    Swapped from {original.option.name}
+                  </div>
+                )}
               </div>
               {picked !== undefined && (
                 <span className="font-tabular font-mono text-[10px] font-bold text-[#F5C438]">

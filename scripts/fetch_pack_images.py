@@ -5,7 +5,7 @@
 #   "pillow>=11.0.0",
 # ]
 # ///
-"""Resumable local WebP image fetcher, cover collage builder, and visual audit generator."""
+"""Resumable local WebP image fetcher with cross-pack reuse, gag guards, cover collages, and audit HTML."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -31,7 +32,7 @@ CARDS_DIR = ROOT / "public" / "cards"
 AUDIT_HTML_PATH = ROOT / "scripts" / "image-audit.html"
 MISSING_JSON_PATH = ROOT / "scripts" / ".missing-images.json"
 
-USER_AGENT = "BlindDeckAssetFetcher/1.0 (https://github.com/dummycodertech/blind-deck)"
+USER_AGENT = "BlindDeckAssetFetcher/1.1 (https://github.com/dummycodertech/blind-deck)"
 REQUEST_TIMEOUT = 15
 
 ANILIST_CHARACTER_PACKS = {"anime-fighters"}
@@ -39,6 +40,109 @@ ANILIST_MEDIA_PACKS = {"goat-anime-series"}
 TMDB_MOVIE_PACKS = {"movies", "bollywood-classics"}
 TMDB_TV_PACKS = {"binge-tv-shows"}
 POKEMON_PACKS = {"iconic-pokemon"}
+
+ANIME_QUERY_HINTS = (
+    "one piece",
+    "naruto",
+    "dragon ball",
+    "jujutsu kaisen",
+    "hunter x hunter",
+    "bleach",
+    "demon slayer",
+    "code geass",
+    "death note",
+    "attack on titan",
+    "my hero academia",
+    "jojo",
+    "baki",
+    "konosuba",
+    "seven deadly sins",
+    "one punch man",
+    "mob psycho",
+    "yu-gi-oh",
+    "berserk",
+    "frieren",
+    "ghibli",
+    "anime",
+)
+
+POKEMON_QUERY_NAMES = {
+    "pikachu",
+    "charizard",
+    "mewtwo",
+    "gengar",
+    "lucario",
+    "eevee",
+    "snorlax",
+    "greninja",
+    "rayquaza",
+    "bulbasaur",
+    "squirtle",
+}
+
+ABSTRACT_GAG_PHRASES = (
+    "alarm never goes off",
+    "friends bail",
+    "clipping toenails",
+    "clipping nails",
+    "pay 'n' spray",
+    "out-of-syllabus",
+    "out of syllabus",
+    "two voldemorts",
+    "empty seat",
+    "reply all",
+    "pushed directly to main",
+    "pushing to main",
+    "drops production",
+    "burns boiled water",
+    "microwaves fish",
+    "starts a bunker civil war",
+    "postponed by 1 full week",
+    "zero relatives recognize",
+    "all 6 friends actually make it",
+    "squeaky clown shoes",
+    "controller disconnects",
+    "hidden phase 3",
+    "surprise 2:00 am",
+    "for 5 mins",
+    "hello? anyone there",
+)
+
+STOPWORDS = {
+    "the",
+    "and",
+    "for",
+    "with",
+    "your",
+    "from",
+    "into",
+    "over",
+    "that",
+    "this",
+    "just",
+    "only",
+    "who",
+    "all",
+    "not",
+    "get",
+    "got",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "ten",
+    "man",
+    "guy",
+    "boy",
+    "girl",
+    "photo",
+    "image",
+    "close",
+    "mode",
+    "era",
+}
 
 EXCLUDED_COMMONS_TOKENS = (
     "map",
@@ -68,6 +172,63 @@ SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": USER_AGENT})
 
 _last_call_by_host: dict[str, float] = {}
+
+
+# >>> NORMALIZATION & CROSS-PACK DEDUPE CACHE
+def normalize_key(text: str) -> str:
+    stripped = re.sub(r"\([^)]*\)", " ", text)
+    stripped = stripped.lower()
+    stripped = re.sub(r"[^a-z0-9]+", " ", stripped).strip()
+    return stripped
+
+
+def meaningful_tokens(text: str) -> set[str]:
+    norm = normalize_key(text)
+    return {tok for tok in norm.split() if len(tok) >= 3 and tok not in STOPWORDS}
+
+
+def is_abstract_gag_item(name: str, query: str) -> bool:
+    hay = f"{name} {query}".lower()
+    if any(phrase in hay for phrase in ABSTRACT_GAG_PHRASES):
+        return True
+    if len(name.split()) > 7:
+        return True
+    return False
+
+
+def build_local_reuse_cache(catalog: list[dict[str, Any]]) -> dict[str, Path]:
+    cache: dict[str, Path] = {}
+    for pack in catalog:
+        storage_key = pack.get("storageKey") or pack["id"]
+        pack_dir = CARDS_DIR / storage_key
+        if not pack_dir.exists():
+            continue
+        for item in pack.get("items", []):
+            file_path = pack_dir / f"{item['id']}.webp"
+            if not file_path.exists():
+                continue
+            for raw in (item.get("id", ""), item.get("name", ""), item.get("imageQuery", "")):
+                key = normalize_key(str(raw))
+                if key and len(key) >= 3 and key not in cache:
+                    cache[key] = file_path
+    return cache
+
+
+def register_in_cache(cache: dict[str, Path], item: dict[str, Any], file_path: Path) -> None:
+    for raw in (item.get("id", ""), item.get("name", ""), item.get("imageQuery", "")):
+        key = normalize_key(str(raw))
+        if key and len(key) >= 3 and key not in cache:
+            cache[key] = file_path
+
+
+def find_reusable_local(cache: dict[str, Path], item: dict[str, Any]) -> Path | None:
+    for raw in (item.get("name", ""), item.get("imageQuery", ""), item.get("id", "")):
+        key = normalize_key(str(raw))
+        if key and len(key) >= 3 and key in cache:
+            candidate = cache[key]
+            if candidate.exists():
+                return candidate
+    return None
 
 
 # >>> HTTP HELPERS WITH POLITE RATE LIMITING AND 429 BACKOFF
@@ -105,14 +266,14 @@ def throttled_request(
             delay *= 2
             continue
 
-        if resp.status_code == 429:
+        if resp.status_code in (429, 503):
             retry_after = resp.headers.get("Retry-After")
             sleep_for = float(retry_after) if retry_after and retry_after.isdigit() else delay
-            time.sleep(min(sleep_for, 12.0))
+            time.sleep(min(sleep_for, 15.0))
             delay *= 2
             continue
 
-        if resp.status_code in (500, 502, 503, 504) and attempt < 2:
+        if resp.status_code in (500, 502, 504) and attempt < 2:
             time.sleep(delay)
             delay *= 2
             continue
@@ -132,7 +293,7 @@ def is_supported_photo_url(url: str) -> bool:
 def download_image_bytes(url: str) -> bytes | None:
     if not url or not is_supported_photo_url(url):
         return None
-    resp = throttled_request("GET", url, host_key="download", min_interval=0.12)
+    resp = throttled_request("GET", url, host_key="download", min_interval=0.15)
     if resp is None or resp.status_code != 200:
         return None
     ctype = (resp.headers.get("Content-Type") or "").lower()
@@ -145,9 +306,12 @@ def download_image_bytes(url: str) -> bytes | None:
 
 # >>> SOURCE FETCHERS
 def fetch_pokeapi(query: str) -> str | None:
-    slug = query.strip().lower().replace(" ", "-")
+    raw = query.strip().lower().replace("pokemon", "").strip()
+    slug = raw.replace(" ", "-")
     slug = POKEMON_SLUG_FIXES.get(slug, slug)
     slug = re.sub(r"[^a-z0-9-]", "", slug)
+    if not slug:
+        return None
     resp = throttled_request(
         "GET",
         f"https://pokeapi.co/api/v2/pokemon/{quote(slug)}",
@@ -176,7 +340,8 @@ def fetch_anilist_character(query: str, card_name: str) -> str | None:
       }
     }
     """
-    candidates = [query.strip(), card_name.strip()]
+    cleaned_name = re.sub(r"\([^)]*\)", "", card_name).strip()
+    candidates = [cleaned_name, query.strip(), card_name.strip()]
     seen: set[str] = set()
     for term in candidates:
         if not term or term.lower() in seen:
@@ -270,7 +435,7 @@ def fetch_wikipedia_rest(title: str) -> str | None:
         "GET",
         f"https://en.wikipedia.org/api/rest_v1/page/summary/{quote(cleaned, safe='()')}",
         host_key="wikimedia",
-        min_interval=0.25,
+        min_interval=0.35,
     )
     if resp is None or resp.status_code != 200:
         return None
@@ -292,7 +457,7 @@ def fetch_wikipedia_search(query: str) -> str | None:
         "GET",
         "https://en.wikipedia.org/w/api.php",
         host_key="wikimedia",
-        min_interval=0.25,
+        min_interval=0.35,
         params={
             "action": "query",
             "generator": "search",
@@ -318,12 +483,12 @@ def fetch_wikipedia_search(query: str) -> str | None:
     return None
 
 
-def fetch_wikimedia_commons(query: str) -> str | None:
+def fetch_wikimedia_commons(query: str, *, strict_overlap: bool = False) -> str | None:
     resp = throttled_request(
         "GET",
         "https://commons.wikimedia.org/w/api.php",
         host_key="wikimedia",
-        min_interval=0.25,
+        min_interval=0.35,
         params={
             "action": "query",
             "generator": "search",
@@ -338,6 +503,7 @@ def fetch_wikimedia_commons(query: str) -> str | None:
     )
     if resp is None or resp.status_code != 200:
         return None
+    q_tokens = meaningful_tokens(query)
     try:
         pages = resp.json().get("query", {}).get("pages", {})
         sorted_pages = sorted(pages.values(), key=lambda p: p.get("index", 999))
@@ -345,6 +511,12 @@ def fetch_wikimedia_commons(query: str) -> str | None:
             title_lower = str(page.get("title", "")).lower()
             if any(tok in title_lower for tok in EXCLUDED_COMMONS_TOKENS):
                 continue
+            if strict_overlap and q_tokens:
+                t_tokens = meaningful_tokens(title_lower)
+                overlap = len(q_tokens & t_tokens)
+                required = 2 if len(q_tokens) >= 3 else 1
+                if overlap < required:
+                    continue
             infos = page.get("imageinfo", [])
             if not infos:
                 continue
@@ -363,23 +535,49 @@ def fetch_wikimedia_commons(query: str) -> str | None:
     return None
 
 
+def is_anime_scenario_query(query: str) -> bool:
+    q = query.lower()
+    return any(hint in q for hint in ANIME_QUERY_HINTS)
+
+
+def is_pokemon_scenario_query(name: str, query: str) -> bool:
+    hay = f"{name} {query}".lower()
+    if "pokemon" in hay:
+        return True
+    first = normalize_key(name).split(" ")[0] if normalize_key(name) else ""
+    return first in POKEMON_QUERY_NAMES
+
+
 def resolve_image_url(
-    pack_id: str,
-    card: dict[str, Any],
+    pack: dict[str, Any],
+    item: dict[str, Any],
     tmdb_key: str | None,
 ) -> tuple[str | None, str]:
-    query = str(card.get("imageQuery") or card["name"])
-    name = str(card["name"])
+    pack_id = pack["id"]
+    pack_kind = pack.get("packKind", "entity_pool")
+    is_scenario = pack_kind in ("budget_scenario", "case_scenario")
+    query = str(item.get("imageQuery") or item["name"])
+    name = str(item["name"])
 
-    if pack_id in POKEMON_PACKS or card.get("imageFit") == "contain":
+    if pack_id in POKEMON_PACKS or item.get("imageFit") == "contain":
         url = fetch_pokeapi(query)
         if url:
             return url, "pokeapi"
+
+    if is_scenario and is_pokemon_scenario_query(name, query):
+        url = fetch_pokeapi(name)
+        if url:
+            return url, "pokeapi-scenario"
 
     if pack_id in ANILIST_CHARACTER_PACKS:
         url = fetch_anilist_character(query, name)
         if url:
             return url, "anilist-char"
+
+    if is_scenario and is_anime_scenario_query(query):
+        url = fetch_anilist_character(query, name)
+        if url:
+            return url, "anilist-scenario"
 
     if pack_id in ANILIST_MEDIA_PACKS:
         url = fetch_anilist_media(query, name)
@@ -396,21 +594,27 @@ def resolve_image_url(
     if url:
         return url, "wiki-rest"
 
-    url = fetch_wikipedia_search(query)
-    if url:
-        return url, "wiki-search"
+    # Skip fuzzy search fallbacks on pure comedic/situational scenario gag cards.
+    if is_scenario and is_abstract_gag_item(name, query):
+        return None, "svg_fallback"
 
-    # Retry Wikipedia with just the card name if query had extra qualifiers.
-    if query.strip().lower() != name.strip().lower():
-        url = fetch_wikipedia_rest(name)
+    if not is_scenario:
+        url = fetch_wikipedia_search(query)
         if url:
-            return url, "wiki-rest-name"
+            return url, "wiki-search"
 
-    url = fetch_wikimedia_commons(query)
+    if query.strip().lower() != name.strip().lower():
+        clean_name = re.sub(r"\([^)]*\)", "", name).strip()
+        if clean_name:
+            url = fetch_wikipedia_rest(clean_name)
+            if url:
+                return url, "wiki-rest-name"
+
+    url = fetch_wikimedia_commons(query, strict_overlap=is_scenario)
     if url:
         return url, "commons"
 
-    return None, "missing"
+    return None, "svg_fallback" if is_scenario else "missing"
 
 
 # >>> PILLOW WEBP PROCESSING
@@ -446,16 +650,15 @@ def save_webp_thumbnail(raw_bytes: bytes, out_path: Path, image_fit: str) -> boo
 
 
 def build_pack_cover(pack: dict[str, Any]) -> bool:
-    pack_id = pack["id"]
-    pack_dir = CARDS_DIR / pack_id
+    storage_key = pack.get("storageKey") or pack["id"]
+    pack_dir = CARDS_DIR / storage_key
     if not pack_dir.exists():
         return False
 
-    tier5 = [c for c in pack["cards"] if c.get("qualityTier") == 5]
-    ordered = tier5 + [c for c in pack["cards"] if c.get("qualityTier") != 5]
+    ordered = sorted(pack.get("items", []), key=lambda x: x.get("priorityRank", 3))
     chosen: list[Path] = []
-    for card in ordered:
-        candidate = pack_dir / f"{card['id']}.webp"
+    for item in ordered:
+        candidate = pack_dir / f"{item['id']}.webp"
         if candidate.exists():
             chosen.append(candidate)
         if len(chosen) == 4:
@@ -490,101 +693,134 @@ def build_pack_cover(pack: dict[str, Any]) -> bool:
     return True
 
 
-# >>> AUDIT CONTACT SHEET GENERATOR
-def generate_audit_html(catalog: list[dict[str, Any]]) -> dict[str, Any]:
+# >>> AUDIT CONTACT SHEET GENERATOR (ALL 78 PACKS)
+def generate_audit_html(
+    catalog: list[dict[str, Any]],
+    fallback_reasons: dict[str, str],
+) -> dict[str, Any]:
     total_cards = 0
     total_present = 0
     total_bytes = 0
     missing_entries: list[dict[str, str]] = []
     sections: list[str] = []
-    options: list[str] = []
+
+    counts_by_kind = {"entity_pool": 0, "budget_scenario": 0, "case_scenario": 0}
+    optgroups: dict[str, list[str]] = {
+        "entity_pool": [],
+        "budget_scenario": [],
+        "case_scenario": [],
+    }
 
     for pack in catalog:
-        pack_id = pack["id"]
+        pack_kind = pack.get("packKind", "entity_pool")
+        counts_by_kind[pack_kind] = counts_by_kind.get(pack_kind, 0) + 1
+        storage_key = pack.get("storageKey") or pack["id"]
         pack_name = pack["name"]
-        pack_dir = CARDS_DIR / pack_id
+        pack_dir = CARDS_DIR / storage_key
         pack_present = 0
         card_html_parts: list[str] = []
 
-        for card in pack["cards"]:
+        for item in pack.get("items", []):
             total_cards += 1
-            file_path = pack_dir / f"{card['id']}.webp"
+            file_path = pack_dir / f"{item['id']}.webp"
             exists = file_path.exists()
             if exists:
                 total_present += 1
                 pack_present += 1
                 total_bytes += file_path.stat().st_size
-                rel = f"../public/cards/{pack_id}/{card['id']}.webp"
-                preview = f'<img src="{html.escape(rel)}" alt="{html.escape(card["name"])}" loading="lazy" />'
+                rel = f"../public/cards/{storage_key}/{item['id']}.webp"
+                preview = f'<img src="{html.escape(rel)}" alt="{html.escape(item["name"])}" loading="lazy" />'
                 badge = '<span class="ok">OK</span>'
                 cls = "card present"
             else:
+                reason = fallback_reasons.get(f"{storage_key}/{item['id']}", "missing")
                 missing_entries.append(
                     {
-                        "packId": pack_id,
-                        "cardId": card["id"],
-                        "name": card["name"],
-                        "imageQuery": card.get("imageQuery", ""),
+                        "packKind": pack_kind,
+                        "storageKey": storage_key,
+                        "cardId": item["id"],
+                        "name": item["name"],
+                        "imageQuery": item.get("imageQuery", ""),
+                        "reason": reason,
                     }
                 )
-                preview = '<div class="miss-box">NO IMAGE</div>'
-                badge = '<span class="miss">MISSING (SVG FALLBACK)</span>'
+                preview = '<div class="miss-box">SVG</div>'
+                label = "SVG FALLBACK" if reason == "svg_fallback" else "MISSING (SVG)"
+                badge = f'<span class="miss">{label}</span>'
                 cls = "card missing"
 
             card_html_parts.append(
                 f'<div class="{cls}">'
                 f'{preview}'
                 f'<div class="meta">'
-                f'<div class="name">{html.escape(card["name"])}</div>'
-                f'<div class="slug">{html.escape(card["id"])}</div>'
-                f'<div class="query">{html.escape(card.get("imageQuery", ""))}</div>'
+                f'<div class="name">{html.escape(item["name"])}</div>'
+                f'<div class="slug">{html.escape(item["id"])}</div>'
+                f'<div class="query">{html.escape(item.get("imageQuery", ""))}</div>'
                 f'{badge}'
                 f'</div></div>'
             )
 
-        options.append(f'<option value="{html.escape(pack_id)}">{html.escape(pack_name)} ({pack_present}/{len(pack["cards"])})</option>')
+        kind_label = "CLASSIC" if pack_kind == "entity_pool" else "BUDGET" if pack_kind == "budget_scenario" else "CASES"
+        optgroups.setdefault(pack_kind, []).append(
+            f'<option value="{html.escape(storage_key)}">{html.escape(pack_name)} ({pack_present}/{len(pack["items"])})</option>'
+        )
         sections.append(
-            f'<section id="pack-{html.escape(pack_id)}" class="pack">'
-            f'<h2>{html.escape(pack_name)} <span class="count">{pack_present} / {len(pack["cards"])}</span></h2>'
+            f'<section id="pack-{html.escape(storage_key)}" class="pack" data-kind="{html.escape(pack_kind)}">'
+            f'<h2>{html.escape(pack_name)} <span class="kind">{kind_label}</span> <span class="count">{pack_present} / {len(pack["items"])}</span></h2>'
             f'<div class="grid">{"".join(card_html_parts)}</div>'
             f'</section>'
         )
 
     size_mb = total_bytes / (1024 * 1024)
+    select_html = (
+        f'<optgroup label="Classic ({counts_by_kind["entity_pool"]})">{"".join(optgroups["entity_pool"])}</optgroup>'
+        f'<optgroup label="Budget Builder ({counts_by_kind["budget_scenario"]})">{"".join(optgroups["budget_scenario"])}</optgroup>'
+        f'<optgroup label="Pick A Case ({counts_by_kind["case_scenario"]})">{"".join(optgroups["case_scenario"])}</optgroup>'
+    )
     page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Blind Deck Image Audit</title>
+<title>Blind Deck 78-Pack Image Audit</title>
 <style>
   body {{ margin:0; font-family: system-ui, sans-serif; background:#121110; color:#f5f0e6; }}
-  header {{ position:sticky; top:0; z-index:10; background:#1b1917; border-bottom:1px solid #332e29; padding:12px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }}
-  .stats {{ font-family: ui-monospace, monospace; font-size:13px; }}
-  button, select {{ background:#24211e; color:#f5f0e6; border:1px solid #4a433b; border-radius:8px; padding:8px 12px; font-size:12px; cursor:pointer; }}
-  button.active {{ background:#ef4444; border-color:#ef4444; color:#fff; font-weight:700; }}
+  header {{ position:sticky; top:0; z-index:10; background:#1b1917; border-bottom:1px solid #332e29; padding:12px 20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }}
+  .stats {{ font-family: ui-monospace, monospace; font-size:12px; }}
+  .tabs {{ display:flex; gap:6px; flex-wrap:wrap; }}
+  button, select {{ background:#24211e; color:#f5f0e6; border:1px solid #4a433b; border-radius:8px; padding:6px 10px; font-size:11px; cursor:pointer; font-family:ui-monospace, monospace; }}
+  button.tab.active {{ background:#f5f0e6; border-color:#f5f0e6; color:#141210; font-weight:700; }}
+  button#toggleMissing.active {{ background:#ef4444; border-color:#ef4444; color:#fff; font-weight:700; }}
   main {{ padding:16px 20px 60px; max-width:1400px; margin:0 auto; }}
-  h2 {{ margin:24px 0 10px; font-size:18px; display:flex; gap:10px; align-items:center; }}
-  .count {{ font-family:ui-monospace, monospace; font-size:12px; background:#24211e; padding:2px 8px; border-radius:6px; color:#f5c438; }}
+  h2 {{ margin:24px 0 10px; font-size:17px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }}
+  .kind {{ font-family:ui-monospace, monospace; font-size:10px; background:#2b2621; padding:2px 6px; border-radius:5px; color:#a8a095; }}
+  .count {{ font-family:ui-monospace, monospace; font-size:11px; background:#24211e; padding:2px 8px; border-radius:6px; color:#f5c438; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(156px, 1fr)); gap:10px; }}
   .card {{ background:#1b1917; border:1px solid #2c2723; border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }}
   .card img {{ width:128px; height:128px; object-fit:cover; margin:8px auto 0; border-radius:8px; background:#0f0e0d; }}
-  .miss-box {{ width:128px; height:128px; margin:8px auto 0; border-radius:8px; background:#2b1212; border:1px dashed #ef4444; display:flex; align-items:center; justify-content:center; font-size:11px; color:#f87171; font-weight:700; }}
+  .miss-box {{ width:128px; height:128px; margin:8px auto 0; border-radius:8px; background:#231818; border:1px dashed #6e685f; display:flex; align-items:center; justify-content:center; font-size:11px; color:#a8a095; font-weight:700; }}
   .meta {{ padding:8px; font-size:11px; display:flex; flex-direction:column; gap:2px; }}
   .name {{ font-weight:700; font-size:12px; }}
   .slug, .query {{ font-family:ui-monospace, monospace; color:#a8a095; font-size:10px; word-break:break-word; }}
   .ok {{ margin-top:4px; align-self:flex-start; background:#14532d; color:#86efac; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:700; }}
-  .miss {{ margin-top:4px; align-self:flex-start; background:#dc2626; color:#fff; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:700; }}
+  .miss {{ margin-top:4px; align-self:flex-start; background:#2b2621; color:#d6d3d1; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:700; }}
   body.missing-only .card.present {{ display:none; }}
+  section.pack.hidden {{ display:none; }}
 </style>
 </head>
 <body>
 <header>
-  <div class="stats">Fetched: <strong>{total_present} / {total_cards}</strong> | Disk: <strong>{size_mb:.2f} MB</strong> | Missing: <strong>{len(missing_entries)}</strong></div>
+  <div class="stats">Fetched: <strong>{total_present} / {total_cards}</strong> | Disk: <strong>{size_mb:.2f} MB</strong> | Fallback/Missing: <strong>{len(missing_entries)}</strong></div>
+  <div class="tabs">
+    <button class="tab active" data-filter="all" type="button">ALL ({len(catalog)})</button>
+    <button class="tab" data-filter="entity_pool" type="button">CLASSIC ({counts_by_kind["entity_pool"]})</button>
+    <button class="tab" data-filter="budget_scenario" type="button">BUDGET ({counts_by_kind["budget_scenario"]})</button>
+    <button class="tab" data-filter="case_scenario" type="button">CASES ({counts_by_kind["case_scenario"]})</button>
+  </div>
   <div style="display:flex; gap:8px; align-items:center;">
     <select id="jump" onchange="if(this.value) location.hash='pack-'+this.value">
       <option value="">Jump to pack...</option>
-      {"".join(options)}
+      {select_html}
     </select>
     <button id="toggleMissing" type="button">SHOW MISSING ONLY</button>
   </div>
@@ -595,6 +831,18 @@ def generate_audit_html(catalog: list[dict[str, Any]]) -> dict[str, Any]:
   btn.addEventListener('click', () => {{
     const active = document.body.classList.toggle('missing-only');
     btn.classList.toggle('active', active);
+  }});
+  const tabs = document.querySelectorAll('button.tab');
+  const packs = document.querySelectorAll('section.pack');
+  tabs.forEach(tab => {{
+    tab.addEventListener('click', () => {{
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+      packs.forEach(p => {{
+        p.classList.toggle('hidden', filter !== 'all' && p.dataset.kind !== filter);
+      }});
+    }});
   }});
 </script>
 </body>
@@ -612,11 +860,12 @@ def generate_audit_html(catalog: list[dict[str, Any]]) -> dict[str, Any]:
 
 # >>> MAIN CLI
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Fetch local 256x256 WebP card images for Blind Deck.")
-    parser.add_argument("--pack", action="append", default=[], help="Pack ID(s), repeatable or comma-separated")
+    parser = argparse.ArgumentParser(description="Fetch local 256x256 WebP card images for Blind Deck (78 packs).")
+    parser.add_argument("--kind", default="all", help="Comma-separated kinds: all, entity_pool, budget_scenario, case_scenario")
+    parser.add_argument("--pack", action="append", default=[], help="Pack id or storageKey(s), repeatable or comma-separated")
     parser.add_argument("--only-missing", action="store_true", default=True, help="Skip existing WebP files")
     parser.add_argument("--force", action="store_true", help="Overwrite existing WebP files")
-    parser.add_argument("--limit", type=int, default=0, help="Max cards per pack to fetch")
+    parser.add_argument("--limit", type=int, default=0, help="Max items per pack to fetch")
     parser.add_argument("--covers-only", action="store_true", help="Only rebuild _cover.webp collages and audit HTML")
     return parser.parse_args()
 
@@ -628,66 +877,103 @@ def main() -> int:
         return 1
 
     catalog: list[dict[str, Any]] = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    # Normalize legacy catalog shape if ever invoked on an older file.
+    for p in catalog:
+        if "items" not in p and "cards" in p:
+            p["items"] = p["cards"]
+        p.setdefault("storageKey", p["id"])
+        p.setdefault("packKind", "entity_pool")
+
+    allowed_kinds = {k.strip() for k in args.kind.split(",") if k.strip()}
+    if "all" in allowed_kinds:
+        allowed_kinds = {"entity_pool", "budget_scenario", "case_scenario"}
+
     requested: set[str] = set()
     for raw in args.pack:
         for item in raw.split(","):
             if item.strip():
                 requested.add(item.strip())
 
-    selected = [p for p in catalog if not requested or p["id"] in requested]
+    selected = [
+        p
+        for p in catalog
+        if p["packKind"] in allowed_kinds
+        and (not requested or p["id"] in requested or p["storageKey"] in requested)
+    ]
     if not selected:
         print("No matching packs found.", file=sys.stderr)
         return 1
 
     tmdb_key = os.environ.get("TMDB_API_KEY") or None
     only_missing = False if args.force else args.only_missing
+    reuse_cache = build_local_reuse_cache(catalog)
+    fallback_reasons: dict[str, str] = {}
 
     fetched_total = 0
+    reused_total = 0
     skipped_total = 0
-    failed_total = 0
+    fallback_total = 0
 
     for pack in selected:
-        pack_id = pack["id"]
+        storage_key = pack["storageKey"]
         if args.covers_only:
             ok = build_pack_cover(pack)
-            print(f"[{pack_id}] cover={'OK' if ok else 'SKIP'}")
+            print(f"[{storage_key}] cover={'OK' if ok else 'SKIP'}")
             continue
 
-        cards = pack["cards"][: args.limit] if args.limit > 0 else pack["cards"]
+        items = pack["items"][: args.limit] if args.limit > 0 else pack["items"]
         pack_ok = 0
+        pack_reuse = 0
         pack_skip = 0
-        pack_fail = 0
+        pack_fallback = 0
 
-        for card in cards:
-            out_path = CARDS_DIR / pack_id / f"{card['id']}.webp"
+        for item in items:
+            out_path = CARDS_DIR / storage_key / f"{item['id']}.webp"
             if only_missing and out_path.exists():
                 pack_skip += 1
                 continue
 
-            url, source = resolve_image_url(pack_id, card, tmdb_key)
+            reusable = find_reusable_local(reuse_cache, item)
+            if reusable is not None and reusable.resolve() != out_path.resolve():
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(reusable, out_path)
+                pack_reuse += 1
+                print(f"  [REUSE] {storage_key}/{item['id']} <- {reusable.parent.name}/{reusable.name}")
+                continue
+
+            url, source = resolve_image_url(pack, item, tmdb_key)
             if not url:
-                pack_fail += 1
-                print(f"  [MISS] {pack_id}/{card['id']} ({card.get('imageQuery', '')})")
+                pack_fallback += 1
+                fallback_reasons[f"{storage_key}/{item['id']}"] = source
+                print(f"  [SVG]   {storage_key}/{item['id']} ({source}: {item.get('imageQuery', '')})")
                 continue
 
             raw_bytes = download_image_bytes(url)
-            image_fit = str(card.get("imageFit") or pack.get("imageFit") or "center")
+            image_fit = str(item.get("imageFit") or pack.get("imageFit") or "center")
             if raw_bytes and save_webp_thumbnail(raw_bytes, out_path, image_fit):
                 pack_ok += 1
-                print(f"  [OK]   {pack_id}/{card['id']} <- {source}")
+                register_in_cache(reuse_cache, item, out_path)
+                print(f"  [OK]    {storage_key}/{item['id']} <- {source}")
             else:
-                pack_fail += 1
-                print(f"  [FAIL] {pack_id}/{card['id']} <- {source} (invalid image)")
+                pack_fallback += 1
+                fallback_reasons[f"{storage_key}/{item['id']}"] = "svg_fallback"
+                print(f"  [FAIL]  {storage_key}/{item['id']} <- {source} (invalid image)")
 
         build_pack_cover(pack)
         fetched_total += pack_ok
+        reused_total += pack_reuse
         skipped_total += pack_skip
-        failed_total += pack_fail
-        print(f"[{pack_id}] ok={pack_ok} skip={pack_skip} fail={pack_fail}")
+        fallback_total += pack_fallback
+        print(
+            f"[{storage_key}] ok={pack_ok} reused={pack_reuse} skip={pack_skip} fallback={pack_fallback}"
+        )
 
-    summary = generate_audit_html(catalog)
+    summary = generate_audit_html(catalog, fallback_reasons)
     print(
-        f"\nSummary: fetched={fetched_total} skipped={skipped_total} failed={failed_total} | "
+        f"\nReused locally: {reused_total} | Freshly fetched: {fetched_total} | "
+        f"Skipped existing: {skipped_total} | Fallback SVG: {fallback_total}"
+    )
+    print(
         f"Audit: {summary['totalPresent']}/{summary['totalCards']} present ({summary['sizeMb']} MB)"
     )
     print(f"Audit HTML: {AUDIT_HTML_PATH}")

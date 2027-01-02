@@ -1,7 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  CASES_SCENARIO_MANIFESTS,
+  getCaseScenarioManifest,
+} from "../data/packs/casesRegistry.ts";
+import {
+  adaptClassicPackToCaseDeck,
+  caseScenarioRoundsToDeck,
+} from "../data/packs/classicScenarioAdapter.ts";
+import { loadPackWithCards } from "../data/packs/loader.ts";
 import { briefcaseEngine, buildBriefcaseRoundReveal } from "../engine/briefcase.ts";
 import { sampleBriefcaseDeck } from "../engine/sampler.ts";
-import type { BriefcaseRoundReveal, BriefcaseState } from "../engine/types.ts";
+import type {
+  BriefcaseRoundReveal,
+  BriefcaseRoundSample,
+  BriefcaseState,
+} from "../engine/types.ts";
 import { isPackCompatibleWithMode } from "../lib/modes.ts";
 import { loadBlueprintPack } from "../lib/packs.ts";
 import {
@@ -11,7 +24,7 @@ import {
   type ModeUrlParams,
 } from "../lib/seed.ts";
 import { playCue, vibrate } from "../lib/sound.ts";
-import type { PackIndexEntry, SlotBlueprintPack } from "../schemas/pack.ts";
+import type { PackBasis, PackIndexEntry } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
 import { GameTopBar } from "./game/GameTopBar.tsx";
 import {
@@ -30,6 +43,13 @@ interface BriefcaseSoloViewProps {
   onHome: () => void;
 }
 
+interface ActiveCaseMeta {
+  slug: string;
+  title: string;
+  version: number;
+  basis: PackBasis;
+}
+
 // >>> COMPONENT
 export function BriefcaseSoloView({
   packs,
@@ -41,9 +61,9 @@ export function BriefcaseSoloView({
   const compatPacks = packs.filter((p) => isPackCompatibleWithMode(p, "briefcase"));
 
   const [selectedSlug, setSelectedSlug] = useState(
-    urlParams.pack ?? compatPacks[0]?.slug ?? "build-gta-vii",
+    urlParams.pack ?? CASES_SCENARIO_MANIFESTS[0]?.id ?? compatPacks[0]?.slug ?? "chaotic-family",
   );
-  const [activePack, setActivePack] = useState<SlotBlueprintPack | null>(null);
+  const [activePack, setActivePack] = useState<ActiveCaseMeta | null>(null);
   const [activeSeed, setActiveSeed] = useState<string | null>(null);
   const [versionMismatch, setVersionMismatch] = useState(false);
   const [state, setState] = useState<BriefcaseState | null>(null);
@@ -62,23 +82,63 @@ export function BriefcaseSoloView({
     setError(null);
     setPendingReveal(null);
     try {
-      const pack = await loadBlueprintPack(slug);
-      const sampled = sampleBriefcaseDeck(pack, seed);
-      if (!sampled.ok) {
-        setError(sampled.error.message);
-        setLoading(false);
-        return;
+      let deck: BriefcaseRoundSample[];
+      let meta: ActiveCaseMeta;
+
+      const scenario = getCaseScenarioManifest(slug);
+      if (scenario !== null) {
+        const rounds = await scenario.loadRounds();
+        deck = caseScenarioRoundsToDeck(rounds, seed, scenario.id);
+        meta = {
+          slug: scenario.id,
+          title: scenario.name,
+          version: 1,
+          basis: "taste",
+        };
+      } else {
+        const indexEntry = packs.find((p) => p.slug === slug);
+        if (indexEntry?.modeType === "entity_pool") {
+          const loaded = await loadPackWithCards(slug);
+          if (loaded === null) {
+            setError(`Could not load pack "${slug}".`);
+            setLoading(false);
+            return;
+          }
+          deck = adaptClassicPackToCaseDeck(loaded, seed);
+          meta = {
+            slug: loaded.manifest.id,
+            title: loaded.manifest.name,
+            version: loaded.manifest.version ?? 1,
+            basis: "taste",
+          };
+        } else {
+          const pack = await loadBlueprintPack(slug);
+          const sampled = sampleBriefcaseDeck(pack, seed);
+          if (!sampled.ok) {
+            setError(sampled.error.message);
+            setLoading(false);
+            return;
+          }
+          deck = sampled.deck;
+          meta = {
+            slug: pack.slug,
+            title: pack.title,
+            version: pack.version,
+            basis: pack.basis,
+          };
+        }
       }
-      setActivePack(pack);
+
+      setActivePack(meta);
       setActiveSeed(seed);
-      setVersionMismatch(hasPackVersionMismatch(requestedVersion, pack.version));
-      setState(briefcaseEngine.init(sampled.deck, { basis: pack.basis }));
+      setVersionMismatch(hasPackVersionMismatch(requestedVersion, meta.version));
+      setState(briefcaseEngine.init(deck, { basis: meta.basis }));
       setLoading(false);
       playCue("flip", soundEnabled);
 
       if (syncUrl) {
-        startedKeyRef.current = `${pack.slug}|${seed}`;
-        onNavigateUrl(buildModeUrl("briefcase", pack.slug, pack.version, seed), true);
+        startedKeyRef.current = `${meta.slug}|${seed}`;
+        onNavigateUrl(buildModeUrl("briefcase", meta.slug, meta.version, seed), true);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load pack.");
@@ -171,6 +231,26 @@ export function BriefcaseSoloView({
             Pick a Pack
           </h2>
           <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {CASES_SCENARIO_MANIFESTS.map((scenario) => {
+              const active = selectedSlug === scenario.id;
+              return (
+                <button
+                  key={scenario.id}
+                  type="button"
+                  onClick={() => setSelectedSlug(scenario.id)}
+                  className={`btn-tactile-sm flex flex-col gap-2 rounded-2xl p-3 text-left ${
+                    active
+                      ? "border-[var(--ink-primary)] bg-[var(--bg-surface-2)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                  }`}
+                >
+                  <EntityBadge name={scenario.name} packId={scenario.id} accentColor={active ? "#38BDF8" : undefined} size="sm" />
+                  <span className="line-clamp-2 font-display text-sm font-extrabold text-[var(--ink-primary)]">
+                    {scenario.name}
+                  </span>
+                </button>
+              );
+            })}
             {compatPacks.map((pack) => {
               const active = selectedSlug === pack.slug;
               return (
@@ -202,7 +282,7 @@ export function BriefcaseSoloView({
 
         <button
           type="button"
-          disabled={loading || compatPacks.length === 0}
+          disabled={loading}
           onClick={() => void startRound(selectedSlug, generateSeed(), null, true)}
           className="btn-tactile mt-auto min-h-14 w-full rounded-2xl bg-[#38BDF8] px-4 font-display text-base font-extrabold uppercase text-[#121110] disabled:opacity-40"
         >
@@ -217,11 +297,14 @@ export function BriefcaseSoloView({
     label: r.label,
     name: r.pickedOption.name,
     cost: r.pickedOption.cost,
+    image: r.pickedOption.image,
   }));
+  const roundLabels = state.deck.map((r) => r.label);
 
   // >>> STAGGERED ROUND REVEAL
   if (pendingReveal !== null) {
     const isLast = briefcaseEngine.isOver(state);
+    const nextRoundLabel = isLast ? null : (state.deck[state.currentIndex]?.label ?? null);
     return (
       <div className="flex h-dvh max-h-dvh w-full flex-col overflow-hidden">
         <GameTopBar
@@ -240,6 +323,8 @@ export function BriefcaseSoloView({
           roundIndex={Math.max(0, state.rounds.length - 1)}
           totalRounds={state.deck.length}
           currentLabel={pendingReveal.label}
+          roundLabels={roundLabels}
+          nextRoundLabel={nextRoundLabel}
           cases={[]}
           openedCaseIndex={null}
           keptLocker={keptLocker}
@@ -366,6 +451,7 @@ export function BriefcaseSoloView({
         roundIndex={view.currentIndex}
         totalRounds={view.totalRounds}
         currentLabel={view.currentLabel ?? ""}
+        roundLabels={roundLabels}
         cases={view.cases}
         openedCaseIndex={view.openedCaseIndex}
         keptLocker={keptLocker}

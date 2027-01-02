@@ -17,6 +17,9 @@
     "catalog:export": "node scripts/export-catalog.ts",
     "search:embeddings": "npm run catalog:export && node scripts/build-embeddings.mjs",
     "images:fetch": "npm run catalog:export && uv run scripts/fetch_pack_images.py",
+    "images:fetch:classic": "npm run catalog:export && uv run scripts/fetch_pack_images.py --kind entity_pool",
+    "images:fetch:scenarios": "npm run catalog:export && uv run scripts/fetch_pack_images.py --kind budget_scenario,case_scenario",
+    "images:smoke:scenarios": "npm run catalog:export && uv run scripts/fetch_pack_images.py --kind budget_scenario,case_scenario --pack defeat-voldemort,chaotic-family,friends-goa-trip,bollywood-blockbuster-cast --limit 4",
     "images:smoke": "npm run catalog:export && uv run scripts/fetch_pack_images.py --pack ipl-legends,iconic-pokemon,indian-street-food --limit 5",
     "room-server": "node adapters/node/server.ts"
   },

@@ -37,17 +37,37 @@ function dotProduct(a, b) {
   return sum;
 }
 
-// >>> COMPUTE 28 PACK EMBEDDINGS
+// >>> COMPUTE 78 PACK EMBEDDINGS
 const packs = [];
 for (const pack of catalog) {
-  const text = `${pack.name}. ${pack.shortHook}. Category: ${pack.category}. Vibes and themes: ${pack.vibeTags.join(", ")}. ${pack.semanticSummary} Notable cards: ${pack.sampleCardNames.slice(0, 40).join(", ")}`;
+  const packKind = pack.packKind ?? "entity_pool";
+  const compositeId = pack.compositeId ?? pack.id;
+  const modePrefix =
+    packKind === "budget_scenario"
+      ? "Budget Builder $15 mission: "
+      : packKind === "case_scenario"
+        ? "Pick A Case blind briefcase scenario: "
+        : "";
+  const description = pack.missionOrPremise || pack.shortHook;
+  const sampleNames = Array.isArray(pack.sampleItemNames)
+    ? pack.sampleItemNames
+    : Array.isArray(pack.sampleCardNames)
+      ? pack.sampleCardNames
+      : [];
+
+  const text = `${pack.name}. ${modePrefix}${description}. Category: ${pack.category}. Vibes: ${pack.vibeTags.join(", ")}. ${pack.semanticSummary} Notable picks: ${sampleNames.slice(0, 36).join(", ")}`;
   const output = await extractor(text, {
     pooling: "mean",
     normalize: true,
   });
   const rawList = output.tolist()[0];
   const vector = rawList.map(round4);
-  packs.push({ id: pack.id, vector });
+  packs.push({
+    id: compositeId,
+    packId: pack.id,
+    packKind,
+    vector,
+  });
 }
 
 const payload = {
@@ -64,17 +84,21 @@ console.log(
   `Wrote ${packs.length} x ${payload.dimensions}-dim embeddings -> ${OUT_PATH} (${(byteSize / 1024).toFixed(1)} KB)`,
 );
 
-// >>> EMPIRICAL SEARCH QUALITY BENCHMARK
+// >>> 10-QUERY SEMANTIC BENCHMARK
 const BENCHMARK_QUERIES = [
   "spicy desi street eats",
-  "survive the end of the world",
+  "defeat voldemort harry potter wand",
+  "chaotic family father mother pet briefcases",
+  "friends goa road trip villa",
+  "pass college exam tomorrow zero studied",
+  "saul goodman courtroom lawyer trial",
+  "survive zombies apocalypse bunker",
+  "bollywood blockbuster hero villain director",
   "fastest exotic racing and cars",
-  "legendary anime battles",
   "ancient greek and norse monsters",
-  "hindi cinema nostalgia",
 ];
 
-console.log("\nSemantic benchmark (Top-3 cosine similarity):");
+console.log("\nSemantic benchmark (Top-3 cosine similarity across 78 packs):");
 for (const query of BENCHMARK_QUERIES) {
   const qOut = await extractor(query, { pooling: "mean", normalize: true });
   const qVec = qOut.tolist()[0];

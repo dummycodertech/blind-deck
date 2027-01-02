@@ -1,4 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import {
+  BUDGET_SCENARIO_MANIFESTS,
+  budgetScenarioToSearchManifest,
+} from "../data/packs/budgetRegistry.ts";
+import {
+  CASES_SCENARIO_MANIFESTS,
+  caseScenarioToSearchManifest,
+} from "../data/packs/casesRegistry.ts";
 import { getAllSearchableManifests } from "../data/packs/loader.ts";
 import {
   getModeDef,
@@ -71,10 +79,59 @@ export function QuickLaunchModal({
     return compatibleModesForInitialPack[0] ?? "keep_cut";
   });
 
-  const compatiblePacks = useMemo(
-    () => packs.filter((p) => isPackCompatibleWithMode(p, selectedMode)),
-    [packs, selectedMode],
+  const isScenarioMode = selectedMode === "budget" || selectedMode === "briefcase";
+  const [packSourceTab, setPackSourceTab] = useState<"scenario" | "classic">(() => {
+    if (initialPackSlug !== null) {
+      if (
+        BUDGET_SCENARIO_MANIFESTS.some((s) => s.id === initialPackSlug) ||
+        CASES_SCENARIO_MANIFESTS.some((s) => s.id === initialPackSlug)
+      ) {
+        return "scenario";
+      }
+      if (packs.some((p) => p.slug === initialPackSlug && p.modeType === "entity_pool")) {
+        return "classic";
+      }
+    }
+    return "scenario";
+  });
+
+  const scenarioManifests = useMemo<PackManifest[]>(() => {
+    if (selectedMode === "budget") {
+      return BUDGET_SCENARIO_MANIFESTS.map(budgetScenarioToSearchManifest);
+    }
+    if (selectedMode === "briefcase") {
+      return CASES_SCENARIO_MANIFESTS.map(caseScenarioToSearchManifest);
+    }
+    return [];
+  }, [selectedMode]);
+
+  const classicEntityPacks = useMemo(
+    () => packs.filter((p) => p.modeType === "entity_pool"),
+    [packs],
   );
+
+  const compatiblePacks = useMemo(() => {
+    if (selectedMode === "budget" || selectedMode === "briefcase") {
+      if (packSourceTab === "scenario") {
+        return scenarioManifests.map(
+          (m): PackIndexEntry => ({
+            id: m.id,
+            slug: m.id,
+            title: m.name,
+            description: m.shortHook,
+            modeType: "slot_blueprint",
+            compatibleModes: [selectedMode],
+            basis: selectedMode === "budget" ? "objective" : "taste",
+            itemCount: 4,
+            version: 1,
+          }),
+        );
+      }
+      // Classic 28 entity_pool packs auto-adapted into Budget / Pick A Case.
+      return classicEntityPacks;
+    }
+    return packs.filter((p) => isPackCompatibleWithMode(p, selectedMode));
+  }, [packs, selectedMode, packSourceTab, scenarioManifests, classicEntityPacks]);
 
   const [selectedPackSlug, setSelectedPackSlug] = useState<string>(() => {
     if (initialPackSlug !== null) {
@@ -94,6 +151,9 @@ export function QuickLaunchModal({
     [manifests],
   );
   const compatibleManifests = useMemo<PackManifest[]>(() => {
+    if (isScenarioMode && packSourceTab === "scenario") {
+      return scenarioManifests;
+    }
     const out: PackManifest[] = [];
     for (const pack of compatiblePacks) {
       const m =
@@ -105,7 +165,7 @@ export function QuickLaunchModal({
       }
     }
     return out;
-  }, [compatiblePacks, manifests, fallbackManifests]);
+  }, [isScenarioMode, packSourceTab, scenarioManifests, compatiblePacks, manifests, fallbackManifests]);
 
   const { results: launcherSearchResults, warmSemantic } = useHybridPackSearch(
     compatibleManifests,
@@ -336,6 +396,38 @@ export function QuickLaunchModal({
                   {visibleCompatiblePacks.length} of {compatiblePacks.length} compatible
                 </span>
               </div>
+
+              {isScenarioMode && (
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-[#141210] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setPackSourceTab("scenario")}
+                    className={`rounded-lg px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                      packSourceTab === "scenario"
+                        ? "text-[#161412]"
+                        : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    }`}
+                    style={
+                      packSourceTab === "scenario"
+                        ? { backgroundColor: modeMeta.accent }
+                        : undefined
+                    }
+                  >
+                    Scenario Packs ({scenarioManifests.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPackSourceTab("classic")}
+                    className={`rounded-lg px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                      packSourceTab === "classic"
+                        ? "bg-[#F5F0E6] text-[#161412]"
+                        : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    Classic Packs ({classicEntityPacks.length})
+                  </button>
+                </div>
+              )}
 
               <InlinePackSearchInput
                 value={packQuery}

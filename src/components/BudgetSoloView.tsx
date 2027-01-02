@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  BUDGET_SCENARIO_MANIFESTS,
+  getBudgetScenarioManifest,
+} from "../data/packs/budgetRegistry.ts";
+import {
+  adaptClassicPackToBudgetDeck,
+  budgetScenarioLevelsToDeck,
+  getBudgetMissionVerdict,
+} from "../data/packs/classicScenarioAdapter.ts";
+import { loadPackWithCards } from "../data/packs/loader.ts";
 import { budgetEngine, validateBudgetConfig } from "../engine/budget.ts";
 import { sampleBudgetDeck } from "../engine/sampler.ts";
-import type { BudgetState } from "../engine/types.ts";
+import type { BudgetSlotSample, BudgetState } from "../engine/types.ts";
 import { isPackCompatibleWithMode } from "../lib/modes.ts";
 import { loadBlueprintPack } from "../lib/packs.ts";
 import {
@@ -11,7 +21,7 @@ import {
   type ModeUrlParams,
 } from "../lib/seed.ts";
 import { playCue, vibrate } from "../lib/sound.ts";
-import type { PackIndexEntry, SlotBlueprintPack } from "../schemas/pack.ts";
+import type { PackBasis, PackIndexEntry } from "../schemas/pack.ts";
 import { useGameStore } from "../store/gameStore.ts";
 import { GameTopBar } from "./game/GameTopBar.tsx";
 import {
@@ -31,6 +41,16 @@ interface BudgetSoloViewProps {
   onHome: () => void;
 }
 
+interface ActiveBudgetMeta {
+  slug: string;
+  title: string;
+  mission: string | null;
+  version: number;
+  basis: PackBasis;
+  defaultBudget: number;
+  prompts: readonly string[];
+}
+
 // >>> COMPONENT
 export function BudgetSoloView({
   packs,
@@ -42,9 +62,9 @@ export function BudgetSoloView({
   const compatPacks = packs.filter((p) => isPackCompatibleWithMode(p, "budget"));
 
   const [selectedSlug, setSelectedSlug] = useState(
-    urlParams.pack ?? compatPacks[0]?.slug ?? "defeat-the-avengers",
+    urlParams.pack ?? BUDGET_SCENARIO_MANIFESTS[0]?.id ?? compatPacks[0]?.slug ?? "defeat-voldemort",
   );
-  const [activePack, setActivePack] = useState<SlotBlueprintPack | null>(null);
+  const [activePack, setActivePack] = useState<ActiveBudgetMeta | null>(null);
   const [activeSeed, setActiveSeed] = useState<string | null>(null);
   const [versionMismatch, setVersionMismatch] = useState(false);
   const [state, setState] = useState<BudgetState | null>(null);
@@ -62,31 +82,85 @@ export function BudgetSoloView({
     setLoading(true);
     setError(null);
     try {
-      const pack = await loadBlueprintPack(slug);
-      const sampled = sampleBudgetDeck(pack, seed);
-      if (!sampled.ok) {
-        setError(sampled.error.message);
-        setLoading(false);
-        return;
+      let deck: BudgetSlotSample[];
+      let meta: ActiveBudgetMeta;
+
+      const scenario = getBudgetScenarioManifest(slug);
+      if (scenario !== null) {
+        const levels = await scenario.loadLevels();
+        deck = budgetScenarioLevelsToDeck(levels);
+        meta = {
+          slug: scenario.id,
+          title: scenario.name,
+          mission: scenario.mission,
+          version: 1,
+          basis: "objective",
+          defaultBudget: scenario.defaultWallet,
+          prompts: levels.map((lvl) => lvl.prompt),
+        };
+      } else {
+        const indexEntry = packs.find((p) => p.slug === slug);
+        if (indexEntry?.modeType === "entity_pool") {
+          const loaded = await loadPackWithCards(slug);
+          if (loaded === null) {
+            setError(`Could not load pack "${slug}".`);
+            setLoading(false);
+            return;
+          }
+          deck = adaptClassicPackToBudgetDeck(loaded, seed);
+          meta = {
+            slug: loaded.manifest.id,
+            title: loaded.manifest.name,
+            mission: loaded.manifest.shortHook,
+            version: loaded.manifest.version ?? 1,
+            basis: "objective",
+            defaultBudget: 15,
+            prompts: [
+              "Build around your main anchor.",
+              "Lock in a reliable co-star.",
+              "Add upside or a value steal.",
+              "Close the roster with what is left.",
+            ],
+          };
+        } else {
+          const pack = await loadBlueprintPack(slug);
+          const sampled = sampleBudgetDeck(pack, seed);
+          if (!sampled.ok) {
+            setError(sampled.error.message);
+            setLoading(false);
+            return;
+          }
+          deck = sampled.deck;
+          meta = {
+            slug: pack.slug,
+            title: pack.title,
+            mission: null,
+            version: pack.version,
+            basis: pack.basis,
+            defaultBudget: pack.defaultBudget,
+            prompts: [],
+          };
+        }
       }
-      const wallet = requestedBudget ?? pack.defaultBudget;
-      const err = validateBudgetConfig(wallet, sampled.deck.length);
+
+      const wallet = requestedBudget ?? meta.defaultBudget;
+      const err = validateBudgetConfig(wallet, deck.length);
       if (err !== null) {
         setError(err.message);
         setLoading(false);
         return;
       }
-      setActivePack(pack);
+      setActivePack(meta);
       setActiveSeed(seed);
-      setVersionMismatch(hasPackVersionMismatch(requestedVersion, pack.version));
-      setState(budgetEngine.init(sampled.deck, { budget: wallet, basis: pack.basis }));
+      setVersionMismatch(hasPackVersionMismatch(requestedVersion, meta.version));
+      setState(budgetEngine.init(deck, { budget: wallet, basis: meta.basis }));
       setLoading(false);
       playCue("flip", soundEnabled);
 
       if (syncUrl) {
-        startedKeyRef.current = `${pack.slug}|${seed}|${wallet}`;
+        startedKeyRef.current = `${meta.slug}|${seed}|${wallet}`;
         onNavigateUrl(
-          buildModeUrl("budget", pack.slug, pack.version, seed, { budget: wallet }),
+          buildModeUrl("budget", meta.slug, meta.version, seed, { budget: wallet }),
           true,
         );
       }
@@ -155,6 +229,26 @@ export function BudgetSoloView({
             Pick a Pack
           </h2>
           <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {BUDGET_SCENARIO_MANIFESTS.map((scenario) => {
+              const active = selectedSlug === scenario.id;
+              return (
+                <button
+                  key={scenario.id}
+                  type="button"
+                  onClick={() => setSelectedSlug(scenario.id)}
+                  className={`btn-tactile-sm flex flex-col gap-2 rounded-2xl p-3 text-left ${
+                    active
+                      ? "border-[var(--ink-primary)] bg-[var(--bg-surface-2)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                  }`}
+                >
+                  <EntityBadge name={scenario.name} packId={scenario.id} accentColor={active ? "#A855F7" : undefined} size="sm" />
+                  <span className="line-clamp-2 font-display text-sm font-extrabold text-[var(--ink-primary)]">
+                    {scenario.name}
+                  </span>
+                </button>
+              );
+            })}
             {compatPacks.map((pack) => {
               const active = selectedSlug === pack.slug;
               return (
@@ -186,7 +280,7 @@ export function BudgetSoloView({
 
         <button
           type="button"
-          disabled={loading || compatPacks.length === 0}
+          disabled={loading}
           onClick={() => void startRound(selectedSlug, generateSeed(), urlParams.budget, null, true)}
           className="btn-tactile mt-auto min-h-14 w-full rounded-2xl bg-[#A855F7] px-4 font-display text-base font-extrabold uppercase text-[#F5F0E6] disabled:opacity-40"
         >
@@ -252,6 +346,18 @@ export function BudgetSoloView({
           />
 
           <div className="flex flex-col gap-2.5">
+            {view.summary.totalPower !== null && (() => {
+              const verdict = getBudgetMissionVerdict(view.summary.totalPower);
+              return (
+                <div
+                  className="flex items-center justify-between rounded-2xl border bg-[#1B1917] px-4 py-3 font-mono text-xs font-bold uppercase"
+                  style={{ borderColor: `${verdict.accent}55` }}
+                >
+                  <span style={{ color: verdict.accent }}>{verdict.label}</span>
+                  <span className="text-[#F5F0E6]">Power {view.summary.totalPower}</span>
+                </div>
+              );
+            })()}
             {view.summary.picks.map((pick) => {
               const isCheapest = view.summary?.cheapestPickIds.includes(pick.option.id) ?? false;
               const isSteal = view.summary?.valueStealIds.includes(pick.option.id) ?? false;
@@ -337,12 +443,14 @@ export function BudgetSoloView({
 
       <BudgetBuilderMarket
         packId={activePack.slug}
+        mission={activePack.mission}
         startingBudget={state.config.budget}
         wallet={view.wallet}
         maxAffordable={view.maxAffordable}
         currentLevelIndex={view.currentIndex}
         totalLevels={view.totalLevels}
         currentLabel={view.currentLabel ?? ""}
+        currentPrompt={activePack.prompts[view.currentIndex] ?? null}
         options={view.options}
         completedLevels={completedLevels}
         errorMessage={error}

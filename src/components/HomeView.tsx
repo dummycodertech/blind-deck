@@ -756,15 +756,22 @@ export function HomeView({
       packFilter === "all"
         ? searchResults
         : searchResults.filter((hit) => hit.manifest.category === packFilter);
-    // Built-in packs render if present in fetched index (or all manifests before fetch resolves).
+    // Built-in entity_pool packs render in the main Featured Packs shelf; scenario
+    // packs surface cleanly when actively searching.
     if (packs.length === 0) {
       return byCategory;
     }
     const indexSlugs = new Set(packs.map((p) => p.slug));
+    const isActivelySearching = packSearchQuery.trim().length > 0;
     return byCategory.filter(
-      (hit) => hit.manifest.category === "custom" || indexSlugs.has(hit.packId),
+      (hit) =>
+        hit.manifest.category === "custom" ||
+        indexSlugs.has(hit.packId) ||
+        (isActivelySearching &&
+          (hit.manifest.packKind === "budget_scenario" ||
+            hit.manifest.packKind === "case_scenario")),
     );
-  }, [searchResults, packFilter, packs]);
+  }, [searchResults, packFilter, packs, packSearchQuery]);
 
   // Global Cmd+K / Ctrl+K / / shortcut for the command palette search.
   useEffect(() => {
@@ -803,6 +810,14 @@ export function HomeView({
       } else {
         onOpenCreate();
       }
+      return;
+    }
+    if (manifest.packKind === "budget_scenario") {
+      setLaunchState({ mode: "budget", packSlug: manifest.id });
+      return;
+    }
+    if (manifest.packKind === "case_scenario") {
+      setLaunchState({ mode: "briefcase", packSlug: manifest.id });
       return;
     }
     setLaunchState({ mode: null, packSlug: manifest.id });

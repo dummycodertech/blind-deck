@@ -3,13 +3,16 @@
 // inside a dedicated module worker so the UI thread never blocks.
 
 interface PackEmbeddingEntry {
+  id: string;
   packId: string;
+  packKind: string;
   vector: number[];
 }
 
 interface RawPackEntry {
   id?: unknown;
   packId?: unknown;
+  packKind?: unknown;
   vector?: unknown;
 }
 
@@ -85,8 +88,16 @@ async function fetchEmbeddings(): Promise<PackEmbeddingEntry[] | null> {
           : typeof raw.packId === "string"
             ? raw.packId
             : null;
-      if (id !== null && Array.isArray(raw.vector) && raw.vector.length > 0) {
-        entries.push({ packId: id, vector: raw.vector as number[] });
+      const packId =
+        typeof raw.packId === "string"
+          ? raw.packId
+          : id !== null
+            ? id.replace(/^(budget|cases):/, "")
+            : null;
+      const packKind =
+        typeof raw.packKind === "string" ? raw.packKind : "entity_pool";
+      if (id !== null && packId !== null && Array.isArray(raw.vector) && raw.vector.length > 0) {
+        entries.push({ id, packId, packKind, vector: raw.vector as number[] });
       }
     }
     return entries.length > 0 ? entries : null;
@@ -113,6 +124,10 @@ async function ensureInitialized(): Promise<boolean> {
 
     try {
       const transformers = await import("@huggingface/transformers");
+      const envObj = (transformers as { env?: Record<string, unknown> }).env;
+      if (envObj !== undefined && "useWasmCache" in envObj) {
+        envObj["useWasmCache"] = true;
+      }
       const hasWebGpu =
         typeof navigator !== "undefined" &&
         "gpu" in navigator &&

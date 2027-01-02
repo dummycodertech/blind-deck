@@ -536,9 +536,19 @@ export function PackSearchCommandModal({
                           <span className="truncate font-display text-sm font-extrabold text-[var(--ink-primary)] sm:text-base">
                             {hit.manifest.name}
                           </span>
-                          <span className="rounded bg-white/8 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[var(--ink-secondary)]">
-                            {getCategoryLabel(hit.manifest.category)}
-                          </span>
+                          {hit.manifest.packKind === "budget_scenario" ? (
+                            <span className="font-mono text-[10px] text-[#A8A095]">
+                              BUDGET · $15
+                            </span>
+                          ) : hit.manifest.packKind === "case_scenario" ? (
+                            <span className="font-mono text-[10px] text-[#A8A095]">
+                              CASES · 4 ROUNDS
+                            </span>
+                          ) : (
+                            <span className="rounded bg-white/8 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[var(--ink-secondary)]">
+                              {getCategoryLabel(hit.manifest.category)}
+                            </span>
+                          )}
                           {showQueryActive && (
                             <MatchReasonPill
                               reason={hit.matchReason}

@@ -1,4 +1,4 @@
-import type { PackManifest } from "../types/pack.ts";
+import type { PackKind, PackManifest } from "../types/pack.ts";
 import type { LexicalSearchHit } from "./lexicalSearch.ts";
 
 // >>> TYPES
@@ -35,9 +35,13 @@ export function fuseHybridResults(
   manifests: readonly PackManifest[],
   lexicalHits: readonly LexicalSearchHit[],
   semanticHits: readonly SemanticSearchHit[],
+  allowedKinds?: readonly PackKind[],
 ): HybridSearchResult[] {
+  const kindSet = allowedKinds !== undefined ? new Set(allowedKinds) : null;
   const manifestById = new Map<string, PackManifest>();
   for (const manifest of manifests) {
+    const kind = manifest.packKind ?? "entity_pool";
+    if (kindSet !== null && !kindSet.has(kind)) continue;
     manifestById.set(manifest.id, manifest);
   }
 

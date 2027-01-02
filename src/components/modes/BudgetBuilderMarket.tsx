@@ -13,12 +13,14 @@ export interface BudgetCompletedLevel {
 
 export interface BudgetBuilderMarketProps {
   packId: string;
+  mission?: string | null | undefined;
   startingBudget: number;
   wallet: number;
   maxAffordable: number;
   currentLevelIndex: number; // 0-based
   totalLevels: number;
   currentLabel: string;
+  currentPrompt?: string | null | undefined;
   options: readonly BudgetOptionView[];
   completedLevels?: readonly BudgetCompletedLevel[] | undefined;
   disabled?: boolean | undefined;
@@ -40,12 +42,14 @@ export function getPriceTagStyle(cost: number): { bg: string; ink: string; label
 // >>> COMPONENT
 export function BudgetBuilderMarket({
   packId,
+  mission = null,
   startingBudget,
   wallet,
   maxAffordable,
   currentLevelIndex,
   totalLevels,
   currentLabel,
+  currentPrompt = null,
   options,
   completedLevels = [],
   disabled = false,
@@ -57,6 +61,7 @@ export function BudgetBuilderMarket({
   const [hoveredCost, setHoveredCost] = useState<number | null>(null);
   const pipCount = Math.min(Math.max(startingBudget, wallet), 24);
   const remainingLevelsAfterThis = Math.max(0, totalLevels - currentLevelIndex - 1);
+  const sortedOptions = [...options].sort((a, b) => a.cost - b.cost);
 
   return (
     <div
@@ -67,6 +72,12 @@ export function BudgetBuilderMarket({
       }}
     >
       {roomStrip}
+
+      {mission !== null && mission.length > 0 && (
+        <div className="shrink-0 rounded-xl border border-[#A855F7]/30 bg-[#1B1917] px-3 py-2 text-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#D8B4FE]">
+          MISSION: <span className="text-[#F5F0E6]">{mission}</span>
+        </div>
+      )}
 
       {/* >>> STICKY WALLET & 4-LEVEL STEPPER */}
       <section className="flex shrink-0 flex-col gap-2 rounded-2xl border border-[#A855F7]/30 bg-[#1B1917] p-3 shadow-[0_4px_0_#090807]">
@@ -149,11 +160,18 @@ export function BudgetBuilderMarket({
       </section>
 
       {/* Current shelf heading */}
-      <div className="flex shrink-0 items-center justify-between px-0.5">
-        <span className="font-display text-lg font-extrabold tracking-[-0.02em] text-[#F5F0E6]">
-          {currentLabel}
-        </span>
-        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#A8A095]">
+      <div className="flex shrink-0 items-baseline justify-between gap-2 px-0.5">
+        <div className="min-w-0">
+          <span className="font-display text-lg font-extrabold tracking-[-0.02em] text-[#F5F0E6]">
+            {currentLabel}
+          </span>
+          {currentPrompt !== null && currentPrompt.length > 0 && (
+            <span className="ml-2 hidden font-sans text-xs text-[#A8A095] sm:inline">
+              {currentPrompt}
+            </span>
+          )}
+        </div>
+        <span className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider text-[#A8A095]">
           {lockedMessage ?? "Tap one pick to buy"}
         </span>
       </div>
@@ -166,7 +184,7 @@ export function BudgetBuilderMarket({
 
       {/* >>> MAIN STAGE: PRICE-TIERED DRAFT MARKET SHELF */}
       <main className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto py-0.5 sm:grid-cols-2 lg:gap-3">
-        {options.map((opt) => {
+        {sortedOptions.map((opt) => {
           const tag = getPriceTagStyle(opt.cost);
           const locked = disabled || !opt.affordable;
           return (
@@ -224,8 +242,11 @@ export function BudgetBuilderMarket({
                   </p>
                 )}
                 {!opt.affordable && (
-                  <span className="mt-1 inline-block rounded bg-[#EF4444]/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#F87171]">
-                    {opt.disabledLabel ?? "OVER BUDGET"}
+                  <span
+                    title="Need $1 per left level"
+                    className="mt-1 inline-block rounded bg-[#EF4444]/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#F87171]"
+                  >
+                    NEED $1 PER LEFT LEVEL
                   </span>
                 )}
               </div>

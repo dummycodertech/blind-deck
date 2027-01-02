@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import { loadSavedCustomPacks } from "../../lib/customPackStorage.ts";
 import type { Pack } from "../../schemas/pack.ts";
 import type { LoadedPack, PackCard, PackManifest } from "../../types/pack.ts";
+import {
+  BUDGET_SCENARIO_MANIFESTS,
+  budgetScenarioToSearchManifest,
+} from "./budgetRegistry.ts";
+import {
+  CASES_SCENARIO_MANIFESTS,
+  caseScenarioToSearchManifest,
+} from "./casesRegistry.ts";
 import { PACK_MANIFESTS } from "./registry.ts";
 
 // >>> CONSTANTS
@@ -159,6 +167,19 @@ export function getAllSearchableManifests(): PackManifest[] {
   const custom = getCustomPackManifests();
   const seenBuiltIn = new Set(PACK_MANIFESTS.map((m) => m.id));
   const merged: PackManifest[] = [...PACK_MANIFESTS];
+
+  for (const scenario of BUDGET_SCENARIO_MANIFESTS) {
+    if (!seenBuiltIn.has(scenario.id)) {
+      merged.push(budgetScenarioToSearchManifest(scenario));
+      seenBuiltIn.add(scenario.id);
+    }
+  }
+  for (const scenario of CASES_SCENARIO_MANIFESTS) {
+    if (!seenBuiltIn.has(scenario.id)) {
+      merged.push(caseScenarioToSearchManifest(scenario));
+      seenBuiltIn.add(scenario.id);
+    }
+  }
   for (const manifest of custom) {
     if (!seenBuiltIn.has(manifest.id)) {
       merged.push(manifest);

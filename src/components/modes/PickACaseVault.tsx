@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { BriefcaseCaseView, BriefcaseRoundReveal } from "../../engine/types.ts";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
 
@@ -15,6 +16,8 @@ export interface PickACaseVaultProps {
   roundIndex: number; // 0-based
   totalRounds: number;
   currentLabel: string;
+  roundLabels?: readonly string[] | undefined;
+  nextRoundLabel?: string | null | undefined;
   cases: readonly BriefcaseCaseView[];
   openedCaseIndex: number | null;
   keptLocker?: readonly KeptVaultLockerEntry[] | undefined;
@@ -37,6 +40,8 @@ export function PickACaseVault({
   roundIndex,
   totalRounds,
   currentLabel,
+  roundLabels,
+  nextRoundLabel = null,
   cases,
   openedCaseIndex,
   keptLocker = [],
@@ -52,14 +57,19 @@ export function PickACaseVault({
   onNextAfterReveal,
   isLastReveal = false,
 }: PickACaseVaultProps) {
+  const [swapModeArmed, setSwapModeArmed] = useState(false);
+
+  // Reset swap mode arming whenever round or opened case resets.
+  useEffect(() => {
+    setSwapModeArmed(false);
+  }, [roundIndex, openedCaseIndex, revealData]);
+
   const openedCase =
     openedCaseIndex !== null
       ? (cases.find((c) => c.caseIndex === openedCaseIndex) ?? null)
       : null;
 
-  const swapAvailable = revealData === null && openedCase === null
-    ? true
-    : revealData === null && openedCase !== null;
+  const swapAvailable = revealData === null;
   const swapUsed = revealData !== null && revealData.swappedCaseIndex !== null;
 
   return (
@@ -84,27 +94,37 @@ export function PickACaseVault({
             </div>
           </div>
 
-          {/* Kept Cases Locker (5 slots) */}
-          <div className="hidden items-center gap-1 sm:flex" aria-label="Kept cases locker">
+          {/* Role Progress Bar */}
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto" aria-label="Role progress">
             {Array.from({ length: totalRounds }).map((_, idx) => {
               const entry = keptLocker[idx];
+              const slotLabel = roundLabels?.[idx] ?? entry?.label ?? `Round ${idx + 1}`;
+              const isCurrent = revealData === null && idx === roundIndex;
               if (entry !== undefined) {
                 return (
                   <div
                     key={entry.slotId}
-                    title={`${entry.label}: ${entry.name} ($${entry.cost})`}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#38BDF8]/40 bg-[#23272E]"
+                    title={`${entry.label}: ${entry.name}`}
+                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#38BDF8]/40 bg-[#23272E] px-2 py-1"
                   >
                     <EntityBadge name={entry.name} packId={packId} image={entry.image} accentColor="#38BDF8" size="xs" />
+                    <span className="hidden max-w-[78px] truncate font-mono text-[9px] font-bold text-[#F5F0E6] md:inline">
+                      {entry.name}
+                    </span>
                   </div>
                 );
               }
               return (
                 <div
                   key={`empty-locker-${idx}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-dashed border-white/14 bg-[#121519] font-mono text-[9px] text-[#6E685F]"
+                  className={`flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 font-mono text-[9px] font-bold uppercase ${
+                    isCurrent
+                      ? "border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#BAE6FD]"
+                      : "border-dashed border-white/14 bg-[#121519] text-[#6E685F]"
+                  }`}
                 >
-                  {idx + 1}
+                  <span>{idx + 1}.</span>
+                  <span className="hidden sm:inline">{slotLabel}</span>
                 </div>
               );
             })}
@@ -135,7 +155,9 @@ export function PickACaseVault({
             ? lockedMessage
             : openedCase === null
               ? "Tap one metallic briefcase to open"
-              : `Case ${String(openedCase.caseNumber).padStart(2, "0")} open — Keep it, or swap for a gold-rimmed case`}
+              : swapModeArmed
+                ? "PICK YOUR FINAL CASE — NO GOING BACK!"
+                : `Case ${String(openedCase.caseNumber).padStart(2, "0")} open — Lock it in, or risk 1 blind swap`}
       </div>
 
       {/* >>> MAIN STAGE: 6-BRIEFCASE VAULT GRID */}
@@ -178,11 +200,11 @@ export function PickACaseVault({
                             : isLocked
                               ? "bg-[#22C55E] text-[#161412]"
                               : isOriginal
-                                ? "bg-[#F5C438]/25 text-[#F5C438]"
+                                ? "bg-[#EF4444]/25 text-[#F87171]"
                                 : "bg-black/30 text-[#A8A095]"
                         }`}
                       >
-                        {isSwapped ? "SWAPPED" : isLocked ? "KEPT" : isOriginal ? "DROPPED" : "MISSED"}
+                        {isSwapped ? "SWAPPED" : isLocked ? "KEPT" : isOriginal ? "REJECTED" : "MISSED"}
                       </span>
                     </div>
 
@@ -281,9 +303,11 @@ export function PickACaseVault({
                     /* Closed brushed gunmetal briefcase */
                     <div
                       className={`relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border bg-gradient-to-b from-[#2B3038] to-[#1D2026] p-3 shadow-[0_6px_0_#0A0B0D] transition-all ${
-                        isSwapTarget
-                          ? "border-[#F5C438] shadow-[0_6px_0_#0A0B0D,0_0_0_1px_rgba(245,196,56,0.45)]"
-                          : "border-white/15 group-hover:border-[#38BDF8]/70"
+                        isSwapTarget && swapModeArmed
+                          ? "final-slot-pulse border-[#F5C438] shadow-[0_6px_0_#0A0B0D,0_0_0_2px_rgba(245,196,56,0.55)]"
+                          : isSwapTarget
+                            ? "border-[#F5C438] shadow-[0_6px_0_#0A0B0D,0_0_0_1px_rgba(245,196,56,0.45)]"
+                            : "border-white/15 group-hover:border-[#38BDF8]/70"
                       }`}
                     >
                       {/* Corner brass latch dots */}
@@ -326,7 +350,11 @@ export function PickACaseVault({
           onClick={onNextAfterReveal}
           className="btn-tactile h-14 w-full shrink-0 rounded-2xl bg-[#38BDF8] font-display text-base font-extrabold uppercase tracking-wide text-[#121110]"
         >
-          {isLastReveal ? "Show Results" : "Next Round ->"}
+          {isLastReveal
+            ? "SEE FINAL LINEUP ->"
+            : nextRoundLabel !== null && nextRoundLabel.length > 0
+              ? `NEXT ROUND: ${nextRoundLabel.toUpperCase()} ->`
+              : "NEXT ROUND ->"}
         </button>
       ) : openedCase !== null && openedCase.item !== null && !disabled ? (
         <div className="grid shrink-0 grid-cols-1 gap-2 sm:grid-cols-[1.4fr_1fr]">
@@ -335,11 +363,19 @@ export function PickACaseVault({
             onClick={onLockCase}
             className="btn-tactile flex h-14 items-center justify-center rounded-2xl bg-[#22C55E] px-4 font-display text-base font-extrabold uppercase tracking-wide text-[#121110]"
           >
-            Keep {openedCase.item.name}
+            LOCK IN {openedCase.item.name}
           </button>
-          <div className="flex h-14 items-center justify-center rounded-2xl border border-dashed border-[#F5C438]/55 bg-[#F5C438]/12 px-3 text-center font-mono text-[10px] font-bold uppercase tracking-wider text-[#F5C438]">
-            Use My 1 Swap: Tap Any Closed Case
-          </div>
+          <button
+            type="button"
+            onClick={() => setSwapModeArmed((prev) => !prev)}
+            className={`btn-tactile flex h-14 items-center justify-center rounded-2xl px-3 text-center font-mono text-[11px] font-bold uppercase tracking-wider transition-colors ${
+              swapModeArmed
+                ? "bg-[#F5C438] text-[#161412]"
+                : "border border-[#F5C438]/60 bg-[#F5C438]/15 text-[#F5C438] hover:bg-[#F5C438]/25"
+            }`}
+          >
+            {swapModeArmed ? "TAP ANY CLOSED CASE ->" : "SWAP BLIND (1 LEFT)"}
+          </button>
         </div>
       ) : null}
     </div>
