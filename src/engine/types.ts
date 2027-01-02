@@ -62,6 +62,8 @@ export interface TwoBucketPublicItem {
 export interface TwoBucketRevealedItem extends TwoBucketPublicItem {
   tier: Level;
   sabotage?: boolean;
+  catch?: string;
+  revealNote?: string;
 }
 
 export type TwoBucketItem = EntityItem;

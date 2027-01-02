@@ -24,6 +24,8 @@ function cloneOption(opt: SlotOption): SlotOption {
   if (opt.wikiTitle !== undefined) copy.wikiTitle = opt.wikiTitle;
   if (opt.powerScore !== undefined) copy.powerScore = opt.powerScore;
   if (opt.sabotage !== undefined) copy.sabotage = opt.sabotage;
+  if (opt.catch !== undefined) copy.catch = opt.catch;
+  if (opt.revealNote !== undefined) copy.revealNote = opt.revealNote;
   return copy;
 }
 

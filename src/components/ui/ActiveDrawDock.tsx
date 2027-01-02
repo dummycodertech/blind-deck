@@ -1,4 +1,5 @@
 import type { ImageFitMode } from "../../types/pack.ts";
+import { sanitizeTags } from "../../utils/sanitizePlayCard.ts";
 import { EntityBadge } from "./EntityBadge.tsx";
 
 // >>> TYPES
@@ -34,6 +35,8 @@ export function ActiveDrawDock({
   totalCount,
   statusLabel = "NOW DRAWING",
 }: ActiveDrawDockProps) {
+  const safeTags = sanitizeTags(tags);
+
   return (
     <div
       key={cardKey}
@@ -49,7 +52,7 @@ export function ActiveDrawDock({
       <EntityBadge
         name={name}
         packId={packId}
-        tags={tags}
+        tags={safeTags}
         accentColor={accentColor}
         image={image}
         imageFit={imageFit}
@@ -79,9 +82,9 @@ export function ActiveDrawDock({
               {subtitle}
             </p>
           )}
-          {tags.length > 0 && (
+          {safeTags.length > 0 && (
             <div className="ml-auto flex shrink-0 items-center gap-1">
-              {tags.slice(0, 2).map((tag) => (
+              {safeTags.map((tag) => (
                 <span
                   key={tag}
                   className="rounded bg-[#161412]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#161412]"

@@ -153,6 +153,11 @@ export function KeepCutResults({
                         {item.subtitle}
                       </div>
                     )}
+                    {(item.catch ?? item.revealNote) !== undefined && (
+                      <div className="mt-0.5 font-sans text-xs font-medium text-[#FCA5A5]">
+                        Catch: {item.catch ?? item.revealNote}
+                      </div>
+                    )}
                   </div>
                   {item.sabotage === true && (
                     <span className="shrink-0 rounded bg-[#EF4444] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">

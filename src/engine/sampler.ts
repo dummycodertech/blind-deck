@@ -47,6 +47,10 @@ function isTwoBucketMode(mode: SamplerMode): boolean {
   return mode === "twoBucket" || mode === "keep_cut" || mode === "attack_defend";
 }
 
+function modeAllowsTraps(mode: SamplerMode): boolean {
+  return mode === "twoBucket" || mode === "keep_cut";
+}
+
 // >>> BUCKET HELPERS
 function compareById(a: EntityItem, b: EntityItem): number {
   if (a.id < b.id) return -1;
@@ -209,15 +213,17 @@ export function sampleEntityDeck(
   };
 
   const curve = DECK_CURVE[size];
+  const allowTraps = modeAllowsTraps(mode);
+  const targetTraps = allowTraps ? curve.traps : 0;
   const eliteCount =
     curve.eliteMin + Math.floor(rng() * (curve.eliteMax - curve.eliteMin + 1));
-  const remainder = size - eliteCount - curve.traps - curve.weak;
+  const remainder = size - eliteCount - targetTraps - curve.weak;
   const tier4Target = Math.ceil(remainder / 2);
   const tier3Target = Math.floor(remainder / 2);
 
-  // Draw table traps first; reserve own non-trap targets before resolving deficits.
-  const tableTraps = takeUpTo(trapPool, curve.traps);
-  let trapDeficit = curve.traps - tableTraps.length;
+  // Draw table traps ONLY for Keep 5 / Cut 5; all other entity-pool modes deal zero traps.
+  const tableTraps = allowTraps ? takeUpTo(trapPool, targetTraps) : [];
+  let trapDeficit = targetTraps - tableTraps.length;
 
   const ownDraws: Record<Level, EntityItem[]> = {
     5: takeUpTo(tierPools[5], eliteCount),
@@ -267,10 +273,20 @@ export function sampleEntityDeck(
     }
   }
 
-  // If non-trap items run out, fill remaining places with unused traps (not late-weighted).
+  // Only fall back to unused traps when non-trap items cannot fill the deck.
   const remainingNeeded = size - (tableTraps.length + otherItems.length);
   if (remainingNeeded > 0) {
-    otherItems.push(...takeUpTo(trapPool, remainingNeeded));
+    if (!allowTraps) {
+      for (const tier of ALL_TIERS) {
+        if (otherItems.length >= size) break;
+        const extra = takeUpTo(tierPools[tier], size - (tableTraps.length + otherItems.length));
+        otherItems.push(...extra);
+      }
+    }
+    const stillNeeded = size - (tableTraps.length + otherItems.length);
+    if (stillNeeded > 0) {
+      otherItems.push(...takeUpTo(trapPool, stillNeeded));
+    }
   }
 
   const deck = isTwoBucketMode(mode)

@@ -6,6 +6,7 @@ import type {
   TwoBucketPublicItem,
 } from "../../engine/types.ts";
 import { formatPlayerLabel } from "../../lib/playerLabel.ts";
+import { sanitizeTags } from "../../utils/sanitizePlayCard.ts";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
 
 // >>> TYPES
@@ -269,11 +270,14 @@ export function AuctionFloor({
                 <span className="font-tabular rounded-md bg-[#F5C438] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#161412]">
                   LOT #{displayLotNum}
                 </span>
-                {currentItem.tags[0] !== undefined && (
-                  <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#D4CFC7]">
-                    {currentItem.tags[0]}
-                  </span>
-                )}
+                {(() => {
+                  const safeTag = sanitizeTags(currentItem.tags)[0];
+                  return safeTag !== undefined ? (
+                    <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#D4CFC7]">
+                      {safeTag}
+                    </span>
+                  ) : null;
+                })()}
               </div>
               <span className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#F5C438]">
                 {bidding === "open" ? "Open Bidding" : "Sealed Envelope"}

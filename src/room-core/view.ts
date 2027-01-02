@@ -11,6 +11,7 @@ import type {
   TwoBucketRevealedItem,
 } from "../engine/types.ts";
 import type { EntityItem } from "../schemas/pack.ts";
+import { sanitizeTags } from "../utils/sanitizePlayCard.ts";
 import {
   computeBriefcaseDeckRating,
   computeBudgetDeckRating,
@@ -54,7 +55,7 @@ function toPublicItem(item: EntityItem): TwoBucketPublicItem {
   const pub: TwoBucketPublicItem = {
     id: item.id,
     name: item.name,
-    tags: item.tags.slice(),
+    tags: sanitizeTags(item.tags),
   };
   if (item.subtitle !== undefined) {
     pub.subtitle = item.subtitle;
@@ -75,6 +76,12 @@ function toRevealedItem(item: EntityItem): TwoBucketRevealedItem {
   };
   if (item.sabotage !== undefined) {
     revealed.sabotage = item.sabotage;
+  }
+  if (item.catch !== undefined) {
+    revealed.catch = item.catch;
+  }
+  if (item.revealNote !== undefined) {
+    revealed.revealNote = item.revealNote;
   }
   return revealed;
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { slugifyIdentifier } from "../../src/lib/customPacks.ts";
 import type { Pack } from "../../src/schemas/pack.ts";
+import { sanitizeTags } from "../../src/utils/sanitizePlayCard.ts";
 import { validateAiGeneratedPack } from "./aiValidator.ts";
 import type { LlmClient } from "./llmClient.ts";
 import {
@@ -103,7 +104,17 @@ export function createGeneratePackService(
     if (!validated.ok) {
       return { ok: false, errors: validated.errors };
     }
-    return { ok: true, pack: validated.pack };
+    const sanitizedPack: Pack =
+      validated.pack.modeType === "entity_pool"
+        ? {
+            ...validated.pack,
+            items: validated.pack.items.map((item) => ({
+              ...item,
+              tags: sanitizeTags(item.tags),
+            })),
+          }
+        : validated.pack;
+    return { ok: true, pack: sanitizedPack };
   }
 
   return {

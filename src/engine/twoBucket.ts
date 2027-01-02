@@ -1,3 +1,4 @@
+import { sanitizeTags } from "../utils/sanitizePlayCard.ts";
 import type {
   Engine,
   Result,
@@ -19,7 +20,7 @@ function toPublicItem(item: TwoBucketItem): TwoBucketPublicItem {
   const pub: TwoBucketPublicItem = {
     id: item.id,
     name: item.name,
-    tags: item.tags.slice(),
+    tags: sanitizeTags(item.tags),
   };
   if (item.subtitle !== undefined) {
     pub.subtitle = item.subtitle;
@@ -40,6 +41,12 @@ function toRevealedItem(item: TwoBucketItem): TwoBucketRevealedItem {
   };
   if (item.sabotage !== undefined) {
     revealed.sabotage = item.sabotage;
+  }
+  if (item.catch !== undefined) {
+    revealed.catch = item.catch;
+  }
+  if (item.revealNote !== undefined) {
+    revealed.revealNote = item.revealNote;
   }
   return revealed;
 }
@@ -62,6 +69,12 @@ function cloneItem(item: TwoBucketItem): TwoBucketItem {
   }
   if (item.sabotage !== undefined) {
     copy.sabotage = item.sabotage;
+  }
+  if (item.catch !== undefined) {
+    copy.catch = item.catch;
+  }
+  if (item.revealNote !== undefined) {
+    copy.revealNote = item.revealNote;
   }
   return copy;
 }

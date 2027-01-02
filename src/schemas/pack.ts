@@ -76,6 +76,8 @@ export const EntityItemSchema = z.object({
   wikiTitle: z.string().min(1).max(120).optional(),
   tier: LevelSchema,
   sabotage: z.boolean().optional(),
+  catch: z.string().min(1).max(160).optional(),
+  revealNote: z.string().min(1).max(160).optional(),
   tags: z.array(z.string().min(1).max(32)),
 });
 
@@ -122,6 +124,8 @@ export const SlotOptionSchema = z.object({
   cost: LevelSchema,
   powerScore: LevelSchema.optional(),
   sabotage: z.boolean().optional(),
+  catch: z.string().min(1).max(160).optional(),
+  revealNote: z.string().min(1).max(160).optional(),
 });
 
 export const BlueprintSlotSchema = z

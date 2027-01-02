@@ -1,4 +1,5 @@
 import type { EntityItem } from "../schemas/pack.ts";
+import { sanitizeTags } from "../utils/sanitizePlayCard.ts";
 import type {
   AuctionAction,
   AuctionConfig,
@@ -55,7 +56,7 @@ function toPublicItem(item: EntityItem): TwoBucketPublicItem {
   const pub: TwoBucketPublicItem = {
     id: item.id,
     name: item.name,
-    tags: item.tags.slice(),
+    tags: sanitizeTags(item.tags),
   };
   if (item.subtitle !== undefined) pub.subtitle = item.subtitle;
   if (item.image !== undefined) pub.image = item.image;
@@ -69,6 +70,8 @@ function toRevealedItem(item: EntityItem): TwoBucketRevealedItem {
     tier: item.tier,
   };
   if (item.sabotage !== undefined) revealed.sabotage = item.sabotage;
+  if (item.catch !== undefined) revealed.catch = item.catch;
+  if (item.revealNote !== undefined) revealed.revealNote = item.revealNote;
   return revealed;
 }
 
@@ -83,6 +86,8 @@ function cloneItem(item: EntityItem): EntityItem {
   if (item.image !== undefined) copy.image = item.image;
   if (item.wikiTitle !== undefined) copy.wikiTitle = item.wikiTitle;
   if (item.sabotage !== undefined) copy.sabotage = item.sabotage;
+  if (item.catch !== undefined) copy.catch = item.catch;
+  if (item.revealNote !== undefined) copy.revealNote = item.revealNote;
   return copy;
 }
 

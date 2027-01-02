@@ -266,7 +266,7 @@ describe("sampleEntityDeck trap and shortfall rules", () => {
     const result = sampleEntityDeck(
       { id: "tie-lower", version: 1, items },
       5,
-      "auction",
+      "keep_cut",
       "TIELOWER",
     );
     expect(result.ok).toBe(true);
@@ -343,9 +343,8 @@ describe("sampleEntityDeck late-trap distribution", () => {
     expect(twoBucketRate).toBeGreaterThanOrEqual(0.67);
     expect(twoBucketRate).toBeLessThanOrEqual(0.73);
 
-    // Uniform shuffle over 10 items places a trap in indices 6..9 with rate 0.40.
-    expect(auctionRate).toBeGreaterThanOrEqual(0.37);
-    expect(auctionRate).toBeLessThanOrEqual(0.43);
+    // Phase 2 rule: auction deals zero traps across all 5,000 seeds.
+    expect(auctionRate).toBe(0);
   });
 });
 
@@ -465,5 +464,41 @@ describe("blueprint deck samplers", () => {
       },
     ];
     expect(sampleBudgetDeck({ id: "mc", version: 1, slots: missingCostSlots }, "ERR2").ok).toBe(false);
+  });
+
+  it("deals zero traps in non-keep_cut entity modes and 1-2 hidden traps in keep_cut", () => {
+    const pack = { id: "ipl-legends", version: 1, items: makeStandardItems() };
+    const noTrapModes = [
+      "blind_top",
+      "blind_tier",
+      "attack_defend",
+      "auction",
+    ] as const;
+
+    for (const mode of noTrapModes) {
+      const size: DeckSize = mode === "blind_tier" ? 12 : 10;
+      for (let i = 0; i < 10; i += 1) {
+        const res = sampleEntityDeck(pack, size, mode, `PURE${i}`);
+        expect(res.ok).toBe(true);
+        if (!res.ok) continue;
+        expect(res.deck.filter((item) => item.sabotage === true)).toHaveLength(0);
+      }
+    }
+
+    const kc10 = sampleEntityDeck(pack, 10, "keep_cut", "KC10");
+    expect(kc10.ok).toBe(true);
+    if (kc10.ok) {
+      const count = kc10.deck.filter((item) => item.sabotage === true).length;
+      expect(count).toBeGreaterThanOrEqual(1);
+      expect(count).toBeLessThanOrEqual(2);
+    }
+
+    const kc15 = sampleEntityDeck(pack, 15, "keep_cut", "KC15");
+    expect(kc15.ok).toBe(true);
+    if (kc15.ok) {
+      const count = kc15.deck.filter((item) => item.sabotage === true).length;
+      expect(count).toBeGreaterThanOrEqual(1);
+      expect(count).toBeLessThanOrEqual(2);
+    }
   });
 });

@@ -459,67 +459,73 @@
     {
       "id": "gully-cricket-uncle",
       "name": "Gully Cricket Uncle",
-      "subtitle": "Argues every wide call from fine leg",
+      "subtitle": "Veteran local umpire who knows every neighborhood pitch rule",
+      "catch": "Argues every wide call from fine leg and reverses clean outs",
       "tier": 1,
       "sabotage": true,
       "tags": [
-        "trap",
-        "comedy"
+        "umpire",
+        "local"
       ]
     },
     {
       "id": "society-watchman",
       "name": "Society Watchman",
-      "subtitle": "Confiscates your match ball after one six",
+      "subtitle": "Strict stadium security veteran guarding the boundary line",
+      "catch": "Confiscates your match ball after the very first six",
       "tier": 1,
       "sabotage": true,
       "tags": [
-        "trap",
-        "comedy"
+        "security",
+        "matchday"
       ]
     },
     {
       "id": "rain-delay-tarp",
       "name": "Rain Delay Tarp",
-      "subtitle": "Covers the pitch right at peak drama",
+      "subtitle": "Heavy-duty ground cover keeping the outfield fresh for night play",
+      "catch": "Gets dragged across the pitch right at peak final-over drama",
       "tier": 1,
       "sabotage": true,
       "tags": [
-        "trap",
-        "comedy"
+        "weather",
+        "ground"
       ]
     },
     {
       "id": "broken-stump-mic",
       "name": "Broken Stump Mic",
-      "subtitle": "Broadcasts loud static during every umpire review",
+      "subtitle": "Live behind-the-stumps broadcast mic for razor-sharp replays",
+      "catch": "Blasts loud static through every single DRS umpire review",
       "tier": 1,
       "sabotage": true,
       "tags": [
-        "trap",
-        "comedy"
+        "broadcast",
+        "drs"
       ]
     },
     {
       "id": "wide-ball-extra-over",
       "name": "Eleven-Ball Final Over",
-      "subtitle": "Five straight wides erase a winning defense",
+      "subtitle": "Extra time at the crease to chase down a huge final-over target",
+      "catch": "Five straight wides erase a winning defense on the spot",
       "tier": 1,
       "sabotage": true,
       "tags": [
-        "trap",
-        "comedy"
+        "final over",
+        "bowling"
       ]
     },
     {
       "id": "dropped-dolly-catch",
       "name": "Dropped Dolly Catch",
-      "subtitle": "Spills a sky-high sitter in the final",
+      "subtitle": "High-arcing sky ball right toward your safest fielder at long-on",
+      "catch": "Slips straight through both hands in the final over of the match",
       "tier": 1,
       "sabotage": true,
       "tags": [
-        "trap",
-        "comedy"
+        "fielding",
+        "final"
       ]
     }
   ]

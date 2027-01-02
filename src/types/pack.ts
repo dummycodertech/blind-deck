@@ -16,6 +16,8 @@ export interface PackCard {
   name: string;
   subtitle: string;
   tags: string[];
+  catch?: string | undefined;
+  revealNote?: string | undefined;
   image?: string | undefined;
   imageFit?: ImageFitMode | undefined;
   imageQuery?: string | undefined;
@@ -55,6 +57,8 @@ export interface BudgetOption {
   cost: 1 | 2 | 3 | 4 | 5;
   powerScore: number;
   tags: string[];
+  catch?: string | undefined;
+  revealNote?: string | undefined;
   image?: string | undefined;
   imageQuery?: string | undefined;
   imageFit?: ImageFitMode | undefined;
@@ -106,6 +110,8 @@ export interface CaseItem {
   subtitle: string;
   verdictTier: CaseVerdictTier;
   tags: string[];
+  catch?: string | undefined;
+  revealNote?: string | undefined;
   image?: string | undefined;
   imageQuery?: string | undefined;
   imageFit?: ImageFitMode | undefined;
