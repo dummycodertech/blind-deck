@@ -140,6 +140,7 @@ export function KeepCutResults({
                     name={item.name}
                     packId={packSlug}
                     tags={item.tags}
+                    image={item.image}
                     accentColor={item.sabotage === true ? "#EF4444" : group.color}
                     size="sm"
                   />

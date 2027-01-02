@@ -367,7 +367,13 @@ export function BudgetSoloView({
                   key={pick.slotId}
                   className="card-deal-in flex items-center gap-3 rounded-2xl border border-white/12 bg-[#1F1C19] p-3.5 shadow-[0_4px_0_#090807]"
                 >
-                  <EntityBadge name={pick.option.name} packId={activePack.slug} accentColor={tag.bg} size="sm" />
+                  <EntityBadge
+                    name={pick.option.name}
+                    packId={activePack.slug}
+                    image={pick.option.image}
+                    accentColor={tag.bg}
+                    size="sm"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold">
                       <span className="uppercase text-[#C084FC]">{pick.label}</span>

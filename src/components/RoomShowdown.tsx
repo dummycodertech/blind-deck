@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ShowdownRoomView, VotingRoomView } from "../room-core/types.ts";
+import { formatPlayerLabel } from "../lib/playerLabel.ts";
 import { MonogramCard } from "./MonogramCard.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
 
@@ -104,8 +105,7 @@ export function RoomShowdown({
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display text-lg font-extrabold text-card">
-                    {build.name}
-                    {isSelf ? " (You)" : ""}
+                    {formatPlayerLabel(build.name, isSelf)}
                   </h2>
                   {aPlayerSummary !== undefined ? (
                     <p className="font-tabular font-mono text-[11px] text-gold">

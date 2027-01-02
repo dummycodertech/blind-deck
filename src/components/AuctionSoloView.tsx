@@ -424,6 +424,7 @@ export function AuctionSoloView({
                         name={entry.item.name}
                         packId={activePack.slug}
                         tags={entry.item.tags}
+                        image={entry.item.image}
                         accentColor={entry.item.sabotage === true ? "#EF4444" : "#F5C438"}
                         size="xs"
                       />
@@ -481,9 +482,14 @@ export function AuctionSoloView({
         currentItem={view.currentItem}
         isOpeningBid={view.isOpeningBid}
         currentBid={view.currentBid}
-        highestBidderName={view.highestBidderId === HUMAN_ID ? "YOU" : view.highestBidderId === AI_ID ? "AI" : null}
+        highestBidderName={view.highestBidderId === HUMAN_ID ? "You" : view.highestBidderId === AI_ID ? "AI Bidder" : null}
+        isViewerHighBidder={view.bidding === "open" && view.highestBidderId === HUMAN_ID}
+        bidTrail={(view.lotBids ?? []).map((entry) => ({
+          label: entry.playerId === HUMAN_ID ? "You" : "AI Bidder",
+          amount: entry.amount,
+        }))}
         isAutoFill={view.isAutoFill}
-        autoFillWinnerName={view.autoFillPlayerId === HUMAN_ID ? "YOU" : "AI"}
+        autoFillWinnerName={view.autoFillPlayerId === HUMAN_ID ? "You" : "AI Bidder"}
         canAct={isYourTurn}
         isSpectator={false}
         waitingMessage="AI is deciding..."
@@ -493,7 +499,7 @@ export function AuctionSoloView({
         competitors={[
           {
             playerId: HUMAN_ID,
-            name: "YOU",
+            name: "You",
             isSelf: true,
             budget: you.budget,
             rosterCount: you.rosterCount,
@@ -515,7 +521,7 @@ export function AuctionSoloView({
           },
         ]}
         lastAward={view.lastAward}
-        lastAwardWinnerName={view.lastAward?.winnerId === HUMAN_ID ? "YOU" : "AI"}
+        lastAwardWinnerName={view.lastAward?.winnerId === HUMAN_ID ? "You" : "AI Bidder"}
         errorMessage={error}
         onBid={handleHumanBid}
         onFold={handleHumanFold}

@@ -394,7 +394,13 @@ export function BriefcaseSoloView({
                   key={round.slotId}
                   className="flex items-center gap-3 rounded-2xl border border-[#38BDF8]/30 bg-[#1A1D21] p-3.5 shadow-[0_4px_0_#0A0B0D]"
                 >
-                  <EntityBadge name={locked?.option.name ?? "?"} packId={activePack.slug} accentColor="#38BDF8" size="sm" />
+                  <EntityBadge
+                    name={locked?.option.name ?? "?"}
+                    packId={activePack.slug}
+                    image={locked?.option.image}
+                    accentColor="#38BDF8"
+                    size="sm"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between font-mono text-[10px] font-bold text-[#38BDF8]">
                       <span className="uppercase">{round.label}</span>

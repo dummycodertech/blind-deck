@@ -71,7 +71,7 @@ export function GameTopBar({
   const maxSegments = Math.min(Math.max(totalCount, 1), 15);
 
   return (
-    <header className="relative z-20 flex h-[52px] w-full shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-2.5 backdrop-blur-sm sm:px-4">
+    <header className="relative z-20 flex min-h-[56px] w-full shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 px-2.5 pb-1.5 pt-[calc(0.375rem+env(safe-area-inset-top,0px))] backdrop-blur-sm sm:px-4">
       {/* Left: Tactile exit button */}
       <button
         type="button"

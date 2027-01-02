@@ -183,6 +183,11 @@ export interface AuctionLastAward {
   bothZero: boolean;
 }
 
+export interface AuctionBidRecord {
+  playerId: string;
+  amount: number;
+}
+
 export interface AuctionState {
   config: AuctionConfig;
   deck: EntityItem[];
@@ -195,6 +200,7 @@ export interface AuctionState {
   sealedBids: Record<string, number>;
   lastAward: AuctionLastAward | null;
   awards: AuctionLastAward[];
+  lotBids?: AuctionBidRecord[];
 }
 
 export type AuctionAction =
@@ -293,6 +299,7 @@ export interface AuctionView {
   ];
   lastAward: AuctionPublicAward | null;
   awards: AuctionPublicAward[];
+  lotBids?: AuctionBidRecord[];
   summary: AuctionSummary | null;
 }
 

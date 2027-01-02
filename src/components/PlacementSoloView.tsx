@@ -371,6 +371,7 @@ export function PlacementSoloView({
                             name={item.name}
                             packId={activePack.slug}
                             tags={item.tags}
+                            image={item.image}
                             accentColor={item.sabotage === true ? "#EF4444" : color}
                             size="xs"
                           />
@@ -417,6 +418,7 @@ export function PlacementSoloView({
                         name={item.name}
                         packId={activePack.slug}
                         tags={item.tags}
+                        image={item.image}
                         accentColor={item.sabotage === true ? "#EF4444" : badge.bg}
                         size="sm"
                       />

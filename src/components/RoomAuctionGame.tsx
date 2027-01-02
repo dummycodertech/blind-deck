@@ -4,6 +4,7 @@ import type {
   CollectingRoomView,
   RevealRoomView,
 } from "../room-core/types.ts";
+import { formatPlayerLabel } from "../lib/playerLabel.ts";
 import { GameTopBar } from "./game/GameTopBar.tsx";
 import { AuctionFloor } from "./modes/AuctionFloor.tsx";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
@@ -95,6 +96,7 @@ export function RoomAuctionGame({
                 name={view.item.name}
                 packId={view.config.packSlug}
                 tags={view.item.tags}
+                image={view.item.image}
                 accentColor="#F5C438"
                 size="lg"
               />
@@ -121,8 +123,7 @@ export function RoomAuctionGame({
               Awarded To
             </p>
             <p className="mt-1 font-display text-2xl font-extrabold text-[#F5F0E6]">
-              {winnerName}
-              {last?.winnerId === view.viewerId ? " (You)" : ""}
+              {formatPlayerLabel(winnerName, last?.winnerId === view.viewerId)}
             </p>
             <p className="font-tabular mt-1 font-mono text-sm font-bold text-[#22C55E]">
               {last?.price !== null && last?.price !== undefined
@@ -195,6 +196,11 @@ export function RoomAuctionGame({
         isOpeningBid={auction.isOpeningBid}
         currentBid={auction.currentBid}
         highestBidderName={auction.highestBidderId !== null ? nameFor(auction.highestBidderId) : null}
+        isViewerHighBidder={auction.bidding === "open" && auction.highestBidderId === view.viewerId}
+        bidTrail={(auction.lotBids ?? []).map((entry) => ({
+          label: entry.playerId === view.viewerId ? "You" : nameFor(entry.playerId),
+          amount: entry.amount,
+        }))}
         isAutoFill={auction.isAutoFill}
         autoFillWinnerName={auction.autoFillPlayerId !== null ? nameFor(auction.autoFillPlayerId) : null}
         canAct={isMyTurn}

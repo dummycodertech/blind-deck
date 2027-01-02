@@ -161,6 +161,7 @@ function awardItem(
     sealedBids: {},
     lastAward: award,
     awards: [...state.awards, award],
+    lotBids: [],
   };
 }
 
@@ -184,6 +185,7 @@ function init(deck: EntityItem[], config: AuctionConfig): AuctionState {
     sealedBids: {},
     lastAward: null,
     awards: [],
+    lotBids: [],
   };
 }
 
@@ -415,6 +417,13 @@ function reduce(state: AuctionState, action: AuctionAction): Result<AuctionState
     };
   }
 
+  if (state.highestBidderId === player.id) {
+    return {
+      ok: false,
+      error: { code: "ALREADY_HIGH_BIDDER", message: "You already hold the highest bid" },
+    };
+  }
+
   if (action.type === "fold") {
     if (state.isOpeningBid) {
       return {
@@ -471,6 +480,7 @@ function reduce(state: AuctionState, action: AuctionAction): Result<AuctionState
       highestBidderId: player.id,
       turnPlayerId: other.id,
       isOpeningBid: false,
+      lotBids: [...(state.lotBids ?? []), { playerId: player.id, amount: action.amount }],
     },
   };
 }
@@ -624,6 +634,7 @@ function view(state: AuctionState, viewerId: string): AuctionView {
     players: [projectPlayer(state.players[0]), projectPlayer(state.players[1])],
     lastAward: state.lastAward !== null ? sanitizeAward(state.lastAward) : null,
     awards: state.awards.map(sanitizeAward),
+    lotBids: sealedActive ? [] : (state.lotBids ?? []).slice(),
     summary: over ? summary(state) : null,
   };
 }

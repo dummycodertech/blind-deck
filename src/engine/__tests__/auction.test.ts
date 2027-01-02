@@ -268,4 +268,50 @@ describe("auctionEngine 10,000-game property test", () => {
       { numRuns: 10_000 },
     );
   }, 30_000);
+
+  it("tracks lotBids on open auction and resets cleanly when a new lot starts", () => {
+    const deck = makeDeck(10);
+    let state = auctionEngine.init(
+      deck,
+      makeConfig({ bidding: "open", basis: "objective" }),
+    );
+
+    expect(auctionEngine.view(state, "p1").lotBids).toEqual([]);
+
+    const b1 = auctionEngine.reduce(state, { type: "bid", playerId: "p1", amount: 1 });
+    expect(b1.ok).toBe(true);
+    if (!b1.ok) return;
+    state = b1.state;
+
+    // Self-bid rejected while already high bidder.
+    const selfBid = auctionEngine.reduce(state, { type: "bid", playerId: "p1", amount: 2 });
+    expect(selfBid.ok).toBe(false);
+
+    const b2 = auctionEngine.reduce(state, { type: "bid", playerId: "p2", amount: 2 });
+    expect(b2.ok).toBe(true);
+    if (!b2.ok) return;
+    state = b2.state;
+
+    const b3 = auctionEngine.reduce(state, { type: "bid", playerId: "p1", amount: 3 });
+    expect(b3.ok).toBe(true);
+    if (!b3.ok) return;
+    state = b3.state;
+
+    expect(auctionEngine.view(state, "p1").lotBids).toEqual([
+      { playerId: "p1", amount: 1 },
+      { playerId: "p2", amount: 2 },
+      { playerId: "p1", amount: 3 },
+    ]);
+
+    const fold = auctionEngine.reduce(state, { type: "fold", playerId: "p2" });
+    expect(fold.ok).toBe(true);
+    if (!fold.ok) return;
+    state = fold.state;
+
+    // New lot starts fresh with zero carried-over bid history.
+    expect(state.currentIndex).toBe(1);
+    expect(auctionEngine.view(state, "p1").lotBids).toEqual([]);
+    expect(auctionEngine.view(state, "p1").currentBid).toBe(0);
+    expect(auctionEngine.view(state, "p1").isOpeningBid).toBe(true);
+  });
 });

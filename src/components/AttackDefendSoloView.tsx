@@ -275,6 +275,7 @@ export function AttackDefendSoloView({
                       name={item.name}
                       packId={activePack.slug}
                       tags={item.tags}
+                      image={item.image}
                       accentColor={item.sabotage === true ? "#EF4444" : group.accent}
                       size="sm"
                     />

@@ -5,9 +5,15 @@ import type {
   AuctionPublicRosterEntry,
   TwoBucketPublicItem,
 } from "../../engine/types.ts";
+import { formatPlayerLabel } from "../../lib/playerLabel.ts";
 import { EntityBadge } from "../ui/EntityBadge.tsx";
 
 // >>> TYPES
+export interface AuctionBidTrailEntry {
+  label: string;
+  amount: number;
+}
+
 export interface AuctionCompetitorChip {
   playerId: string;
   name: string;
@@ -30,6 +36,8 @@ export interface AuctionFloorProps {
   isOpeningBid: boolean;
   currentBid: number;
   highestBidderName: string | null;
+  isViewerHighBidder?: boolean | undefined;
+  bidTrail?: readonly AuctionBidTrailEntry[] | undefined;
   isAutoFill: boolean;
   autoFillWinnerName: string | null;
   canAct: boolean;
@@ -84,6 +92,8 @@ export function AuctionFloor({
   isOpeningBid,
   currentBid,
   highestBidderName,
+  isViewerHighBidder = false,
+  bidTrail = [],
   isAutoFill,
   autoFillWinnerName,
   canAct,
@@ -105,32 +115,58 @@ export function AuctionFloor({
 }: AuctionFloorProps) {
   const minBid =
     bidding === "sealed" ? 0 : isOpeningBid ? 1 : currentBid + 1;
-  const [bidAmount, setBidAmount] = useState(minBid);
+  const lotKey = `${lotIndex}-${currentItem?.id ?? ""}`;
+  const defaultLotBid =
+    bidding === "sealed"
+      ? Math.min(viewerMaxBid, 1)
+      : Math.min(viewerMaxBid, isOpeningBid ? 1 : currentBid + 1);
+  const [bidAmount, setBidAmount] = useState(defaultLotBid);
+  const [lotLocked, setLotLocked] = useState(true);
 
+  // Strict per-lot reset: clear previous lot's bid immediately on lot change.
+  useEffect(() => {
+    setBidAmount(
+      bidding === "sealed"
+        ? Math.min(viewerMaxBid, 1)
+        : Math.min(viewerMaxBid, isOpeningBid ? 1 : currentBid + 1),
+    );
+    // Deliberately keyed on lot identity and bidding mode only so intra-lot raises clamp below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lotKey, bidding]);
+
+  // Clamp within valid range when opponent raises or wallet updates mid-lot.
   useEffect(() => {
     setBidAmount((prev) => {
       if (minBid > viewerMaxBid) return viewerMaxBid;
       return Math.max(minBid, Math.min(viewerMaxBid, prev));
     });
-  }, [minBid, viewerMaxBid, lotIndex]);
+  }, [minBid, viewerMaxBid]);
+
+  // 600ms misclick guard at the start of every new lot.
+  useEffect(() => {
+    setLotLocked(true);
+    const id = window.setTimeout(() => {
+      setLotLocked(false);
+    }, 600);
+    return () => window.clearTimeout(id);
+  }, [lotKey]);
 
   const timerPct =
     secondsLeft !== null && maxTimerSec > 0
       ? Math.max(0, Math.min(100, (secondsLeft / maxTimerSec) * 100))
       : null;
 
-  const chipAmounts: readonly { label: string; target: number }[] =
-    bidding === "open"
-      ? [1, 2, 3, 5].map((inc) => ({
-          label: `+$${inc}`,
-          target: (isOpeningBid ? 0 : currentBid) + inc,
-        }))
-      : [
-          { label: "$0", target: 0 },
-          { label: "$3", target: 3 },
-          { label: "$5", target: 5 },
-          { label: "MAX", target: viewerMaxBid },
-        ];
+  const selfLeadsOpen =
+    bidding === "open" &&
+    !isOpeningBid &&
+    (isViewerHighBidder || competitors.some((c) => c.isSelf && c.isHighBidder));
+  const controlsDisabled = paused || lotLocked || selfLeadsOpen;
+  const recentBids = bidTrail.slice(-3);
+  const leaderHeadline = isOpeningBid
+    ? "Opening bid $1"
+    : selfLeadsOpen
+      ? `You lead at $${currentBid}`
+      : `${highestBidderName ?? "Bidder"} leads at $${currentBid}`;
 
   const displayLotNum = String(Math.min(lotIndex + 1, totalLots)).padStart(2, "0");
 
@@ -146,7 +182,7 @@ export function AuctionFloor({
       <div className="grid shrink-0 grid-cols-2 gap-2">
         {competitors.map((c) => {
           const highlighted =
-            bidding === "open" ? c.isHighBidder || c.isTurn : c.hasSubmittedSealed;
+            bidding === "open" ? c.isHighBidder : c.hasSubmittedSealed;
           return (
             <div
               key={c.playerId}
@@ -158,8 +194,7 @@ export function AuctionFloor({
             >
               <div className="flex items-center justify-between gap-1.5">
                 <span className="truncate font-display text-xs font-extrabold uppercase tracking-wide text-[#F5F0E6]">
-                  {c.name}
-                  {c.isSelf ? " (YOU)" : ""}
+                  {formatPlayerLabel(c.name, c.isSelf)}
                 </span>
                 <span
                   className={`shrink-0 rounded px-1.5 py-[1px] font-mono text-[8px] font-bold uppercase ${
@@ -270,20 +305,30 @@ export function AuctionFloor({
             {/* Live Price Ticker Strip */}
             <div className="relative bg-[#141210] px-4 py-2.5">
               {bidding === "open" ? (
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <div className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#A8A095]">
-                      {isOpeningBid ? "Opening Bid" : "Highest Bid"}
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#A8A095]">
+                        {isOpeningBid ? "Opening Bid" : "Current Leader"}
+                      </div>
+                      <div className="truncate font-display text-base font-extrabold text-[#F5F0E6] sm:text-lg">
+                        {leaderHeadline}
+                      </div>
                     </div>
-                    <div className="font-mono text-xs font-bold text-[#F5F0E6]">
-                      {isOpeningBid
-                        ? "Min $1 to start"
-                        : `Held by ${highestBidderName ?? "Bidder"}`}
+                    <div className="font-tabular shrink-0 font-mono text-3xl font-bold leading-none text-[#F5C438]">
+                      ${String(isOpeningBid ? 1 : currentBid).padStart(2, "0")}
                     </div>
                   </div>
-                  <div className="font-tabular font-mono text-3xl font-bold leading-none text-[#F5C438]">
-                    ${String(isOpeningBid ? 0 : currentBid).padStart(2, "0")}
-                  </div>
+                  {recentBids.length > 0 && (
+                    <div
+                      aria-label="Recent bids"
+                      className="truncate font-mono text-[10px] font-medium text-[#A8A095]"
+                    >
+                      {recentBids
+                        .map((entry) => `${entry.label} $${entry.amount}`)
+                        .join(" → ")}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-[#F5C438]/45 bg-[#231F19] py-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#F5C438]">
@@ -360,7 +405,7 @@ export function AuctionFloor({
           ) : (
             <button
               type="button"
-              disabled={paused}
+              disabled={paused || lotLocked}
               onClick={onClaimAutoFill}
               className="btn-tactile flex h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#F5C438] font-display text-base font-extrabold uppercase text-[#121110] disabled:opacity-40"
             >
@@ -368,6 +413,10 @@ export function AuctionFloor({
               <span>Flip Auto-Fill ($1)</span>
             </button>
           )
+        ) : selfLeadsOpen ? (
+          <div className="py-3.5 text-center font-mono text-xs font-bold uppercase tracking-wider text-[#F5C438]">
+            You lead at ${currentBid}
+          </div>
         ) : !canAct ? (
           <div className="py-3.5 text-center font-mono text-xs font-bold uppercase tracking-wider text-[#F5C438]">
             {waitingMessage ?? "Waiting for opponent..."}
@@ -387,53 +436,32 @@ export function AuctionFloor({
               </span>
             </div>
 
-            {/* Quick-bid tactile chips + stepper */}
-            <div className="flex items-center gap-1.5">
-              <div className="grid flex-1 grid-cols-4 gap-1.5">
-                {chipAmounts.map((chip) => {
-                  const chipLegal = chip.target >= minBid && chip.target <= viewerMaxBid;
-                  const selected = bidAmount === chip.target;
-                  return (
-                    <button
-                      key={chip.label}
-                      type="button"
-                      disabled={paused || !chipLegal}
-                      onClick={() => setBidAmount(chip.target)}
-                      className={`btn-tactile-sm font-tabular h-10 rounded-full font-mono text-[11px] font-bold ${
-                        selected
-                          ? "bg-[#F5C438] text-[#161412]"
-                          : "bg-[#24211E] text-[#F5C438] disabled:opacity-30"
-                      }`}
-                    >
-                      {chip.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex shrink-0 items-center gap-1 rounded-xl border border-white/12 bg-[#141210] p-1">
-                <button
-                  type="button"
-                  aria-label="Decrease bid"
-                  disabled={paused || bidAmount <= minBid}
-                  onClick={() => setBidAmount((v) => Math.max(minBid, v - 1))}
-                  className="h-8 w-8 rounded-lg bg-[#24211E] font-mono text-sm font-bold text-[#F5F0E6] disabled:opacity-30"
-                >
-                  -
-                </button>
-                <span className="font-tabular w-9 text-center font-mono text-sm font-bold text-[#F5C438]">
-                  ${bidAmount}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Increase bid"
-                  disabled={paused || bidAmount >= viewerMaxBid}
-                  onClick={() => setBidAmount((v) => Math.min(viewerMaxBid, v + 1))}
-                  className="h-8 w-8 rounded-lg bg-[#24211E] font-mono text-sm font-bold text-[#F5F0E6] disabled:opacity-30"
-                >
-                  +
-                </button>
-              </div>
+            {/* Single clean stepper control */}
+            <div className="flex items-center justify-center gap-3 rounded-xl border border-white/12 bg-[#141210] p-1.5">
+              <button
+                type="button"
+                aria-label="Decrease bid"
+                disabled={controlsDisabled || bidAmount <= minBid}
+                onClick={() => setBidAmount((v) => Math.max(minBid, v - 1))}
+                className="btn-tactile-sm flex h-11 w-11 items-center justify-center rounded-lg bg-[#24211E] font-mono text-lg font-bold text-[#F5F0E6] disabled:opacity-30"
+              >
+                −
+              </button>
+              <span
+                aria-live="polite"
+                className="font-tabular min-w-[72px] text-center font-mono text-2xl font-bold text-[#F5C438]"
+              >
+                ${bidAmount}
+              </span>
+              <button
+                type="button"
+                aria-label="Increase bid"
+                disabled={controlsDisabled || bidAmount >= viewerMaxBid}
+                onClick={() => setBidAmount((v) => Math.min(viewerMaxBid, v + 1))}
+                className="btn-tactile-sm flex h-11 w-11 items-center justify-center rounded-lg bg-[#24211E] font-mono text-lg font-bold text-[#F5F0E6] disabled:opacity-30"
+              >
+                +
+              </button>
             </div>
 
             {/* Primary Action Split */}
@@ -441,16 +469,16 @@ export function AuctionFloor({
               {bidding === "open" && !isOpeningBid ? (
                 <button
                   type="button"
-                  disabled={paused}
+                  disabled={controlsDisabled}
                   onClick={onFold}
                   className="btn-tactile flex h-[50px] items-center justify-center rounded-xl bg-[#24211E] font-display text-sm font-extrabold uppercase tracking-wide text-[#A8A095] hover:text-[#F5F0E6] disabled:opacity-40"
                 >
-                  Pass / Fold
+                  Pass
                 </button>
               ) : bidding === "sealed" ? (
                 <button
                   type="button"
-                  disabled={paused}
+                  disabled={controlsDisabled}
                   onClick={() => onBid(0)}
                   className="btn-tactile flex h-[50px] items-center justify-center rounded-xl bg-[#24211E] font-display text-sm font-extrabold uppercase tracking-wide text-[#A8A095] hover:text-[#F5F0E6] disabled:opacity-40"
                 >
@@ -464,15 +492,15 @@ export function AuctionFloor({
 
               <button
                 type="button"
-                disabled={paused || viewerMaxBid < minBid}
+                disabled={controlsDisabled || viewerMaxBid < minBid || bidAmount > viewerMaxBid}
                 onClick={() => onBid(bidAmount)}
                 className="btn-tactile font-tabular flex h-[50px] items-center justify-center gap-2 rounded-xl bg-[#F5C438] font-display text-base font-extrabold uppercase tracking-wide text-[#121110] disabled:opacity-40"
               >
                 <GavelIcon size={17} />
                 <span>
                   {bidding === "sealed"
-                    ? `Seal $${String(bidAmount).padStart(2, "0")}`
-                    : `Bid $${String(bidAmount).padStart(2, "0")}`}
+                    ? `Seal $${bidAmount}`
+                    : `Bid $${bidAmount}`}
                 </span>
               </button>
             </div>

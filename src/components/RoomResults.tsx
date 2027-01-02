@@ -9,6 +9,7 @@ import {
   type ResultPosterModel,
 } from "./share/ResultSharePoster.tsx";
 import { SoundToggle } from "./SoundToggle.tsx";
+import { formatPlayerLabel } from "../lib/playerLabel.ts";
 import { EntityBadge } from "./ui/EntityBadge.tsx";
 
 // >>> TYPES
@@ -284,8 +285,7 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <h2 className="truncate font-display text-lg font-extrabold text-[var(--ink-primary)]">
-                      {player.name}
-                      {player.playerId === view.viewerId ? " (You)" : ""}
+                      {formatPlayerLabel(player.name, player.playerId === view.viewerId)}
                     </h2>
                     <p className="font-tabular font-mono text-[10px] text-[#A8A095]">
                       {isAuction && player.totalSpend !== undefined
@@ -352,6 +352,7 @@ export function RoomResults({ view, onRematch, onLeave }: RoomResultsProps) {
                           name={item.name}
                           packId={results.packSlug}
                           tags={item.tags}
+                          image={item.image}
                           accentColor={item.sabotage === true ? "#EF4444" : "#22C55E"}
                           size="xs"
                         />
