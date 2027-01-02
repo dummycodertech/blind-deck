@@ -26,7 +26,7 @@
 /* >>> THREE FAMILY GROUPS & NINE TILES */
 .gsd-families {
   display: grid;
-  grid-template-columns: 4fr 2fr 3fr;
+  grid-template-columns: 2fr 3fr;
   gap: 16px;
   align-items: stretch;
   margin: 28px 0 36px;
@@ -41,7 +41,12 @@
   border: 1px solid rgba(244, 240, 230, 0.09);
   border-top: 2px solid var(--gsd-fam-c);
   background-color: #0b0a09;
-  padding: 14px 12px 16px;
+  padding: 14px 14px 16px;
+}
+
+/* Rank them (4 games) spans full width on row 1 so all 9 posters render ~2x bigger. */
+.gsd-family:first-child {
+  grid-column: 1 / -1;
 }
 
 .gsd-family-head {
@@ -95,12 +100,12 @@
 .gsd-row {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(84px, 1fr);
+  grid-auto-columns: minmax(140px, 1fr);
   align-items: stretch;
-  gap: 8px;
+  gap: 12px;
   overflow-x: auto;
-  padding-top: 12px;
-  padding-bottom: 6px;
+  padding-top: 10px;
+  padding-bottom: 4px;
   padding-inline: 4px;
   margin-inline: -4px;
   flex: 1;
@@ -109,36 +114,50 @@
 .gsd-tile {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: flex-start;
   height: 100%;
-  min-height: 122px;
+  overflow: hidden;
   background-color: #161513;
-  border: 0;
-  border-bottom: 5px solid var(--gsd-tile-c);
+  border: 1px solid rgba(244, 240, 230, 0.08);
+  border-bottom: 4px solid var(--gsd-tile-c);
   border-radius: 12px;
-  padding: 14px 8px 10px;
+  padding: 0;
   color: #f4f0e6;
-  font-family: var(--font-ui-stack);
-  font-size: 13px;
+  font-family: var(--font-display-stack);
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   text-align: center;
   cursor: pointer;
   transition:
     background-color 0.25s ease,
+    border-color 0.25s ease,
     color 0.25s ease,
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.gsd-tile svg {
+.gsd-tile-art {
+  position: relative;
   display: block;
-  flex: 0 0 48px;
   width: 100%;
-  height: 48px;
-  margin-bottom: 8px;
-  fill: var(--gsd-tile-c);
-  transition: fill 0.25s ease;
+  aspect-ratio: 320 / 126;
+  overflow: hidden;
+  background-color: #141210;
+  border-bottom: 1px solid rgba(244, 240, 230, 0.08);
+  flex-shrink: 0;
+}
+
+.gsd-tile-art-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 126px;
+  transform-origin: 0 0;
+  transform: scale(var(--gsd-art-scale, 0.7));
+  pointer-events: none;
 }
 
 .gsd-tile-label {
@@ -146,26 +165,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.5em;
+  min-height: 44px;
   width: 100%;
+  padding: 10px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .gsd-tile:hover {
+  border-color: rgba(244, 240, 230, 0.24);
+  border-bottom-color: var(--gsd-tile-c);
   background-color: #1f1d1a;
 }
 
 .gsd-tile--active {
-  background-color: var(--gsd-tile-c);
-  color: #0b0906;
+  border-color: var(--gsd-tile-c);
   transform: translateY(-6px);
 }
 
-.gsd-tile--active:hover {
+.gsd-tile--active .gsd-tile-label {
   background-color: var(--gsd-tile-c);
-}
-
-.gsd-tile--active svg {
-  fill: #0b0906;
+  color: #0b0906;
 }
 
 .gsd-tile:focus-visible {

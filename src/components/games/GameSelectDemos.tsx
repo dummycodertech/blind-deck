@@ -6,6 +6,7 @@ import {
   type CSSProperties,
 } from "react";
 import type { GameModeKey } from "../../lib/modes.ts";
+import { FlagshipPosterArt } from "./FlagshipPosterArt.tsx";
 import "./GameSelectDemos.css";
 
 // >>> VERIFIED REAL CARD IMAGES (INDIAN STREET FOOD, UNIQUE ON DISK)
@@ -448,6 +449,43 @@ function buildFinalState(game: DemoGameDef): {
   return { cards, boxTextOverrides: overrides };
 }
 
+// >>> SCALED POSTER (FITS 320x126 ART EDGE-TO-EDGE AT ANY TILE WIDTH)
+function ScaledPoster({ mode }: { mode: GameModeKey }) {
+  const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const [scale, setScale] = useState<number>(0.72);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (el === null) {
+      return;
+    }
+    const update = () => {
+      if (el.clientWidth > 0) {
+        setScale(el.clientWidth / 320);
+      }
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <span ref={wrapRef} className="gsd-tile-art" aria-hidden="true">
+      <span
+        className="gsd-tile-art-inner"
+        style={{ transform: `scale(${scale})` }}
+      >
+        <FlagshipPosterArt mode={mode} />
+      </span>
+    </span>
+  );
+}
+
 // >>> COMPONENT
 export interface GameSelectDemosProps {
   onPlayMode: (mode: GameModeKey) => void;
@@ -750,9 +788,7 @@ export function GameSelectDemos({ onPlayMode }: GameSelectDemosProps) {
                       style={{ "--gsd-tile-c": item.color } as CSSProperties}
                       className={active ? "gsd-tile gsd-tile--active" : "gsd-tile"}
                     >
-                      <svg viewBox="0 0 60 40" aria-hidden="true">
-                        <path fillRule="evenodd" d={item.iconPath} />
-                      </svg>
+                      <ScaledPoster mode={item.key} />
                       <span className="gsd-tile-label">{item.name}</span>
                     </button>
                   );
