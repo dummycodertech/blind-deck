@@ -225,8 +225,8 @@ export function createPackStoresFromEnv(
   }
 
   if (isProduction && hasLlmKey) {
-    throw new Error(
-      "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set in production when LLM_API_KEY is configured.",
+    console.warn(
+      "[upstashStore] UPSTASH_REDIS_REST_URL/TOKEN not set; falling back to in-memory AI pack cache and rate-limit counters.",
     );
   }
 

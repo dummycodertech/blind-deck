@@ -185,13 +185,10 @@ describe("Upstash generation counter store", () => {
 
 // >>> ENV FACTORY TESTS
 describe("createPackStoresFromEnv", () => {
-  it("falls back to memory in dev or prod without LLM_API_KEY, and fails closed in prod with LLM_API_KEY", () => {
+  it("falls back to memory when Upstash is unset and still validates partial or insecure config", () => {
     expect(createPackStoresFromEnv({}, { nodeEnv: "development", hasLlmKey: true }).persistent).toBe(false);
     expect(createPackStoresFromEnv({}, { nodeEnv: "production", hasLlmKey: false }).persistent).toBe(false);
-
-    expect(() =>
-      createPackStoresFromEnv({}, { nodeEnv: "production", hasLlmKey: true }),
-    ).toThrow("UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set in production");
+    expect(createPackStoresFromEnv({}, { nodeEnv: "production", hasLlmKey: true }).persistent).toBe(false);
 
     expect(() =>
       createPackStoresFromEnv({ UPSTASH_REDIS_REST_URL: "https://example.upstash.io" }, { nodeEnv: "development" }),
