@@ -45,7 +45,10 @@ interface RoomStoreState {
   creating: boolean;
   tokenStorageKind: TokenStorageKind;
 
-  createRoom: (search?: string) => Promise<{ ok: true; code: string } | { ok: false; error: string }>;
+  createRoom: (
+    search?: string,
+    initialConfig?: { mode?: RoomMode; packSlug?: string },
+  ) => Promise<{ ok: true; code: string } | { ok: false; error: string }>;
   connectToRoom: (code: string, search?: string) => void;
   disconnectRoom: () => void;
   joinWithName: (name: string) => void;
@@ -77,6 +80,11 @@ let activeTransport: RoomTransport | null = null;
 let unsubMessage: (() => void) | null = null;
 let unsubStatus: (() => void) | null = null;
 let localServer: LocalRoomServer | null = null;
+let pendingInitialConfig: {
+  code: string;
+  mode?: RoomMode;
+  packSlug?: string;
+} | null = null;
 
 function teardownTransport(): void {
   unsubMessage?.();
@@ -105,8 +113,9 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
 
   clearError: () => set({ error: null }),
 
-  createRoom: async (search = "") => {
+  createRoom: async (search = "", initialConfig) => {
     set({ creating: true, error: null });
+    pendingInitialConfig = null;
     const serverUrl = getRoomServerUrl();
 
     if (serverUrl !== null) {
@@ -114,6 +123,13 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
         const code = await createRemoteRoom(serverUrl, {
           onWaking: () => set({ status: "waking" }),
         });
+        if (initialConfig !== undefined) {
+          pendingInitialConfig = {
+            code: code.toUpperCase(),
+            ...(initialConfig.mode !== undefined ? { mode: initialConfig.mode } : {}),
+            ...(initialConfig.packSlug !== undefined ? { packSlug: initialConfig.packSlug } : {}),
+          };
+        }
         set({ creating: false });
         return { ok: true, code };
       } catch (err) {
@@ -138,6 +154,13 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
           turnTimerSec: 20,
         },
       });
+      if (initialConfig !== undefined) {
+        pendingInitialConfig = {
+          code: code.toUpperCase(),
+          ...(initialConfig.mode !== undefined ? { mode: initialConfig.mode } : {}),
+          ...(initialConfig.packSlug !== undefined ? { packSlug: initialConfig.packSlug } : {}),
+        };
+      }
       set({ creating: false });
       return { ok: true, code };
     }
@@ -223,6 +246,22 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
           view: msg.view,
           error: msg.view.deleted ? "This room has expired." : prev.error,
         });
+
+        // Apply host's requested pack/mode once right after joining a newly created room.
+        if (
+          pendingInitialConfig !== null &&
+          pendingInitialConfig.code === msg.view.code &&
+          msg.view.phase === "lobby" &&
+          msg.view.viewerId === msg.view.hostId
+        ) {
+          const cfg = pendingInitialConfig;
+          pendingInitialConfig = null;
+          sendClientMessage({
+            type: "configure",
+            ...(cfg.mode !== undefined ? { mode: cfg.mode } : {}),
+            ...(cfg.packSlug !== undefined ? { packSlug: cfg.packSlug } : {}),
+          });
+        }
 
         if (prevPhase !== msg.view.phase) {
           if (msg.view.phase === "collecting") {
@@ -334,6 +373,7 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
 
   leaveRoom: () => {
     const { code, tokenStorageKind } = get();
+    pendingInitialConfig = null;
     sendClientMessage({ type: "leave" });
     if (code !== null) {
       clearRejoinToken(code, tokenStorageKind);

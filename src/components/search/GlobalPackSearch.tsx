@@ -176,7 +176,7 @@ export interface HubPackSearchBarProps {
   semanticStatus: SemanticWorkerStatus;
   onWarmSemantic: (force?: boolean) => void;
   onOpenCommandPalette: () => void;
-  totalPackCount: number;
+  totalPackCount?: number;
 }
 
 export function HubPackSearchBar({
@@ -187,7 +187,6 @@ export function HubPackSearchBar({
   semanticStatus,
   onWarmSemantic,
   onOpenCommandPalette,
-  totalPackCount,
 }: HubPackSearchBarProps) {
   const [focused, setFocused] = useState(false);
   const shortcutLabel =
@@ -227,7 +226,7 @@ export function HubPackSearchBar({
             window.setTimeout(() => setFocused(false), 140);
           }}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder={`Search ${totalPackCount} packs, cards, or vibes... e.g. "Virat", "spicy food", "fighting"`}
+          placeholder="Search packs, cards or vibes"
           className="min-w-0 flex-1 bg-transparent font-sans text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
         />
 

@@ -1,0 +1,438 @@
+/* >>> GAME SELECT DEMOS SECTION (PORTED FROM REFERENCE/BLIND-DECK-GAMES.HTML) */
+.gsd-section {
+  --gsd-c: #f2c230;
+  position: relative;
+  width: 100%;
+  background-color: #040606;
+  border-top: 1px solid rgba(244, 240, 230, 0.07);
+}
+
+.gsd-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.gsd-heading {
+  margin: 0;
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: clamp(38px, 6vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #f4f0e6;
+}
+
+/* >>> THREE FAMILY GROUPS & NINE TILES */
+.gsd-families {
+  display: grid;
+  grid-template-columns: 4fr 2fr 3fr;
+  gap: 16px;
+  align-items: stretch;
+  margin: 28px 0 36px;
+}
+
+.gsd-family {
+  --gsd-fam-c: #f2c230;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(244, 240, 230, 0.09);
+  border-top: 2px solid var(--gsd-fam-c);
+  background-color: #0b0a09;
+  padding: 14px 12px 16px;
+}
+
+.gsd-family-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.gsd-family-meta {
+  min-width: 0;
+}
+
+.gsd-family-title {
+  margin: 0;
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.1;
+  color: #f4f0e6;
+}
+
+.gsd-family-hint {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-ui-stack);
+  font-size: 12px;
+  line-height: 1.25;
+  color: #8f887d;
+}
+
+.gsd-family-count {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background-color: rgba(244, 240, 230, 0.07);
+  color: var(--gsd-fam-c);
+  font-family: var(--font-ui-stack);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gsd-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(84px, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 12px;
+  padding-bottom: 6px;
+  padding-inline: 4px;
+  margin-inline: -4px;
+  flex: 1;
+}
+
+.gsd-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  height: 100%;
+  min-height: 122px;
+  background-color: #161513;
+  border: 0;
+  border-bottom: 5px solid var(--gsd-tile-c);
+  border-radius: 12px;
+  padding: 14px 8px 10px;
+  color: #f4f0e6;
+  font-family: var(--font-ui-stack);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.gsd-tile svg {
+  display: block;
+  flex: 0 0 48px;
+  width: 100%;
+  height: 48px;
+  margin-bottom: 8px;
+  fill: var(--gsd-tile-c);
+  transition: fill 0.25s ease;
+}
+
+.gsd-tile-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5em;
+  width: 100%;
+}
+
+.gsd-tile:hover {
+  background-color: #1f1d1a;
+}
+
+.gsd-tile--active {
+  background-color: var(--gsd-tile-c);
+  color: #0b0906;
+  transform: translateY(-6px);
+}
+
+.gsd-tile--active:hover {
+  background-color: var(--gsd-tile-c);
+}
+
+.gsd-tile--active svg {
+  fill: #0b0906;
+}
+
+.gsd-tile:focus-visible {
+  outline: 2px solid #f4f0e6;
+  outline-offset: 2px;
+}
+
+/* >>> DEMO STAGE & RULES VIEW */
+.gsd-view {
+  display: grid;
+  grid-template-columns: 7fr 4fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.gsd-board {
+  position: relative;
+  aspect-ratio: 600 / 420;
+  border: 2px solid var(--gsd-c);
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: #0d0c0b;
+  transition: border-color 0.35s ease;
+}
+
+.gsd-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.gsd-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 600px;
+  height: 420px;
+  transform-origin: 0 0;
+}
+
+/* >>> STAGE BOXES & MOVING CARDS */
+.gsd-box {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.gsd-box--slot {
+  border: 2px dashed #4a463f;
+  color: #8a857c;
+  justify-items: start;
+  padding-left: 10px;
+}
+
+.gsd-box--label {
+  background-color: var(--gsd-c);
+  color: #0b0906;
+  font-size: 20px;
+}
+
+.gsd-box--orb {
+  background-color: var(--gsd-c);
+  color: #0b0906;
+  border-radius: 50%;
+  font-size: 28px;
+}
+
+.gsd-box--text {
+  color: #c9c2b6;
+  font-size: 17px;
+}
+
+.gsd-box--case {
+  background: linear-gradient(#5b626c, #2b2f36);
+  border-top: 8px solid #9aa3b0;
+  color: #f4f0e6;
+  font-size: 26px;
+}
+
+.gsd-box--deck {
+  background: linear-gradient(#312d28, #191715);
+  border: 1.5px solid rgba(244, 240, 230, 0.2);
+  border-top: 6px solid #f2c230;
+  color: #f4f0e6;
+  font-size: 16px;
+}
+
+.gsd-card {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background-color: #f4f0e6;
+  color: #14110d;
+  font-family: var(--font-display-stack);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.05;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.66);
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    left 0.58s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.58s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.58s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s ease;
+}
+
+.gsd-card--face {
+  justify-content: flex-start;
+}
+
+.gsd-card-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+  background-color: #24211e;
+}
+
+.gsd-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+
+.gsd-card-back-q {
+  font-size: 20px;
+  color: #14110d;
+}
+
+/* >>> DETAILS COLUMN */
+.gsd-info {
+  min-width: 0;
+}
+
+.gsd-game-title {
+  margin: 0;
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 42px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--gsd-c);
+  transition: color 0.3s ease;
+}
+
+.gsd-hook {
+  margin: 8px 0 2px;
+  font-family: var(--font-ui-stack);
+  font-size: 17px;
+  font-weight: 600;
+  color: #f4f0e6;
+}
+
+.gsd-fact {
+  margin: 0;
+  font-family: var(--font-ui-stack);
+  font-size: 14px;
+  color: #a8a095;
+}
+
+.gsd-rules {
+  margin: 20px 0;
+  padding: 0;
+  list-style-position: inside;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gsd-rule {
+  padding: 10px 14px;
+  border-left: 3px solid #2a2825;
+  color: #7d786f;
+  font-family: var(--font-ui-stack);
+  font-size: 15px;
+  line-height: 1.4;
+  transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+}
+
+.gsd-rule--active {
+  border-left-color: var(--gsd-c);
+  color: #f4f0e6;
+  background-color: #141311;
+}
+
+.gsd-play-btn {
+  margin-top: 8px;
+  min-height: 48px;
+  background-color: var(--gsd-c);
+  color: #0b0906;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 28px;
+  font-family: var(--font-ui-stack);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 140ms ease, transform 100ms ease, background-color 0.3s ease;
+}
+
+.gsd-play-btn:hover {
+  opacity: 0.92;
+}
+
+.gsd-play-btn:active {
+  transform: translateY(1px);
+}
+
+.gsd-play-btn:focus-visible {
+  outline: 2px solid #f4f0e6;
+  outline-offset: 3px;
+}
+
+/* >>> RESPONSIVE (<= 900PX) */
+@media (max-width: 900px) {
+  .gsd-inner {
+    padding: 36px 16px;
+  }
+
+  .gsd-families,
+  .gsd-view {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .gsd-families {
+    margin: 22px 0 24px;
+  }
+
+  .gsd-board {
+    border-radius: 16px;
+  }
+
+  .gsd-row {
+    grid-auto-columns: minmax(98px, 1fr);
+  }
+}
+
+/* >>> REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .gsd-card,
+  .gsd-tile,
+  .gsd-rule,
+  .gsd-board,
+  .gsd-game-title,
+  .gsd-play-btn {
+    transition: none;
+  }
+}
